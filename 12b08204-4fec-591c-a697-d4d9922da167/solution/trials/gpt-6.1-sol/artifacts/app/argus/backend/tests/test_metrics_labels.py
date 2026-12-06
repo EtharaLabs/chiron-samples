@@ -1,13 +1,19 @@
+"""Unit tests for the Prometheus label callbacks.
+
+No database and no app factory: the callbacks read only ``flask.request``, so a
+bare test request context is enough.
+"""
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
-'Unit tests for the Prometheus label callbacks.\n\nNo database and no app factory: the callbacks receive a Starlette request explicitly.\n'
+from argus.backend.tests._support import test_request, cookie_session
 import pytest
-from fastapi import FastAPI
 from argus.backend import metrics_labels
 
 def _labels(**headers):
-    from starlette.requests import Request
-    req = Request({'type': 'http', 'headers': [(k.lower().encode(), v.encode()) for k, v in headers.items()]})
-    return {name: getattr(metrics_labels, name)(request=req) for name in ('ssh_tunnel', 'build_id', 'job_name', 'branch', 'client_version')}
+    request = Request({'type': 'http', 'method': 'GET', 'path': '/api/v1/client/ssh/tunnel', 'headers': [(k.lower().encode(), v.encode()) for k, v in headers.items()]})
+    return {name: getattr(metrics_labels, name)(request=request) for name in ('ssh_tunnel', 'build_id', 'job_name', 'branch', 'client_version')}
 
 def test_tunneled_ci_request_is_attributed_to_its_job():
     labels = _labels(**{'X-SSH-Tunnel-Origin': 'argus-tunnel-1.example.com', 'X-Argus-Build-Id': 'scylla-master/byo/byo_build_tests_dtest#42', 'X-Argus-Client-Version': '0.16.1'})

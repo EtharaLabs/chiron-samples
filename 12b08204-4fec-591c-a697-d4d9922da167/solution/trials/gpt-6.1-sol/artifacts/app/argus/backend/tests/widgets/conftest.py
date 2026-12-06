@@ -1,6 +1,10 @@
 from __future__ import annotations
-from argus.backend.util.config import Config
 'Shared widget seeding fixtures.\n\nThese fixtures construct the minimal database state required to exercise the\n"full data shape" branches of the view-widget controllers (rows 15-19 in the\ncontroller coverage matrix). Each fixture cleans up its own rows in teardown.\n\nAll fixtures are function-scoped so tests don\'t accidentally share view ids\nor run ids.\n'
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
+from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 import json
 import time as _time
 import uuid
@@ -29,7 +33,7 @@ class SeededView(NamedTuple):
     run_id: str
 
 @pytest.fixture
-def sct_run(request, flask_client, fake_test) -> SctRun:
+def sct_run(request, asgi_client, fake_test) -> SctRun:
     """Submit a single SCT run + scylla-server package version.
 
     Mirrors the canonical seeding sequence used by ``tests/sct_api/test_sct_api.py``:
@@ -39,7 +43,7 @@ def sct_run(request, flask_client, fake_test) -> SctRun:
     """
     run_id = str(uuid.uuid4())
     submit_payload = {'run_id': run_id, 'job_name': fake_test.build_system_id, 'job_url': 'http://example.com/job/42', 'started_by': 'widget_test_user', 'commit_id': 'deadbeef', 'origin_url': 'http://example.com/repo.git', 'branch_name': 'main', 'sct_config': {'cluster_backend': 'aws', 'test_method': 'widget_seed_module.WidgetSeedTest.test_widget'}, 'schema_version': 'v8'}
-    resp = flask_client.post('/api/v1/client/testrun/scylla-cluster-tests/submit', json=submit_payload)
+    resp = asgi_client.post('/api/v1/client/testrun/scylla-cluster-tests/submit', json=submit_payload)
     assert resp.status_code == 200, resp.text
 
     def _cleanup():
@@ -49,19 +53,19 @@ def sct_run(request, flask_client, fake_test) -> SctRun:
             pass
     request.addfinalizer(_cleanup)
     package_payload = {'packages': [{'name': 'scylla-server', 'version': '6.0.0', 'date': '20260101', 'revision_id': 'deadbeef', 'build_id': 'build-1'}], 'schema_version': 'v8'}
-    resp = flask_client.post(f'/api/v1/client/sct/{run_id}/packages/submit', json=package_payload)
+    resp = asgi_client.post(f'/api/v1/client/sct/{run_id}/packages/submit', json=package_payload)
     assert resp.status_code == 200, resp.text
     return SctRun(run_id=run_id, test_id=str(fake_test.id), package_name='scylla-server', package_version='6.0.0', package_date='20260101', package_revision_id='deadbeef', test_method='widget_seed_module.WidgetSeedTest.test_widget')
 
 @pytest.fixture
-def seeded_view_with_run(flask_client, sct_run: SctRun) -> SeededView:
+def seeded_view_with_run(asgi_client, sct_run: SctRun) -> SeededView:
     """Create an ``ArgusUserView`` that points at the seeded SCT run's test.
 
     Uses the public ``/api/v1/views/create`` endpoint so the view is built the
     same way the UI builds it.
     """
     name = f'widget_view_{uuid.uuid4().hex[:8]}'
-    resp = flask_client.post('/api/v1/views/create', json={'name': name, 'items': [f'test:{sct_run.test_id}'], 'settings': '{}'})
+    resp = asgi_client.post('/api/v1/views/create', json={'name': name, 'items': [f'test:{sct_run.test_id}'], 'settings': '{}'})
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body['status'] == 'ok', body
@@ -73,17 +77,17 @@ def seeded_view_with_run(flask_client, sct_run: SctRun) -> SeededView:
         pass
 
 @pytest.fixture
-def sct_run_with_nemesis(flask_client, sct_run: SctRun) -> SctRun:
+def sct_run_with_nemesis(asgi_client, sct_run: SctRun) -> SctRun:
     """Extend ``sct_run`` with a finalized ``SCTNemesis`` row.
 
     Uses the canonical submit -> finalize sequence; nemesis name is one that
     ``argus.backend.util.nemesis_map.get_nemesis_name`` knows how to render.
     """
     submit_payload = {'nemesis': {'name': 'NoCorruptRepairMonkey', 'class_name': 'NemesisNoCorruptRepairMonkey', 'start_time': int(_time.time()), 'node_name': 'node-1', 'node_ip': '10.0.0.1', 'node_shards': 8, 'description': 'widget seeding nemesis'}, 'schema_version': 'v8'}
-    resp = flask_client.post(f'/api/v1/client/sct/{sct_run.run_id}/nemesis/submit', json=submit_payload)
+    resp = asgi_client.post(f'/api/v1/client/sct/{sct_run.run_id}/nemesis/submit', json=submit_payload)
     assert resp.status_code == 200, resp.text
     finalize_payload = {'nemesis': {'name': 'NoCorruptRepairMonkey', 'start_time': submit_payload['nemesis']['start_time'], 'status': 'succeeded', 'message': 'done'}}
-    resp = flask_client.post(f'/api/v1/client/sct/{sct_run.run_id}/nemesis/finalize', json=finalize_payload)
+    resp = asgi_client.post(f'/api/v1/client/sct/{sct_run.run_id}/nemesis/finalize', json=finalize_payload)
     assert resp.status_code == 200, resp.text
     yield sct_run
 
@@ -137,7 +141,7 @@ def graph_view_for_test(generic_results_for_run: SeededGenericResults):
         pass
 
 @pytest.fixture
-def seeded_pytest_row(client_service, fake_test, *, test_request):
+def seeded_pytest_row(client_service, fake_test):
     """Insert a single ``PytestResultTable`` + ``PytestUserField`` via the client service."""
     name = f'pytest.widget_{uuid.uuid4().hex[:8]}'
     timestamp = _time.time()

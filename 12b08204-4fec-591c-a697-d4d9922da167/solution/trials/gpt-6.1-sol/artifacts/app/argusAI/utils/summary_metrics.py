@@ -1,7 +1,7 @@
 """Prometheus metrics for the event-summarization worker.
 
-The similarity worker runs as its own process (independently of Gunicorn), so it exposes its own
-scrape endpoint via prometheus_client instead of the web request instrumentation. Series are labeled by
+The similarity worker runs as its own process (not under uWSGI), so it exposes its own
+scrape endpoint via prometheus_client instead of the Flask exporter. Series are labeled by
 `model` so production behaviour lines up directly against the offline eval sweep in
 argusAI/eval: input/output token sizes, compression ratio, latency and volume are the same
 axes the harness reports, letting you check whether a model that won on the eval set behaves

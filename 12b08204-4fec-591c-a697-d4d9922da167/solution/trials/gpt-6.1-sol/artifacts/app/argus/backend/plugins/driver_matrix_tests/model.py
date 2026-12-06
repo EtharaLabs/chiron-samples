@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import reduce
@@ -122,7 +124,7 @@ class DriverTestRun(PluginModelBase):
         run.id = UUID(req.run_id) if isinstance(req.run_id, str) else req.run_id
         run.build_id = req.job_name
         run.build_job_url = req.job_url
-        run.build_number = get_build_number(req.job_url)
+        run.build_number = get_build_number(req.job_url, request=request)
         run.start_time = datetime.now(UTC)
         run.assign_categories()
         try:
@@ -131,7 +133,7 @@ class DriverTestRun(PluginModelBase):
             run.assignee = None
         run.status = TestStatus.CREATED.value
         run.save()
-        run.invalidate_release_snapshot()
+        run.invalidate_release_snapshot(request=request)
         return run
 
     @classmethod
@@ -370,7 +372,7 @@ class DriverTestRun(PluginModelBase):
             self.end_time = datetime.utcnow()
         status = payload.get('status', 'passed')
         self.status = TestStatus(status).value
-        self.invalidate_release_snapshot()
+        self.invalidate_release_snapshot(request=request)
         self.index_version(request=request)
 
     def submit_logs(self, logs: list[dict]):

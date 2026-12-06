@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 from cassandra.cluster import Cluster
 import logging
 from argus.backend.service.results_service import ResultsService
@@ -19,8 +23,6 @@ from unittest.mock import patch, MagicMock
 from cassandra.auth import PlainTextAuthProvider
 from docker import DockerClient
 from docker.models.containers import Container
-from fastapi import FastAPI, Request
-from fastapi.testclient import TestClient
 import pytest
 from argus.backend.plugins.loader import all_plugin_models, all_plugin_types
 from argus.backend.plugins.sct.service import SCTService
@@ -39,24 +41,18 @@ LOGGER = logging.getLogger(__name__)
 
 @fixture(scope='session')
 def argus_db():
-    if os.environ.get('ARGUS_TEST_DB_HOST'):
-        config = dict(Config.load_yaml_config())
-        config.update(JIRA_SERVER='https://zxqtesting.atlassian.net', SECRET_KEY='tests', GITHUB_ACCESS_TOKEN='test_token', JIRA_EMAIL='tester@scylladb.com', JIRA_TOKEN='test_jira_token', JENKINS_URL='http://jenkins.test', JENKINS_USER='tester', JENKINS_API_TOKEN='test_jenkins_token')
-        keyspace = 'argus_tests_' + uuid.uuid4().hex
-        connection = Cluster(config['SCYLLA_CONTACT_POINTS'], auth_provider=PlainTextAuthProvider(username=config['SCYLLA_USERNAME'], password=config['SCYLLA_PASSWORD']))
-        session = connection.connect()
-        session.execute('CREATE KEYSPACE ' + keyspace + " WITH replication = {'class':'NetworkTopologyStrategy','replication_factor':1}")
-        config['SCYLLA_KEYSPACE_NAME'] = keyspace
+    if os.environ.get('ARGUS_TEST_LOCAL_DB'):
+        config = _test_config()
+        config.update(SCYLLA_KEYSPACE_NAME='test_argus', SCYLLA_CONTACT_POINTS=['127.0.0.1'], SCYLLA_USERNAME='cassandra', SCYLLA_PASSWORD='cassandra', SECRET_KEY='test-secret-key', EMAIL_ENABLED=False)
+        cluster = Cluster(['127.0.0.1'], auth_provider=PlainTextAuthProvider(username='cassandra', password='cassandra'))
+        cluster.connect().execute("DROP KEYSPACE IF EXISTS test_argus", timeout=120)
+        cluster.connect().execute("CREATE KEYSPACE IF NOT EXISTS test_argus WITH replication = {'class':'NetworkTopologyStrategy','replication_factor':1}")
+        cluster.shutdown()
         Config.CONFIG = config
         database = ScyllaCluster.get(config)
-        sync_models(keyspace)
+        sync_models('test_argus')
         yield database
         database.shutdown()
-        try:
-            session.execute('DROP KEYSPACE ' + keyspace, timeout=120)
-        except Exception:
-            LOGGER.warning('Local database could not drop test keyspace %s', keyspace, exc_info=True)
-        connection.shutdown()
         return
     CONTAINERS = {'database': {'image': 'scylladb/scylla:2025.4.0', 'name': 'argus_test_scylla', 'detach': True, 'network_mode': 'host', 'command': ['--listen-address', '127.0.0.1', '--smp', '1', '--overprovisioned', '1', '--rf-rack-valid-keyspaces', '1', '--skip-wait-for-gossip-to-settle', '0', '--endpoint-snitch=SimpleSnitch', '--authenticator', 'PasswordAuthenticator', '--vector-store-primary-uri', 'http://localhost:6080']}, 'vs': {'image': 'scylladb/vector-store:1.2.0', 'name': 'vector-search_test', 'detach': True, 'network_mode': 'host', 'environment': {'VECTOR_STORE_SCYLLADB_URI': 'localhost:9042', 'VECTOR_STORE_THREADS': '4', 'VECTOR_STORE_SCYLLADB_USERNAME': 'cassandra', 'VECTOR_STORE_SCYLLADB_PASSWORD_FILE': '/var/lib/vector-store/db_password'}, 'volumes': {Path('./argus/backend/tests/vs').absolute(): {'bind': '/var/lib/vector-store', 'mode': 'rw'}}}}
     docker_client = DockerClient.from_env()
@@ -115,41 +111,24 @@ def argus_db():
         pass
 
 @fixture(scope='session')
-def argus_app():
+def argus_app(argus_db):
     from argus_backend import create_app
-    return create_app()
+    from argus.backend.http import authenticate
+    app = create_app()
 
-@fixture(scope='session')
-def test_request(argus_app):
-    from starlette.requests import Request
-    req = Request({'type': 'http', 'app': argus_app, 'headers': [], 'session': {}, 'path': '/', 'query_string': b'', 'method': 'GET'})
-    req.state.user = User(id=uuid.uuid4(), username='test_user', full_name='Test User', email='tester@scylladb.com', roles=[UserRoles.User, UserRoles.Admin, UserRoles.Manager])
-    return req
+    async def test_auth(request: Request):
+        request.state.user = test_request.state.user
+    app.dependency_overrides[authenticate] = test_auth
+    return app
 
 @fixture(scope='session', autouse=True)
-def app_context(argus_db, argus_app, *, test_request):
+def app_context(argus_db, argus_app):
+    test_request.state.user = User(id=uuid.uuid4(), username='test_user', full_name='Test User', email='tester@scylladb.com', roles=[UserRoles.User, UserRoles.Admin, UserRoles.Manager])
     yield
 
 @fixture(scope='session')
-def flask_client(argus_app, *, test_request):
-    from fastapi.testclient import TestClient
-    from argus_backend import prepare_request
-    from starlette.datastructures import FormData
-    import json
-
-    async def prepared(request: Request):
-        request.state.body = await request.body()
-        request.state.form = await request.form() if request.headers.get('content-type', '').startswith(('application/x-www-form-urlencoded', 'multipart/form-data')) else FormData()
-        request.state.payload = None
-        request.state.json_error = False
-        if 'json' in request.headers.get('content-type', ''):
-            try:
-                request.state.payload = json.loads(request.state.body)
-            except ValueError:
-                request.state.json_error = True
-        request.state.user = test_request.state.user
-    argus_app.dependency_overrides[prepare_request] = prepared
-    return TestClient(argus_app, follow_redirects=False, raise_server_exceptions=False)
+def asgi_client(argus_app):
+    return TestClient(argus_app, raise_server_exceptions=False, follow_redirects=False)
 
 @fixture(scope='session')
 def release_manager_service(argus_db) -> ReleaseManagerService:
@@ -184,17 +163,17 @@ def get_fake_test_run(test: ArgusTest, schema_version: str='1.0.0', job_url: str
     return ('scylla-cluster-tests', SCTTestRunSubmissionRequest(schema_version=schema_version, run_id=run_id, job_name=test.build_system_id, job_url=job_url, started_by=started_by, commit_id=commit_id, sct_config=sct_config, origin_url=origin_url, branch_name=branch_name, runner_public_ip=runner_public_ip, runner_private_ip=runner_private_ip))
 
 @fixture(scope='session')
-def release(release_manager_service, *, test_request) -> ArgusRelease:
+def release(release_manager_service) -> ArgusRelease:
     name = f'best_results_{time.time_ns()}'
     return release_manager_service.create_release(name, name, False, request=test_request)
 
 @fixture(scope='session')
-def group(release_manager_service, release, *, test_request) -> ArgusGroup:
+def group(release_manager_service, release) -> ArgusGroup:
     name = f'br_group{time.time_ns()}'
     return release_manager_service.create_group(name, name, build_system_id=release.name, release_id=str(release.id), request=test_request)
 
 @fixture
-def fake_test(release_manager_service, group: ArgusGroup, release: ArgusRelease, *, test_request) -> ArgusTest:
+def fake_test(release_manager_service, group: ArgusGroup, release: ArgusRelease) -> ArgusTest:
     name = f'test_{time.time_ns()}'
     return release_manager_service.create_test(name, name, name, name, group_id=str(group.id), release_id=str(release.id), plugin_name='scylla-cluster-tests', request=test_request)
 
@@ -270,3 +249,6 @@ def mock_cf_access_payload():
     with patch('argus.backend.service.user._get_cf_access_payload') as m:
         m.return_value = {'email': 'tester@scylladb.com'}
         yield m
+
+def _test_config():
+    return {'SCYLLA_KEYSPACE_NAME': 'test_argus', 'SCYLLA_CONTACT_POINTS': ['127.0.0.1'], 'SCYLLA_USERNAME': 'cassandra', 'SCYLLA_PASSWORD': 'cassandra', 'APP_LOG_LEVEL': 'INFO', 'EMAIL_ENABLED': False, 'JIRA_SERVER': 'https://zxqtesting.atlassian.net', 'EMAIL_SENDER': 'unit tester', 'EMAIL_SENDER_PASS': 'pass', 'EMAIL_SENDER_USER': 'qa', 'EMAIL_SERVER': 'fake', 'EMAIL_SERVER_PORT': 25, 'GITHUB_ACCESS_TOKEN': 'test_token', 'LOGIN_METHODS': ['password', 'gh', 'cf'], 'GITHUB_CLIENT_ID': 'test_gh_client_id', 'GITHUB_CLIENT_SECRET': 'test_gh_client_secret', 'JIRA_EMAIL': 'tester@scylladb.com', 'JIRA_TOKEN': 'test_jira_token', 'JENKINS_URL': 'http://jenkins.test', 'JENKINS_USER': 'tester', 'JENKINS_API_TOKEN': 'test_jenkins_token', 'AWS_CLIENT_ID': 'test_aws_id', 'AWS_CLIENT_SECRET': 'test_aws_secret', 'S3_ALLOWED_BUCKETS': ['test-bucket'], 'S3_ALLOWED_MIME': ['image/png', 'image/jpeg', 'text/plain'], 'CLOUDFLARE_ACCESS_TEAM_DOMAIN': 'scylladb.cloudflareaccess.com', 'CLOUDFLARE_ACCESS_AUD': 'test-aud', 'CLOUDFLARE_ACCESS_JWK_CLIENT': SimpleNamespace(get_signing_key_from_jwt=lambda token: SimpleNamespace(key='test-key'))}

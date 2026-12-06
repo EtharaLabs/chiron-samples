@@ -1,5 +1,13 @@
+"""Label callbacks for the Prometheus counters registered in ``argus_backend``.
+
+They live here rather than next to ``start_server()`` so a test can import them
+without opening a Scylla connection. Every function reads the live request and
+returns a label value, so each one must return a bounded set of strings: an
+unbounded label value is a new time series per request.
+"""
 from fastapi import Request
-'Label callbacks for the Prometheus counters registered in ``argus_backend``.\n\nThey live here rather than next to ``start_server()`` so a test can import them\nwithout opening a Scylla connection. Every function reads the live request and\nreturns a label value, so each one must return a bounded set of strings: an\nunbounded label value is a new time series per request.\n'
+from argus.backend.util.config import Config
+import logging
 import re
 MAX_BUILD_ID_LEN = 256
 _BUILD_NUMBER_SUFFIX = re.compile('#\\d+$')

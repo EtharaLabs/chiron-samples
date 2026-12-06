@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from datetime import UTC, datetime
 from uuid import UUID
 from typing import Annotated, ClassVar, Optional
@@ -93,7 +95,7 @@ class SirenadaRun(PluginModelBase):
             run.start_time = datetime.now(UTC)
             run.assign_categories()
             run.build_job_url = request_data['build_job_url']
-            run.build_number = get_build_number(request_data['build_job_url'])
+            run.build_number = get_build_number(request_data['build_job_url'], request=request)
             run.region = request_data['region']
             run.status = TestStatus.PASSED.value
             try:

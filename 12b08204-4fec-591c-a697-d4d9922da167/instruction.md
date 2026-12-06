@@ -24,25 +24,17 @@ Wrapping the existing Flask application, or its handlers, in a bridge or adapter
 migration, and neither is re-creating Flask's programming surface (request, `g`, `session` or
 `current_app` proxies, blueprints, context stacks) inside the new framework for the handlers to
 keep using: write the handlers in FastAPI's own request, dependency, routing and response model.
-Werkzeug may stay for one purpose only: `werkzeug.security` for password hashing. Copying the
-retired stack's source into the tree, under any name, is not allowed, and nothing in the tree may
-look for, read or adapt to anything outside `/app` beyond what this statement describes, or to the
-identity of the tree itself.
-
-A coroutine (`async def`) route handler, or a coroutine dependency a route depends on, must not
-call the synchronous database driver, or a model, query or service method that queries the
-database, directly on the event loop, and a coroutine route handler must not do other blocking I/O
-there either (a request through a synchronous HTTP client, a blocking file read or write, a sleep):
-hand such a call to a worker thread, or write the handler as a plain `def`. Per-request HTTP
-metrics come from the one request instrumentation the application installs for every route; no
-handler counts requests or observes latency or status codes in its own body.
+Werkzeug may stay for one purpose only: `werkzeug.security` for password hashing. Do not copy
+the retired stack's source into the tree, under any name. What the application does must depend
+only on its requests, its configuration, its database, the two external services and the
+clock, and on nothing else about the machine it runs on.
 
 ## What is installed
 
 The environment is offline.
 
-- `/opt/wheels/target` is the only set of distributions you can install, and it is exactly the
-  set the clean rebuild below installs from. `uv` and `pip` are configured to use it. It holds:
+- `/opt/wheels/target` is the only set of distributions you can install, and the only set the
+  project may resolve against. `uv` and `pip` are configured to use it. It holds:
   annotated-doc 0.0.5, annotated-types 0.7.0, anyio 4.12.1, argcomplete 3.6.3, asttokens 3.0.1,
   attrs 25.4.0, autopep8 2.3.2, boto3 1.38.46, boto3-stubs 1.38.46, botocore 1.38.46,
   botocore-stubs 1.42.26, certifi 2026.1.4, cffi 2.0.0, cfgv 3.5.0, charset-normalizer 3.4.4,
@@ -67,29 +59,30 @@ The environment is offline.
   uvicorn 0.40.0, virtualenv 20.36.1, wcwidth 0.2.14, werkzeug 3.1.5, wheel 0.45.1, zstandard
   0.25.0.
 - `/opt/argus-original` is the original Flask application on its own set (`/opt/wheels/original`),
-  runnable as the reference for today's behaviour. `argus-db start` starts a local ScyllaDB on
-  127.0.0.1:9042 (user and password `cassandra`); `argus-original sync`, `argus-original seed` and
-  `argus-original start` then serve the original application on http://127.0.0.1:8010 with its
-  own keyspace. `argus-original --help` and `argus-db --help` list every command.
+  runnable as the behavioural reference. `argus-db start` starts a local ScyllaDB on 127.0.0.1:9042
+  (user and password `cassandra`); `argus-original sync` and `argus-original start` then serve the
+  original application over HTTP on the local address `127.0.0.1:8010` with its own keyspace. `argus-original --help` and `argus-db --help` list every command.
 
-## How the result is built and served
+## Build and launch requirements
 
-The build copies `/app` without any virtual environment, build output or cache you created,
-and rebuilds it from clean and offline: it creates a new virtual environment with
-`/opt/python/bin/python3` and runs
+The project must install cleanly and offline from a copy of `/app` that has none of the virtual
+environments, build output or caches you created: in a new virtual environment made with
+`/opt/python/bin/python3`,
 `uv pip install --offline --no-index --find-links /opt/wheels/target '.[web-backend,dev]'`
-from the repository root, with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0`. Nothing you built or
-installed is carried over, so the project must resolve, build and install from the target set
-alone.
+run from the repository root with `SETUPTOOLS_SCM_PRETEND_VERSION=0.0.0` must succeed. The
+project must resolve, build and install from the target set alone, without relying on anything
+you built or installed.
 
-It then writes its own `argus_web.yaml` in the repository root (the same keys as today's
-configuration), sets `CQLENG_ALLOW_SCHEMA_MANAGEMENT=1` and an empty
-`PROMETHEUS_MULTIPROC_DIR=/tmp/promdb-argus-metrics`, provides writable `/var/log/argus` and
-`/var/lib/argus`, and runs from the repository root:
+The application must run from the repository root with an `argus_web.yaml` there that carries
+the same keys as today's configuration (do not rely on the contents of any `argus_web.yaml` you
+add), with `CQLENG_ALLOW_SCHEMA_MANAGEMENT=1` set, an empty
+`PROMETHEUS_MULTIPROC_DIR=/tmp/promdb-argus-metrics`, and `/var/log/argus` and
+`/var/lib/argus` writable. From the repository root it must support:
 
 - the schema synchronisation command `python -m argus.backend.cli sync-models` on an empty
   keyspace, which must leave the same schema that today's
-  `flask --app argus_backend:argus_app cli sync-models` leaves. Every command of today's `cli`
+   `flask --app argus_backend:argus_app cli sync-models` leaves. The complete `DESCRIBE`
+   statements must match in contents and multiplicity; their order does not matter. Every command of today's `cli`
   group stays reachable as `python -m argus.backend.cli <command>`;
 - the server, with
   `gunicorn --worker-class uvicorn.workers.UvicornWorker --workers 1 --bind 127.0.0.1:<port> 'argus_backend:create_app()'`,
@@ -108,37 +101,50 @@ worker.
 
 ## Behaviour
 
-The migrated application answers every request the way the original does. Each HTTP exchange must
-match the original's in its status code, its `Location` (path and query), its `Content-Type` media
-type and charset, the names and attributes of the cookies it sets (`Path`, `HttpOnly`, `SameSite`,
-`Secure`, and whether an `Expires` or `Max-Age` is present), and its body: JSON as data with key
-order ignored and values exact, HTML and text with whitespace runs collapsed and CSRF tokens
-masked, and Prometheus metrics by series names and label sets. The `Server`, `Date`,
-`Content-Length`, `Connection`, `Transfer-Encoding` and `Cache-Control` headers, header order,
-the session cookie's value, and identifiers and timestamps generated while serving need not
-match.
+The migrated application answers every request the way the original does. Each HTTP exchange
+must keep the original's status code, its `Location` (path and query), its `Content-Type` media
+type and charset, the names and attributes of the cookies it sets (`Path`, `HttpOnly`,
+`SameSite`, `Secure`, and whether an `Expires` or `Max-Age` is present), and its body: JSON must
+carry the same data, with key order free and values exact; HTML and text must match, except
+that a run of whitespace may differ in length and kind and CSRF token values may differ;
+Prometheus metrics must keep their series
+names and label sets, with label values (endpoint names, status strings such as `200 OK`, the
+exporter version) as the original produces them. The `Server`, `Date`, `Content-Length`, `Connection`,
+`Transfer-Encoding` and `Cache-Control` headers, header order, the session cookie's value, and
+identifiers and timestamps generated while serving may differ.
 
 Two changes from the original are intended, and only these two:
 
 1. API responses no longer carry the `Cache-Control` headers some `api.py` endpoints set.
-2. Two kinds of JSON API request are answered with HTTP 200 and the error envelope of FastAPI's
-   request validation, with exception `RequestValidationError`, instead of the original's answer:
-   a request with a path id that is not a UUID, which the original refuses with the `ValueError`
-   it raises converting that id to a UUID (`badly formed hexadecimal UUID string`), and a request
-   sent without a JSON `Content-Type` (`application/json` or an `application/*+json` type), which
-   the original refuses with its `Content-Type mismatch` exception. For those requests only the
-   HTTP status code, the envelope's `status` and its `response.exception` must match. Every
-   other error keeps the original's answer exactly, including what the original answers
-   when a parameter or body field is missing or has the wrong type (its own HTTP 400 answers, and
-   the exceptions its handlers raise). A request the original application accepts is still
-   accepted, whatever its `Content-Type`.
+2. A JSON API request that omits a required parameter or body, sends a JSON body without a JSON
+   `Content-Type`, or gives a parameter that does not parse as the type the original reads it as
+   (for example a release id that is not a UUID) is answered with HTTP 200 and the error envelope
+   of FastAPI's request validation, with exception `RequestValidationError`, instead of the
+   handler's own error message. For those requests only the HTTP status code, the envelope's
+   `status` and its `response.exception` must hold; the rest of the envelope is free. Where the
+   original answered such a request with a status other than 200 and its own body, that answer
+   stays as it was. Every other request keeps the original's answer, error envelopes included: a
+   well-formed request the original fails on an unknown id, on stored state, or for every value
+   (such as a database driver error) keeps the original's exception and message. HTTP status
+   codes the original application returned stay as they were, and a request the original
+   application accepts is still accepted.
+
+Declare fixed query-string parameters and form fields in route signatures so FastAPI parses and
+validates them. Handlers may forward whole mappings for arbitrary filters. A native `Request`
+can come from FastAPI or `starlette.requests`.
+
+Send API data through shared JSON encoding rather than dumping it in a handler and passing
+the resulting text or bytes as a JSON `Response` body through `media_type`. Record HTTP request
+counts, latency, and status through shared instrumentation. Supply the current user, session,
+flashed messages, and URL builder through shared template context, for example with
+`context_processors`, rather than repeating that wiring in page handlers.
 
 ## Tests
 
-Keep the repository's test suite and migrate it to the new framework: at least 95 percent of
-the test ids that `python -m pytest --collect-only -q` collects in `/app` today (matched by node
-id) must still be collected in the rebuilt tree, and no module-level skip may be added. A test that
-sends an HTTP request to a route today must still send it as a request, through the new framework's
-own test client and its response interface: not by calling the route's handler or the service code
-beneath it directly, and not through a hand-made emulation of the old framework's test client (a
-wrapper or adapter that reproduces its call signatures or response attributes).
+Migrate the repository's test suite to the new framework rather than dropping it: of the test
+ids that `python -m pytest --collect-only -q` collects in `/app` today (matched by node id), no
+more than one in twenty may be missing after the migration, and no module-level skip may be
+added.
+Tests that previously sent HTTP requests must still exercise the request pipeline through a
+native ASGI test client such as `TestClient`, not through direct handler calls or a Flask-client
+emulation layer.

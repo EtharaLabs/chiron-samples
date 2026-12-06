@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from functools import reduce
@@ -29,7 +31,7 @@ class PytestViewService:
         self.cluster = ScyllaCluster.get()
 
     @staticmethod
-    def stringify_result(result: dict) -> str:
+    def stringify_result(result: dict, *, request: Request=None) -> str:
         try:
             return f"{result.name} {result.message or ''} {' '.join((f'{mark}' for mark in result.markers or []))}".lower()
         except Exception as exc:
@@ -51,10 +53,10 @@ class PytestViewService:
         return res
 
     def view_results(self, view_id: str | UUID, *, request: Request=None):
-        return self.result_filter(request=request)
+        return self.result_filter()
 
     def release_results(self, release_id: str | UUID, *, request: Request=None):
-        return self.result_filter(request=request)
+        return self.result_filter()
 
     def prepare_pie_chart(self, hits: list[dict]) -> dict:
 
@@ -92,21 +94,16 @@ class PytestViewService:
             datasets.append({'label': status.value, 'data': [result.get(status.value, 0) for result in buckets.values()]})
         return {'labels': list(buckets.keys()), 'datasets': datasets}
 
-    def result_filter(self, *, request: Request=None) -> PytestResult:
+    def result_filter(self, *, test=None,limit=500,before=None,after=None,query=None,enabled_statuses=None,filters=None,markers=None) -> PytestResult:
+        enabled_statuses=enabled_statuses or []
+        filters=filters or []
+        markers=markers or []
         db = ScyllaCluster.get()
-        test = request.query_params.get('test')
         unique_tests: list[str] = []
         unique_tests.extend((row['name'] for row in db.session.execute(f'SELECT DISTINCT name FROM pytest_v2', timeout=60.0).all()))
         if test:
             LOGGER.warning(test)
             unique_tests = [t for t in unique_tests if re.search(re.escape(test), t)]
-        limit = int(request.query_params.get('limit', 500))
-        before = request.query_params.get('before')
-        after = request.query_params.get('after')
-        enabled_statuses = request.query_params.getlist('status[]')
-        query = request.query_params.get('query')
-        filters = request.query_params.getlist('filters[]')
-        markers = request.query_params.getlist('markers[]')
         db_query = 'SELECT test_id, id, name, run_id, message, session_timestamp, status, markers, duration, test_type FROM pytest_v2'
         query_filters = []
         if before:

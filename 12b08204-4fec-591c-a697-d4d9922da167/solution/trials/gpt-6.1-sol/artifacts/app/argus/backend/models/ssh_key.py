@@ -1,15 +1,14 @@
+from argus.backend.util.config import Config
+import logging
 from datetime import UTC, datetime
 from typing import Annotated, Optional
 from uuid import UUID, uuid4
-
 from pydantic import Field
 from coodie import Indexed, PrimaryKey
 from coodie.sync import Document
 
-
 def _utcnow_naive() -> datetime:
     return datetime.now(tz=UTC).replace(tzinfo=None)
-
 
 class SSHTunnelKey(Document):
     """
@@ -19,7 +18,6 @@ class SSHTunnelKey(Document):
     field is informational — it mirrors the TTL so the client knows when to
     re-register. Actual expiry is handled automatically by ScyllaDB.
     """
-
     id: Annotated[UUID, PrimaryKey()] = Field(default_factory=uuid4)
     user_id: Annotated[Optional[UUID], Indexed()] = None
     tunnel_id: Annotated[Optional[UUID], Indexed()] = None
@@ -29,9 +27,7 @@ class SSHTunnelKey(Document):
     expires_at: Optional[datetime] = None
 
     class Settings:
-        # cqlengine collapsed the consecutive capitals when deriving the name
-        name = "sshtunnel_key"
-
+        name = 'sshtunnel_key'
 
 class ProxyTunnelConfig(Document):
     """
@@ -45,7 +41,6 @@ class ProxyTunnelConfig(Document):
     proxy host so the proxy host can call the authorised-keys API with its
     own isolated credentials.
     """
-
     id: Annotated[UUID, PrimaryKey()] = Field(default_factory=uuid4)
     host: Optional[str] = None
     port: Optional[int] = None
@@ -57,4 +52,4 @@ class ProxyTunnelConfig(Document):
     is_active: Optional[bool] = True
 
     class Settings:
-        name = "proxy_tunnel_config"
+        name = 'proxy_tunnel_config'

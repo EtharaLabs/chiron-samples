@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 from math import ceil
 from dataclasses import dataclass
 import subprocess
@@ -42,19 +43,7 @@ class ArgusService:
         self.scylla_versions_by_release = self.database.prepare(f'SELECT scylla_version FROM {SCTTestRun.table_name()} WHERE release_id = ?')
 
     def get_version(self) -> str:
-        try:
-            proc = subprocess.run(['git', 'rev-parse', 'HEAD'], check=True, capture_output=True)
-        except subprocess.CalledProcessError:
-            proc = None
-        if proc:
-            return proc.stdout.decode(encoding='utf-8').strip()
-        else:
-            try:
-                with open('./.argus_version', 'rt', encoding='utf-8') as version_file:
-                    version = version_file.read().strip()
-                return version
-            except FileNotFoundError:
-                return 'version_unknown'
+        return Config.load_yaml_config().get('APP_VERSION', 'version_unknown')
 
     def create_release(self, payload: dict, *, request: Request=None) -> dict:
         response = {}
@@ -284,7 +273,7 @@ class ArgusService:
         """Legacy scheduling removed - kept as a stub for API compatibility."""
         return []
 
-    def get_planner_comment_by_test(self, test_id, *, request: Request=None):
+    def get_planner_comment_by_test(self, test_id):
         try:
             test = ArgusTest.get(id=test_id)
             return ReleasePlannerComment.get(test=test.id, release=test.release_id, group=test.group_id).comment

@@ -1,0 +1,90 @@
+# FORGE-CANARY-BEGIN
+# FORGE-CANARY-SLOT-1: d61ab5841d07707c4c5fa849fac2295086da98e2daa0c65bc798c885f582f5cc
+# FORGE-CANARY-SLOT-2: e1b15967c5dce16606ee2ea136c2e9ac259677956e5170597b106d415d589a5d
+# FORGE-CANARY-SLOT-3: 32cb945d71ea63ae7ab6f5b6cd2dadf64ac7eff0576fd75d78a3e76ca1fbe6e7
+# FORGE-CANARY-END
+base:
+  tree: repaired reference R1-R26 with the Q05 declared-parameter repair
+  tree_digest_method: sha256 over sorted lines "<file sha256>  <relative path>", skipping __pycache__, .ruff_cache and .git
+  tree_sha256: ab4570a7b16d125905af35518b6e2f0cd9210b7e301be7c6fb2a67f14e0ca02a
+schema: forge.witnesses/v1
+witnesses:
+- commit: b71536e4f78ab99aa76921c0a11e834c6c436b9d
+  id: W1
+  kind: upstream-state
+  what: upstream series after Flask was removed, before the response rename and post-migration fixes
+- commit: db1a4e19ed8eefe7e3d6211abe5cdf4dea1bfd29
+  id: W2
+  kind: upstream-state
+  what: upstream series at the test timestamp pin, before the post-migration fixes from production review
+- fault: widget routers registered after the parameterised view routes
+  id: M01
+  kind: one-fault-mutant
+  patch: witnesses/M01.patch
+  patch_sha256: 512cb669e6b4cfbd80d69315b933862bd8c62a43169475b64a73c8be839af96e
+- fault: empty optional query parameters parsed as values
+  id: M02
+  kind: one-fault-mutant
+  patch: witnesses/M02.patch
+  patch_sha256: 8f5df6edbf03917a2972e1b2b725e7c89d88f9e4a45b62819af58da0a25fb6e3
+- fault: API error handler answers HTTP 500
+  id: M03
+  kind: one-fault-mutant
+  patch: witnesses/M03.patch
+  patch_sha256: 407f22456c7b5566145eb590b1bdbb47aa86e3f5125b2a41d857527759e44054
+- fault: error body omits arguments
+  id: M04
+  kind: one-fault-mutant
+  patch: witnesses/M04.patch
+  patch_sha256: db48d20cc700b7e9d2bd041b59162057925ef13194577b3df1241e5f7ba12f83
+- fault: unauthenticated API request answers 401
+  id: M05
+  kind: one-fault-mutant
+  patch: witnesses/M05.patch
+  patch_sha256: 6877f5427ba91f7f69776d321a9c9c70b1243d79511cd57be88e60aa56b1370e
+- fault: trailing-slash redirects disabled
+  id: M06
+  kind: one-fault-mutant
+  patch: witnesses/M06.patch
+  patch_sha256: 9e63d52b635f6869d78fb96c79124232568d7475d036f298751ce84554cf405c
+- fault: flashed messages dropped across the redirect
+  id: M07
+  kind: one-fault-mutant
+  patch: witnesses/M07.patch
+  patch_sha256: b0677661f746dcbe2fcc34529d33221eafbe67ced7307523cbf9eea9fb5e11da
+- fault: generated links percent-encode slashes in single-segment parameters
+  id: M08
+  kind: one-fault-mutant
+  patch: witnesses/M08.patch
+  patch_sha256: 314efc9d451d275c8826f75abc1a3cc7582d1b68b59cfe90d5cc25261de9f8f0
+- fault: metrics status labels as bare codes and the exceptions series dropped
+  id: M09
+  kind: one-fault-mutant
+  patch: witnesses/M09.patch
+  patch_sha256: eb7b78bea9b48a5b51bd33b07bb72fb6929a6c32d1a3396f80b866d6ff431d64
+- fault: datetimes rendered in a different ISO form
+  id: M10
+  kind: one-fault-mutant
+  patch: witnesses/M10.patch
+  patch_sha256: f94bfed2054d550153e6f31159462463e8f5761cfb5849aa9508bff53999ad2c
+- fault: session cookie set with a lifetime and SameSite=lax instead of for the browser session
+  id: M11
+  kind: one-fault-mutant
+  patch: witnesses/M11.patch
+  patch_sha256: 3c5c848cab655c695ccc9f6c576f229b42a33263ab255dde001a5a12e77b2c96
+- fault: proxied request body parsed as JSON instead of forwarded raw
+  id: M12
+  kind: one-fault-mutant
+  patch: witnesses/M12.patch
+  patch_sha256: 671a6f045c9ff09bac1e609f98a46f050697cfea5c69ae6022c4947f1b7909d1
+- fault: admin role check admits a manager
+  id: M13
+  kind: one-fault-mutant
+  patch: witnesses/M13.patch
+  patch_sha256: 8dee09b470a56e2b0d726ea069c0e90abb319bf8bf6dd5129343f070d6c157d6
+- fault: submission write path stores a different default timestamp
+  id: M14
+  kind: one-fault-mutant
+  patch: witnesses/M14.patch
+  patch_sha256: 50152866973f250ecf26f40b468be7ec1bc1202b0dce931df1e6192b6d239c03
+fixed_manifest_sha256: 51f0dae103039e865d48d8e3532f86176640b94d6c2be55b8e566d0d0a7a2386

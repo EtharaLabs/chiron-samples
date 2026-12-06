@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 from uuid import UUID
 from coodie.exceptions import DocumentNotFound
 from argus.backend.models.github_issue import GithubIssue, IssueLink

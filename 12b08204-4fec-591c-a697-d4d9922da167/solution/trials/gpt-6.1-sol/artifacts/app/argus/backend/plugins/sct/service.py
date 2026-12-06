@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 import base64
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -75,7 +76,7 @@ class CoredumpLink(TypedDict):
 class SCTService:
 
     @staticmethod
-    def submit_packages(run_id: str, packages: list[dict]) -> str:
+    def submit_packages(run_id: str, packages: list[dict], *, request: Request=None) -> str:
         try:
             run: SCTTestRun = SCTTestRun.get(id=UUID(run_id) if isinstance(run_id, str) else run_id)
             for package_dict in packages:
@@ -113,7 +114,7 @@ class SCTService:
         return 'updated'
 
     @staticmethod
-    def submit_screenshots(run_id: str, screenshot_links: list[str]) -> str:
+    def submit_screenshots(run_id: str, screenshot_links: list[str], *, request: Request=None) -> str:
         try:
             run: SCTTestRun = SCTTestRun.get(id=UUID(run_id) if isinstance(run_id, str) else run_id)
             for link in screenshot_links:
@@ -223,7 +224,7 @@ class SCTService:
         return 'submitted'
 
     @staticmethod
-    def get_performance_history_for_test(run_id: str):
+    def get_performance_history_for_test(run_id: str, *, request: Request=None):
         try:
             run: SCTTestRun = SCTTestRun.get(id=UUID(run_id) if isinstance(run_id, str) else run_id)
             rows = run.get_perf_results_for_test_name(build_id=run.build_id, start_time=run.start_time, test_name=run.test_name)
@@ -254,7 +255,7 @@ class SCTService:
         return 'created'
 
     @staticmethod
-    def update_resource_shards(run_id: str, resource_name: str, new_shards: int) -> str:
+    def update_resource_shards(run_id: str, resource_name: str, new_shards: int, *, request: Request=None) -> str:
         try:
             resource = SCTResource.get(run_id=UUID(run_id), name=resource_name)
             info = resource.instance_info.model_copy() if resource.instance_info else CloudInstanceDetails()
@@ -267,7 +268,7 @@ class SCTService:
         return 'updated'
 
     @staticmethod
-    def update_resource(run_id: str, resource_name: str, update_data: ResourceUpdateRequest) -> str:
+    def update_resource(run_id: str, resource_name: str, update_data: ResourceUpdateRequest, *, request: Request=None) -> str:
         try:
             fields_updated = {}
             resource = SCTResource.get(run_id=UUID(run_id), name=resource_name)
@@ -287,7 +288,7 @@ class SCTService:
         return {'state': 'updated', 'fields': fields_updated}
 
     @staticmethod
-    def terminate_resource(run_id: str, resource_name: str, reason: str) -> str:
+    def terminate_resource(run_id: str, resource_name: str, reason: str, *, request: Request=None) -> str:
         try:
             if 'sct-runner' in resource_name:
                 resources = list(SCTResource.find(run_id=UUID(run_id)).all())
@@ -310,7 +311,7 @@ class SCTService:
         return list(SCTNemesis.find(run_id=run_id).all())
 
     @staticmethod
-    def submit_nemesis(run_id: str, nemesis_details: dict) -> str:
+    def submit_nemesis(run_id: str, nemesis_details: dict, *, request: Request=None) -> str:
         nem_req = NemesisSubmissionRequest(**nemesis_details)
         run_uuid = UUID(run_id) if isinstance(run_id, str) else run_id
         if SCTNemesis.find(run_id=run_uuid, start_time=int(nem_req.start_time)).first() is not None:
@@ -328,7 +329,7 @@ class SCTService:
         return 'created'
 
     @staticmethod
-    def finalize_nemesis(run_id: str, nemesis_details: dict) -> str:
+    def finalize_nemesis(run_id: str, nemesis_details: dict, *, request: Request=None) -> str:
         nem_req = NemesisFinalizationRequest(**nemesis_details)
         try:
             run: SCTTestRun = SCTTestRun.get(id=UUID(run_id) if isinstance(run_id, str) else run_id)
@@ -351,7 +352,7 @@ class SCTService:
         return 'updated'
 
     @classmethod
-    def submit_event(cls, run_id: str, raw_event: RawEventPayload):
+    def submit_event(cls, run_id: str, raw_event: RawEventPayload, *, request: Request=None):
         req = EventSubmitRequest(**raw_event)
         event = SCTEvent()
         event.run_id = UUID(run_id)
@@ -470,7 +471,7 @@ class SCTService:
         return result
 
     @staticmethod
-    def get_similar_events_realtime(run_id: str, severity: str, ts: str, limit: int=100) -> list[dict]:
+    def get_similar_events_realtime(run_id: str, severity: str, ts: str, limit: int=100, *, request: Request=None) -> list[dict]:
         """Get similar events for a specific event using real-time vector search
         Fetching more than we show to account for possible duplicates and the event itself.
 
@@ -520,7 +521,7 @@ class SCTService:
             raise SCTServiceException(f'Failed to fetch similar events: {str(e)}')
 
     @staticmethod
-    def get_similar_runs_info(run_ids: list[str]):
+    def get_similar_runs_info(run_ids: list[str], *, request: Request=None):
         """Get build IDs and issues for a list of run IDs
 
         Args:
@@ -660,10 +661,10 @@ class SCTService:
         return SCTTestRun.get_stress_commands(run_id)
 
     @staticmethod
-    def add_stress_command(run_id: str, cmd: str, ts: float, loader_name: str, log_name: str):
+    def add_stress_command(run_id: str, cmd: str, ts: float, loader_name: str, log_name: str, *, request: Request=None):
         try:
             run: SCTTestRun = SCTTestRun.get(id=UUID(run_id) if isinstance(run_id, str) else run_id)
-            run.add_stress_command(cmd=cmd, ts=clamp_ts_to_milliseconds(ts), loader_name=loader_name, log_name=log_name)
+            run.add_stress_command(cmd=cmd, ts=clamp_ts_to_milliseconds(ts), loader_name=loader_name, log_name=log_name, request=request)
             run.save()
         except DocumentNotFound as exception:
             LOGGER.error('Run %s not found for SCTTestRun', run_id)

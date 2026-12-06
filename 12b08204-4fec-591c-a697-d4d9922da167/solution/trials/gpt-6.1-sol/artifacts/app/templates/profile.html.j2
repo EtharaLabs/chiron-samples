@@ -5,7 +5,7 @@ Profile
 {% endblock %}
 
 {% block body %}
-{% if user %}
+{% if g.user %}
 <div class="container">
     {% if first_run %}
     <div class="row">
@@ -16,15 +16,15 @@ Profile
     {% endif %}
     <div class="row border rounded bg-main my-3 shadow-sm">
         <div class="col-2 border-end p-2">
-            {% if user.picture_id %}
-                <img class="img-fluid" src="/storage/picture/{{user.picture_id}}" alt="">
+            {% if g.user.picture_id %}
+                <img class="img-fluid" src="/storage/picture/{{g.user.picture_id}}" alt="">
             {% else %}
                 <img class="img-profile img-thumbnail" src="/s/no-user-picture.png" alt="">
             {% endif %}
         </div>
         <div class="col-10">
             <h1>Profile</h1>
-            <h4>{{user.username}}</h4>
+            <h4>{{g.user.username}}</h4>
             <h6>Details</h6>
             <div class="row">
                 <div class="col-1 p-2">
@@ -33,7 +33,7 @@ Profile
                 <div class="col-4">
                     <form class="form mb-3" action="/profile/update/username" method="post" enctype="multipart/form-data">
                         <div class="mb-3 d-flex align-items-center">
-                            <input class="form-control form-control-sm me-3" id="formUpdateUserName" name="new_username" type="text" placeholder="@{{ user.username }}">
+                            <input class="form-control form-control-sm me-3" id="formUpdateUserName" name="new_username" type="text" placeholder="@{{ g.user.username }}">
                             <button type="submit" class="btn btn-primary">Change</button>
                         </div>
                     </form>
@@ -46,7 +46,7 @@ Profile
                 <div class="col-4">
                     <form class="form mb-3" action="/profile/update/name" method="post" enctype="multipart/form-data">
                         <div class="mb-3 d-flex align-items-center">
-                            <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_name" type="text" placeholder="{{ user.full_name }}">
+                            <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_name" type="text" placeholder="{{ g.user.full_name }}">
                             <button type="submit" class="btn btn-primary">Change</button>
                         </div>
                     </form>
@@ -57,16 +57,16 @@ Profile
                     Email:
                 </div>
                 <div class="col-6">
-                    {% if user.is_admin() or session["original_user"] %}
+                    {% if g.user.is_admin() or session["original_user"] %}
                         <form class="form mb-3" action="/profile/update/email" method="post" enctype="multipart/form-data">
                             <div class="mb-3 d-flex align-items-center">
-                                <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_email" type="text" placeholder="{{ user.email }}">
+                                <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_email" type="text" placeholder="{{ g.user.email }}">
                                 <button type="submit" class="btn btn-primary">Change</button>
                             </div>
                         </form>
                     {% else %}
                         <div class="mb-3 d-flex align-items-center">
-                            <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_email" type="text" placeholder="{{ user.email }}" disabled>
+                            <input class="form-control form-control-sm me-3" id="formUpdateName" name="new_email" type="text" placeholder="{{ g.user.email }}" disabled>
                         </div>
                     {% endif %}
                 </div>
@@ -104,15 +104,15 @@ Profile
                     </div>
                 {% endif %}
                 <form class="d-flex align-items-center" action="{{ url_for('auth.generate_api_token') }}" method="post">
-                    {% if user.api_token %}
+                    {% if g.user.api_token %}
                         <div class="input-group">
                             <span class="input-group-text">Current token</span>
-                            <input class="form-control" type="text" disabled value="{{ user.api_token if token_generated else '************'}}">
+                            <input class="form-control" type="text" disabled value="{{ g.user.api_token if token_generated else '************'}}">
                         </div>
                     {% endif %}
                     <div class="ms-2">
                         <button class="btn btn-sm btn-primary" type="submit">
-                            {{ "Generate" if not user.api_token else "Regenerate"}}
+                            {{ "Generate" if not g.user.api_token else "Regenerate"}}
                         </button>
                     </div>
                 </form>

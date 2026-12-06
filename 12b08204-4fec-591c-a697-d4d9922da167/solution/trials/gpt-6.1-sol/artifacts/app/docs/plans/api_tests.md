@@ -32,17 +32,26 @@ SCT plugin endpoints and serve as the reference style. The current weaknesses ar
 
 ## Key Design Decisions
 
-### 1. HTTP client: use FastAPI's test client
+### 1. HTTP client: use `httpx` instead of Flask test client
 
-Exercise the ASGI application with FastAPI's native test client:
+Flask's `FlaskClient` is a WSGI-only test helper; it will break when the app migrates to FastAPI/ASGI.
+
+Replace it with [`httpx`](https://www.python-httpx.org/), which supports both WSGI and ASGI
+transports through a thin adapter:
 
 ```python
-from fastapi.testclient import TestClient
-client = TestClient(app, base_url="http://testserver")
+# Flask (current / WSGI)
+import httpx
+transport = httpx.WSGITransport(app=flask_app)
+client = httpx.Client(transport=transport, base_url="http://testserver")
+
+# FastAPI (future / ASGI) — only this line changes
+transport = httpx.ASGITransport(app=fastapi_app)
+client = httpx.Client(transport=transport, base_url="http://testserver")
 ```
 
 All tests call `client.get(…)` / `client.post(…)` exactly the same way in both cases.
-The `client` fixture in `conftest.py` supplies the client to route tests.
+The `client` fixture in `conftest.py` is the **only** place that needs to change after the migration.
 
 ### 2. Assert on JSON responses only
 

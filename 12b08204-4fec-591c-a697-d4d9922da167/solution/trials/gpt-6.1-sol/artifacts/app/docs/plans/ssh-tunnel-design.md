@@ -272,7 +272,7 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS ssh_tunnel_key_by_fingerprint AS
     PRIMARY KEY (fingerprint, id)
 ```
 
-`SSHTunnelKey._sync_additional_rules` creates it, so `python -m argus.backend.cli sync-models`
+`SSHTunnelKey._sync_additional_rules` creates it, so `flask cli sync-models`
 keeps it in step with the base table. The `SSHTunnelKeyByFingerprint` model is a
 read-only handle on the view. It stays out of `USED_MODELS`, because
 `sync_table` would create a plain table with the same name.
@@ -288,7 +288,7 @@ connects in the same instant can meet a denial on its first attempt. The
 client already retries. The earlier hand-written lookup table removed that
 window, at the price of a duplicate write path that could drift.
 
-`python -m argus.backend.cli sync-models` creates the view and ScyllaDB backfills it from the
+`flask cli sync-models` creates the view and ScyllaDB backfills it from the
 existing rows, so no data migration is needed. Run
 `scripts/migration/migration_2026-08-03.py` first if a deploy of an earlier
 build of this branch left a `sshtunnel_key_by_fingerprint` table behind. Then

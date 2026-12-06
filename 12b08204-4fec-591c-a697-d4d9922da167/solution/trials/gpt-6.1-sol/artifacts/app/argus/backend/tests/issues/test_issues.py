@@ -1,11 +1,14 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 from dataclasses import asdict
 from datetime import datetime, UTC
 import json
 import logging
 from time import sleep
 from uuid import uuid4
-from fastapi.testclient import TestClient
 import pytest
 from argus.backend.models.github_issue import GithubIssue
 from argus.backend.models.jira import JiraIssue
@@ -20,7 +23,7 @@ from argus.backend.util.encoders import ArgusJSONEncoder
 from argus.common.sct_types import RawEventPayload
 LOGGER = logging.getLogger(__name__)
 
-def test_submit_github_issue_link_for_existing_issue(client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest, issue_service: IssueService, *, test_request):
+def test_submit_github_issue_link_for_existing_issue(client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest, issue_service: IssueService):
     run_type, run_req = get_fake_test_run(fake_test)
     client_service.submit_run(run_type, asdict(run_req), request=test_request)
     run: SCTTestRun = testrun_service.get_run(run_type, run_req.run_id)
@@ -41,7 +44,7 @@ def test_submit_github_issue_link_for_existing_issue(client_service: ClientServi
     assert len(issue_with_links) == 1
     assert len(issue_with_links[0]['links']) == 1
 
-def test_submit_jira_issue_link_for_existing_issue(client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest, issue_service: IssueService, *, test_request):
+def test_submit_jira_issue_link_for_existing_issue(client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest, issue_service: IssueService):
     run_type, run_req = get_fake_test_run(fake_test)
     client_service.submit_run(run_type, asdict(run_req), request=test_request)
     run: SCTTestRun = testrun_service.get_run(run_type, run_req.run_id)

@@ -1,5 +1,6 @@
-import logging
+from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 import smtplib
 from io import BytesIO
 from typing import List, Set, TypedDict
@@ -19,7 +20,7 @@ class Email:
     _attachments_size_limit = 10485760
     _body_size_limit = 26214400
 
-    def __init__(self, init_connection=True):
+    def __init__(self, init_connection=True, *, request: Request=None):
         self.sender: str = ''
         self._password: str = ''
         self._user: str = ''
@@ -27,7 +28,7 @@ class Email:
         self._server_port: int = 0
         self._connection: smtplib.SMTP | None = None
         if init_connection:
-            self._connect()
+            self._connect(request=request)
 
     def _retrieve_credentials(self):
         self.sender = Config.load_yaml_config()['EMAIL_SENDER']
@@ -36,7 +37,7 @@ class Email:
         self._server_host = Config.load_yaml_config()['EMAIL_SERVER']
         self._server_port = int(Config.load_yaml_config()['EMAIL_SERVER_PORT'])
 
-    def _connect(self):
+    def _connect(self, *, request: Request=None):
         self._retrieve_credentials()
         try:
             self._connection = smtplib.SMTP(host=self._server_host, port=self._server_port)
@@ -74,7 +75,7 @@ class Email:
         email = msg.as_string()
         return email
 
-    def send(self, subject, content, recipients, html=True, attachments: list[Attachment]=None):
+    def send(self, subject, content, recipients, html=True, attachments: list[Attachment]=None, *, request: Request=None):
         """
         :param subject: text
         :param content: text/html
@@ -86,9 +87,9 @@ class Email:
         email = self._prepare_email(subject, content, recipients, html, attachments)
         self._send_email(recipients, email)
 
-    def _send_email(self, recipients, email):
+    def _send_email(self, recipients, email, *, request: Request=None):
         if not self._is_connection_open():
-            self._connect()
+            self._connect(request=request)
         self._connection.sendmail(self.sender, recipients, email)
 
     def __del__(self):

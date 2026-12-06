@@ -1,7 +1,8 @@
+from argus.backend.util.config import Config
+import logging
 from dataclasses import dataclass
 from typing import TypedDict
 from uuid import UUID
-
 
 class RawMatrixTestCase(TypedDict):
     name: str
@@ -9,7 +10,6 @@ class RawMatrixTestCase(TypedDict):
     time: float
     classname: str
     message: str
-
 
 class RawMatrixTestSuite(TypedDict):
     name: str
@@ -21,7 +21,6 @@ class RawMatrixTestSuite(TypedDict):
     errors: int
     time: float
     cases: list[RawMatrixTestCase]
-
 
 class RawMatrixTestResult(TypedDict):
     name: str
@@ -36,27 +35,24 @@ class RawMatrixTestResult(TypedDict):
     timestamp: str
     suites: list[RawMatrixTestSuite]
 
-
 @dataclass(init=True, frozen=True)
-class DriverMatrixSubmitResultRequest():
+class DriverMatrixSubmitResultRequest:
     schema_version: str
     run_id: UUID
     driver_type: str
     driver_name: str
     raw_xml: str
 
-
 @dataclass(init=True, frozen=True)
-class DriverMatrixSubmitFailureRequest():
+class DriverMatrixSubmitFailureRequest:
     schema_version: str
     run_id: UUID
     driver_type: str
     driver_name: str
     failure_reason: str
 
-
 @dataclass(init=True, frozen=True)
-class DriverMatrixSubmitEnvRequest():
+class DriverMatrixSubmitEnvRequest:
     schema_version: str
     run_id: UUID
     raw_env: str

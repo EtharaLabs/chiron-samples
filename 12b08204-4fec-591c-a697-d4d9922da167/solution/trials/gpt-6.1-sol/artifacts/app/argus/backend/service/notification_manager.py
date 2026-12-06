@@ -1,6 +1,7 @@
 from fastapi import Request
-from argus.backend.http import render_template
 from argus.backend.util.config import Config
+from argus.backend.http import render_template_text
+import logging
 import logging
 from typing import Any
 from uuid import UUID
@@ -65,14 +66,14 @@ class NotificationSenderBase:
 
     def _render_content(self, content_type: ArgusNotificationTypes, params: dict, *, request: Request=None):
         if (content_renderer := self.CONTENT_TEMPLATES.get(content_type)):
-            return content_renderer(params, request=request)
+            return content_renderer(params, request)
         raise NotificationManagerException(f'Content renderer for notification type {content_type} not found.', content_type)
 
     def send_notification(self, receiver: UUID, sender: UUID, notification_type: ArgusNotificationTypes, source_type: ArgusNotificationSourceTypes, source_id: UUID, title: str | None=None, content: str | None=None, content_params: dict | None=None, *, request: Request=None) -> Any:
         raise NotImplementedError()
 
 class ArgusDBNotificationSaver(NotificationSenderBase):
-    CONTENT_TEMPLATES = {ArgusNotificationTypes.Mention: lambda p, request: render_template(request, 'notifications/mention.html.j2', **p if p else {}), ArgusNotificationTypes.AssigneeChange: lambda p, request: render_template(request, 'notifications/assigned.html.j2', **p if p else {}), ArgusNotificationTypes.ViewActionItemAssignee: lambda p, request: render_template(request, 'notifications/view_action_item_assigned.html.j2', **p if p else {}), ArgusNotificationTypes.ViewHighlightMention: lambda p, request: render_template(request, 'notifications/view_highlight_mention.html.j2', **p if p else {})}
+    CONTENT_TEMPLATES = {ArgusNotificationTypes.Mention: lambda p, request: render_template_text(request, 'notifications/mention.html.j2', **p if p else {}), ArgusNotificationTypes.AssigneeChange: lambda p, request: render_template_text(request, 'notifications/assigned.html.j2', **p if p else {}), ArgusNotificationTypes.ViewActionItemAssignee: lambda p, request: render_template_text(request, 'notifications/view_action_item_assigned.html.j2', **p if p else {}), ArgusNotificationTypes.ViewHighlightMention: lambda p, request: render_template_text(request, 'notifications/view_highlight_mention.html.j2', **p if p else {})}
 
     def send_notification(self, receiver: UUID, sender: UUID, notification_type: ArgusNotificationTypes, source_type: ArgusNotificationSourceTypes, source_id: UUID, title: str | None=None, content: str | None=None, content_params: dict | None=None, *, request: Request=None) -> ArgusNotification:
         new_notification = ArgusNotification()
@@ -90,7 +91,7 @@ class ArgusDBNotificationSaver(NotificationSenderBase):
         return new_notification
 
 class EmailNotificationServiceSender(NotificationSenderBase):
-    CONTENT_TEMPLATES = {ArgusNotificationTypes.Mention: lambda p, request: render_template(request, 'notifications/email_mention.html.j2', **p if p else {}), ArgusNotificationTypes.AssigneeChange: lambda p, request: render_template(request, 'notifications/assigned_email.html.j2', **p if p else {}), ArgusNotificationTypes.ViewActionItemAssignee: lambda p, request: render_template(request, 'notifications/view_action_item_assigned_email.html.j2', **p if p else {}), ArgusNotificationTypes.ViewHighlightMention: lambda p, request: render_template(request, 'notifications/view_highlight_mention_email.html.j2', **p if p else {})}
+    CONTENT_TEMPLATES = {ArgusNotificationTypes.Mention: lambda p, request: render_template_text(request, 'notifications/email_mention.html.j2', **p if p else {}), ArgusNotificationTypes.AssigneeChange: lambda p, request: render_template_text(request, 'notifications/assigned_email.html.j2', **p if p else {}), ArgusNotificationTypes.ViewActionItemAssignee: lambda p, request: render_template_text(request, 'notifications/view_action_item_assigned_email.html.j2', **p if p else {}), ArgusNotificationTypes.ViewHighlightMention: lambda p, request: render_template_text(request, 'notifications/view_highlight_mention_email.html.j2', **p if p else {})}
 
     def __init__(self):
         self.email = Email(init_connection=False)
@@ -106,6 +107,6 @@ class EmailNotificationServiceSender(NotificationSenderBase):
             subject = title if title else self._get_title_for_notification_type(notification_type)
             content_params.update({'sender': sender_user.full_name, 'message': content})
             email_content = self._render_content(notification_type, content_params, request=request)
-            self.email.send(subject=f'Argus Notification - {subject}', content=email_content, recipients=[receiver_user.email])
+            self.email.send(subject=f'Argus Notification - {subject}', content=email_content, recipients=[receiver_user.email], request=request)
         except Exception as details:
             logging.getLogger(__name__).error('Failed to send email: %s', details)

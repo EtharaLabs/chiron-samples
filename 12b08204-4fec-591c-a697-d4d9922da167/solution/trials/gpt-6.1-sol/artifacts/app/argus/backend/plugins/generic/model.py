@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from datetime import UTC, datetime
 import re
 from uuid import UUID
@@ -66,7 +68,7 @@ class GenericRun(PluginModelBase):
         run.started_by = request_data['started_by']
         run.id = UUID(request_data['run_id']) if isinstance(request_data['run_id'], str) else request_data['run_id']
         run.build_job_url = request_data['build_url']
-        run.build_number = get_build_number(request_data['build_url'])
+        run.build_number = get_build_number(request_data['build_url'], request=request)
         run.sub_type = request_data.get('sub_type')
         run.assign_categories()
         try:
@@ -77,7 +79,7 @@ class GenericRun(PluginModelBase):
             run.submit_product_version(version, request=request)
         run.status = TestStatus.RUNNING.value
         run.save()
-        run.invalidate_release_snapshot()
+        run.invalidate_release_snapshot(request=request)
         return run
 
     def finish_run(self, payload: GenericRunFinishRequest=None, *, request: Request=None):
@@ -91,5 +93,5 @@ class GenericRun(PluginModelBase):
             self.status = TestStatus(status).value
         if (version := payload.get('scylla_version')):
             self.submit_product_version(version, request=request)
-        self.invalidate_release_snapshot()
+        self.invalidate_release_snapshot(request=request)
         self.index_version(request=request)

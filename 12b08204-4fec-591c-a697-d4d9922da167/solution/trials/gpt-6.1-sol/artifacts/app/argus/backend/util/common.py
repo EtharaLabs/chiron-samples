@@ -1,6 +1,7 @@
 from fastapi import Request
 from starlette.responses import Response
-from argus.backend.http import require_json
+from argus.backend.util.config import Config
+import logging
 import base64
 from itertools import islice
 import logging
@@ -10,7 +11,7 @@ from uuid import UUID
 from argus.backend.models.web import User
 T = TypeVar('T')
 LOGGER = logging.getLogger(__name__)
-HTTPView = Callable[..., Response]
+HTTPHandler = Callable[..., Response]
 
 def first(iterable, value, key: Callable=None, predicate: Callable=None):
     for elem in iterable:
@@ -35,18 +36,13 @@ def strip_html_tags(text: str):
 def convert_str_list_to_uuid(lst: list[str]) -> list[UUID]:
     return [UUID(s) for s in lst]
 
-def get_payload(client_request: Request) -> dict:
-    require_json(client_request)
-    request_payload = client_request.state.payload
-    return request_payload
-
 def current_user(*, request: Request=None) -> User:
     return request.state.user
 
 def gen_pass() -> str:
     return base64.encodebytes(os.urandom(48)).decode('ascii').strip()
 
-def get_build_number(build_job_url: str) -> int | None:
+def get_build_number(build_job_url: str, *, request: Request=None) -> int | None:
     build_number = build_job_url.rstrip('/').split('/')[-1] if build_job_url else -1
     if build_number:
         try:

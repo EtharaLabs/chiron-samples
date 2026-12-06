@@ -1,4 +1,6 @@
 from fastapi import APIRouter, Request
+from argus.backend.util.config import Config
+import logging
 import logging
 from collections.abc import Iterable
 from datetime import datetime, UTC
@@ -199,7 +201,7 @@ class PluginModelBase(Document):
     def sut_timestamp(self, sut_package_name) -> float:
         raise NotImplementedError()
 
-    def invalidate_release_snapshot(self) -> None:
+    def invalidate_release_snapshot(self, *, request: Request=None) -> None:
         if not self.release_id:
             return
         try:

@@ -1,3 +1,5 @@
+from argus.backend.util.config import Config
+import logging
 from argus.backend.db import ScyllaCluster
 from argus.backend.models.web import ArgusRelease, ArgusGroup, ArgusTest, ArgusTestRunComment, ArgusEvent, ArgusEventTypes, ReleasePlannerComment, User, UserOauthToken, WebFileStorage
 

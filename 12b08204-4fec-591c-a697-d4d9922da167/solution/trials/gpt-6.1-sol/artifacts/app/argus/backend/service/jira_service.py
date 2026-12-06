@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 from hashlib import sha1
 import re
 import logging
@@ -123,7 +124,7 @@ class JiraService:
         link.type = 'jira'
         link.save()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunIssueAdded, body={'message': f"""An issue titled "{{summary}}" was {('attached' if state else 'added')} by {{username}}""", 'username': request.state.user.username, 'url': issue_url, 'summary': issue.summary, 'state': issue.state}, user_id=request.state.user.id, run_id=link.run_id, release_id=link.release_id, group_id=link.group_id, test_id=link.test_id)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         response = {**issue.model_dump(), 'summary': issue.summary, 'state': issue.state}
         return response
 
@@ -170,5 +171,5 @@ class JiraService:
         link.delete()
         if remaining_links == 0:
             issue.delete()
-        invalidate_release_snapshots(link.release_id)
+        invalidate_release_snapshots(link.release_id, request=request)
         return {'deleted': issue_id if remaining_links == 0 else (link.run_id, link.issue_id)}

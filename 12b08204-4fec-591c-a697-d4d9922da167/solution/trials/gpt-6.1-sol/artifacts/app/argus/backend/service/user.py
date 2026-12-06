@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 from datetime import UTC, datetime
 import functools
 import hashlib
@@ -19,7 +20,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from argus.backend.db import ScyllaCluster
 from argus.backend.error_handlers import APIException
 from argus.backend.models.web import User, UserOauthToken, UserRoles, WebFileStorage
-from argus.backend.util.common import HTTPView, gen_pass
+from argus.backend.util.common import HTTPHandler, gen_pass
 LOGGER = logging.getLogger(__name__)
 SSH_TUNNEL_SERVER_ALLOWED_ENDPOINTS_KEY = 'ssh_tunnel_server_allowed_endpoints'
 
@@ -296,7 +297,7 @@ class UserService:
         request.state.user.picture_id = web_file.id
         request.state.user.save()
 
-def allow_ssh_tunnel_server_scope(view: HTTPView):
+def allow_ssh_tunnel_server_scope(view: HTTPHandler):
     setattr(view, 'allow_ssh_tunnel_server_scope', True)
     return view
 
@@ -327,11 +328,7 @@ def is_ssh_tunnel_server_user(user: User | None) -> bool:
     return UserService.check_roles(UserRoles.SSHTunnelServer, user)
 
 def is_ssh_tunnel_server_request_allowed(*, request: Request=None) -> bool:
-    endpoint = request.scope.get('route').name
-    if not endpoint:
-        return False
-    allowed_endpoint_methods = request.app.state.extensions.get(SSH_TUNNEL_SERVER_ALLOWED_ENDPOINTS_KEY, set())
-    return (endpoint, request.method) in allowed_endpoint_methods
+    return bool(request.scope['route'].openapi_extra and request.scope['route'].openapi_extra.get('ssh_tunnel_scope'))
 
 def is_scoped_ssh_tunnel_server_blocked(user: User | None, *, request: Request=None) -> bool:
     return is_ssh_tunnel_server_user(user) and (not is_ssh_tunnel_server_request_allowed(request=request))

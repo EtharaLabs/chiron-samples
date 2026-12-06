@@ -21,10 +21,9 @@ docker compose -f dev-db/docker-compose.yaml up -d
 docker logs -f dev-db-alpha-1 2>&1 | grep -m1 "initialization completed"
 
 # 2. Start the backend (in one terminal)
-\
   \
   CQLENG_ALLOW_SCHEMA_MANAGEMENT=1 \
-  uv run uvicorn argus_backend:create_app --factory
+  uv run uvicorn argus_backend:create_app --factory --host 0.0.0.0 --port 5000
 
 # 3. Start the frontend (in another terminal)
 yarn build:watch
@@ -35,11 +34,11 @@ yarn build:watch
 When you're done:
 
 ```bash
-# Stop FastAPI with Ctrl+C, then stop the database
+# Stop Flask with Ctrl+C, then stop the database
 docker compose -f dev-db/docker-compose.yaml down
 ```
 
-> The database **must be running** before you start FastAPI. FastAPI connects
+> The database **must be running** before you start Flask. Flask connects
 > to ScyllaDB at startup and will crash immediately if it can't reach it.
 
 ---
@@ -137,10 +136,9 @@ below for details.
 
 ```bash
 # Start the backend
-\
   \
   CQLENG_ALLOW_SCHEMA_MANAGEMENT=1 \
-  uv run uvicorn argus_backend:create_app --factory
+  uv run uvicorn argus_backend:create_app --factory --host 0.0.0.0 --port 5000
 ```
 
 Open <http://localhost:5000> and log in with `admin` / `admin`.
@@ -155,7 +153,7 @@ groups populated with runs, events, and results.
 
 ## Seed Script Reference
 
-The seed script (`dev-db/seed_data.py`) runs standalone -- no application
+The seed script (`dev-db/seed_data.py`) runs standalone -- no Flask
 required. It connects directly to ScyllaDB using the settings from
 `argus_web.yaml`.
 
@@ -214,8 +212,7 @@ docker exec dev-db-alpha-1 cqlsh 172.18.0.2 -u cassandra -p cassandra \
   -e "CREATE KEYSPACE IF NOT EXISTS argus WITH replication = \
       {'class': 'NetworkTopologyStrategy', 'replication_factor': 1};"
 
-# Sync table schemas via Argus CLI
-CQLENG_ALLOW_SCHEMA_MANAGEMENT=1 \
+# Sync table schemas via Flask CLI
   uv run python -m argus.backend.cli sync-models
 ```
 
@@ -234,7 +231,7 @@ to register a user through the UI or another method.
 | Wait for DB       | `docker logs -f dev-db-alpha-1 2>&1 \| grep -m1 "initialization completed"`                                    |
 | Seed (first time) | `uv run python dev-db/seed_data.py --create-keyspace`                                                          |
 | Seed (reset)      | `uv run python dev-db/seed_data.py --force --create-keyspace`                                                  |
-| Start backend     | `CQLENG_ALLOW_SCHEMA_MANAGEMENT=1 uv run uvicorn argus_backend:create_app --factory` |
+| Start backend     | `CQLENG_ALLOW_SCHEMA_MANAGEMENT=1 uv run uvicorn argus_backend:create_app --factory --host 0.0.0.0 --port 5000` |
 | Start frontend    | `yarn build:watch`                                                                                             |
 | Run linter        | `uv run ruff check`                                                                                            |
 | Run backend tests | `uv run pytest argus/backend/tests`                                                                            |
@@ -245,7 +242,7 @@ to register a user through the UI or another method.
 
 ## Troubleshooting
 
-### FastAPI crashes on startup with a connection error
+### Flask crashes on startup with a connection error
 
 The database is not running. Start it first:
 
@@ -254,7 +251,7 @@ docker compose -f dev-db/docker-compose.yaml up -d
 ```
 
 Then wait for ScyllaDB to finish initializing (~60-90 seconds) before
-starting FastAPI. Check readiness with:
+starting Flask. Check readiness with:
 
 ```bash
 docker exec dev-db-alpha-1 cqlsh 172.18.0.2 -u cassandra -p cassandra \

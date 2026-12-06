@@ -1,6 +1,8 @@
+import logging
 from collections.abc import Mapping
+import dataclasses
 from datetime import datetime, date
-from dataclasses import is_dataclass, asdict
+from decimal import Decimal
 from email.utils import format_datetime
 from datetime import timezone
 import logging
@@ -36,12 +38,11 @@ class ArgusJSONProvider:
 
     @classmethod
     def default(cls, o):
-        if is_dataclass(o):
-            return asdict(o)
-        if isinstance(o, date) and (not isinstance(o, datetime)):
-            return format_datetime(datetime(o.year, o.month, o.day, tzinfo=timezone.utc), usegmt=True)
-        if hasattr(o, '__html__'):
-            return str(o.__html__())
+        if dataclasses.is_dataclass(o):
+            return dataclasses.asdict(o)
+        if isinstance(o,Decimal):return str(o)
+        if isinstance(o,date) and not isinstance(o,datetime):return format_datetime(datetime.combine(o,datetime.min.time(),tzinfo=timezone.utc),usegmt=True)
+        if hasattr(o,'__html__'):return str(o.__html__())
         match o:
             case UUID():
                 return str(o)

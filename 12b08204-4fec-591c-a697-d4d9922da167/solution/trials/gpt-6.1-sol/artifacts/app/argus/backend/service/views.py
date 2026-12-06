@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 import datetime
 import logging
 from functools import partial, reduce
@@ -102,7 +104,7 @@ class UserViewService:
         view.delete()
         return True
 
-    def get_view(self, view_id: str | UUID, *, request: Request=None) -> ArgusUserView:
+    def get_view(self, view_id: str | UUID) -> ArgusUserView:
         view_id = UUID(view_id) if isinstance(view_id, str) else view_id
         try:
             view: ArgusUserView = ArgusUserView.get(id=view_id)
@@ -121,7 +123,7 @@ class UserViewService:
             self.refresh_stale_view(view)
         return view
 
-    def get_all_views(self, user: User | None=None, *, request: Request=None) -> list[ArgusUserView]:
+    def get_all_views(self, user: User | None=None) -> list[ArgusUserView]:
         if user:
             return list(ArgusUserView.find(user_id=user.id).all())
         return list(ArgusUserView.find().all())

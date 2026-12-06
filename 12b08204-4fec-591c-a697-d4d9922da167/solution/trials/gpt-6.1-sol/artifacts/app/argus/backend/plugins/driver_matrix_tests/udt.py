@@ -1,9 +1,9 @@
+from argus.backend.util.config import Config
+import logging
 from datetime import datetime
 from typing import Optional
-
 from pydantic import Field
 from coodie.usertype import UserType
-
 
 class TestCase(UserType):
     name: Optional[str] = None
@@ -13,8 +13,7 @@ class TestCase(UserType):
     message: Optional[str] = None
 
     class Settings:
-        __type_name__ = "test_case"
-
+        __type_name__ = 'test_case'
 
 class TestSuite(UserType):
     name: Optional[str] = None
@@ -28,8 +27,7 @@ class TestSuite(UserType):
     cases: list[TestCase] = Field(default_factory=list)
 
     class Settings:
-        __type_name__ = "test_suite"
-
+        __type_name__ = 'test_suite'
 
 class TestCollection(UserType):
     name: Optional[str] = None
@@ -46,12 +44,11 @@ class TestCollection(UserType):
     suites: list[TestSuite] = Field(default_factory=list)
 
     class Settings:
-        __type_name__ = "test_collection"
-
+        __type_name__ = 'test_collection'
 
 class EnvironmentInfo(UserType):
     key: Optional[str] = None
     value: Optional[str] = None
 
     class Settings:
-        __type_name__ = "environment_info"
+        __type_name__ = 'environment_info'

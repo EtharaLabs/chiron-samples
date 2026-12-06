@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 from dataclasses import asdict
 import itertools
 import logging
@@ -17,7 +21,7 @@ if TYPE_CHECKING:
 LOGGER = logging.getLogger(__name__)
 issue_counter = itertools.count(1000)
 
-def submit_run_with_version(client_service: ClientService, testrun_service: TestRunService, fake_test: 'ArgusTest', scylla_version: str | None=None, *, test_request) -> SCTTestRun:
+def submit_run_with_version(client_service: ClientService, testrun_service: TestRunService, fake_test: 'ArgusTest', scylla_version: str | None=None) -> SCTTestRun:
     """Submit a test run and optionally set its scylla_version."""
     run_type, run_request = get_fake_test_run(fake_test)
     client_service.submit_run(run_type, asdict(run_request), request=test_request)
@@ -53,22 +57,22 @@ def expected_jira_issue(issue: JiraIssue) -> dict:
     return {'id': issue.id, 'user_id': issue.user_id, 'summary': issue.summary, 'key': issue.key, 'state': 'todo', 'project': 'SCYLLA', 'permalink': issue.permalink, 'labels': [], 'assignees': [], 'subtype': 'jira'}
 
 @pytest.fixture
-def linked_github_issue(client_service, testrun_service, fake_test, issue_service, *, test_request):
+def linked_github_issue(client_service, testrun_service, fake_test, issue_service):
     """Factory fixture: call with (scylla_version, title) to get (run, issue) with a linked GitHub issue."""
 
     def factory(scylla_version: str | None, title: str) -> tuple[SCTTestRun, GithubIssue]:
-        run = submit_run_with_version(client_service, testrun_service, fake_test, scylla_version=scylla_version, test_request=test_request)
+        run = submit_run_with_version(client_service, testrun_service, fake_test, scylla_version=scylla_version)
         issue = create_github_issue(title=title)
         issue_service.submit(issue_url=issue.url, test_id=run.test_id, run_id=run.id, request=test_request)
         return (run, issue)
     return factory
 
 @pytest.fixture
-def linked_jira_issue(client_service, testrun_service, fake_test, issue_service, *, test_request):
+def linked_jira_issue(client_service, testrun_service, fake_test, issue_service):
     """Factory fixture: call with (scylla_version, summary) to get (run, issue) with a linked Jira issue."""
 
     def factory(scylla_version: str | None, summary: str) -> tuple[SCTTestRun, JiraIssue]:
-        run = submit_run_with_version(client_service, testrun_service, fake_test, scylla_version=scylla_version, test_request=test_request)
+        run = submit_run_with_version(client_service, testrun_service, fake_test, scylla_version=scylla_version)
         issue = create_jira_issue(summary=summary)
         issue_service.submit(issue_url=issue.permalink, test_id=run.test_id, run_id=run.id, request=test_request)
         return (run, issue)
@@ -90,7 +94,7 @@ def test_get_issues_version_filter(request: pytest.FixtureRequest, issue_service
     assert comparable == expected
     assert link_run_ids == expected_link_run_ids
 
-def test_get_issues_version_filter_with_release_filter_key(issue_service: IssueService, linked_github_issue, release: 'ArgusRelease', *, test_request):
+def test_get_issues_version_filter_with_release_filter_key(issue_service: IssueService, linked_github_issue, release: 'ArgusRelease'):
     """Version filtering should work with filter_key='release_id' (the primary dashboard use case)."""
     linked_github_issue('2025.2.1', 'Release filter match')
     linked_github_issue('2024.1.0', 'Release filter no match')

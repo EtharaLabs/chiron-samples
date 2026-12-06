@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 import logging
 import datetime
 import json
@@ -151,7 +153,7 @@ class PlanningService:
             view = self.update_view_for_plan(plan, existing=True)
         plan.key = self._generate_plan_key(plan.release_id)
         plan.save()
-        invalidate_release_snapshots(plan.release_id)
+        invalidate_release_snapshots(plan.release_id, request=request)
         return plan
 
     def update_plan(self, payload: dict[str, Any], *, request: Request=None) -> bool:
@@ -236,7 +238,7 @@ class PlanningService:
             view = self.create_view_for_plan(plan, request=request)
             plan.view_id = view.id
         plan.save()
-        invalidate_release_snapshots(plan.release_id)
+        invalidate_release_snapshots(plan.release_id, request=request)
         return True
 
     def update_view_for_plan(self, plan: ArgusReleasePlan, existing: bool=False) -> ArgusUserView:
@@ -374,7 +376,7 @@ class PlanningService:
         new_plan.view_id = view.id
         new_plan.key = self._generate_plan_key(target_release.id)
         new_plan.save()
-        invalidate_release_snapshots(new_plan.release_id)
+        invalidate_release_snapshots(new_plan.release_id, request=request)
         return new_plan
 
     def check_plan_copy_eligibility(self, plan_id: str | UUID, target_release_id: str | UUID) -> dict:
@@ -428,7 +430,7 @@ class PlanningService:
                 view.plan_id = None
                 view.save()
         plan.delete()
-        invalidate_release_snapshots(plan.release_id)
+        invalidate_release_snapshots(plan.release_id, request=request)
         return True
 
     def get_assignee_for_test(self, test_id: str | UUID, target_version: str=None) -> UUID | None:
@@ -480,11 +482,11 @@ class PlanningService:
             all_assignments.update(map(lambda test_id: (str(test_id), [get_assignee(test_id, plan.assignee_mapping) or plan.owner]), plan.tests))
         return all_assignments
 
-    def complete_plan(self, plan_id: str | UUID) -> bool:
+    def complete_plan(self, plan_id: str | UUID, *, request: Request=None) -> bool:
         plan: ArgusReleasePlan = ArgusReleasePlan.get(id=UUID(str(plan_id)))
         plan.completed = True
         plan.save()
-        invalidate_release_snapshots(plan.release_id)
+        invalidate_release_snapshots(plan.release_id, request=request)
         return plan.completed
 
     def resolve_plan(self, plan_id: str | UUID) -> list[dict[str, Any]]:
@@ -571,7 +573,7 @@ class PlanningService:
                     raise PlannerServiceException(f'Parameters not found for job {test.build_system_id}', test.build_system_id)
                 final_params = {**job_params, **common_params, **job_params}
                 queue_item = service.build_job(test.build_system_id, final_params, request.state.user.username, request=request)
-                info = service.get_queue_info(queue_item, request=request)
+                info = service.get_queue_info(queue_item)
                 url = info.get('url', info.get('taskUrl', ''))
                 successes.append(url)
             except Exception:

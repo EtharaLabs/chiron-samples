@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from enum import Enum
 import logging
 from datetime import UTC, datetime, timezone
@@ -164,8 +166,8 @@ class SCTTestRun(PluginModelBase):
     @classmethod
     def submit_run(cls, request_data: dict, *, request: Request=None) -> 'SCTTestRun':
         req = SCTTestRunSubmissionRequest(**request_data)
-        run = cls.from_sct_config(req=req)
-        run.invalidate_release_snapshot()
+        run = cls.from_sct_config(req=req, request=request)
+        run.invalidate_release_snapshot(request=request)
         run.index_image(run, request=request)
         return run
 
@@ -225,7 +227,7 @@ class SCTTestRun(PluginModelBase):
         return list(rows)
 
     @classmethod
-    def init_sct_run(cls, req: SCTTestRunSubmissionRequest):
+    def init_sct_run(cls, req: SCTTestRunSubmissionRequest, *, request: Request=None):
         run = cls()
         run.build_id = req.job_name
         run.assign_categories()
@@ -241,15 +243,15 @@ class SCTTestRun(PluginModelBase):
             run.branch_name = req.branch_name
         run.started_by = req.started_by
         run.build_job_url = req.job_url
-        run.build_number = get_build_number(req.job_url)
+        run.build_number = get_build_number(req.job_url, request=request)
         return run
 
     @classmethod
-    def from_sct_config(cls, req: SCTTestRunSubmissionRequest):
+    def from_sct_config(cls, req: SCTTestRunSubmissionRequest, *, request: Request=None):
         try:
             run = cls.get(id=UUID(req.run_id) if isinstance(req.run_id, str) else req.run_id)
         except DocumentNotFound:
-            run = cls.init_sct_run(req)
+            run = cls.init_sct_run(req, request=request)
             run.save()
         if req.sct_config:
             backend = req.sct_config.get('cluster_backend')
@@ -278,7 +280,7 @@ class SCTTestRun(PluginModelBase):
     def get_stress_commands(cls, run_id: str) -> list[StressCommand]:
         return list(StressCommand.find(run_id=UUID(run_id) if isinstance(run_id, str) else run_id).all())
 
-    def add_stress_command(self, cmd: str, ts: float, log_name: str, loader_name: str):
+    def add_stress_command(self, cmd: str, ts: float, log_name: str, loader_name: str, *, request: Request=None):
         s = StressCommand()
         s.run_id = self.id
         s.ts = datetime.fromtimestamp(ts)
@@ -345,7 +347,7 @@ class SCTTestRun(PluginModelBase):
             self.end_time = datetime.utcfromtimestamp(end_time)
         else:
             self.end_time = datetime.utcnow()
-        self.invalidate_release_snapshot()
+        self.invalidate_release_snapshot(request=request)
         self.index_version(request=request)
         self.index_image(self, request=request)
 

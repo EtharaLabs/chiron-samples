@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 from uuid import UUID
 import logging
 from dataclasses import asdict, dataclass
@@ -26,7 +30,7 @@ class SampleCell:
     value: Any
     status: Status = Status.UNSET
 
-def test_can_track_best_result(fake_test, client_service, results_service, release, group, *, test_request):
+def test_can_track_best_result(fake_test, client_service, results_service, release, group):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123
@@ -57,7 +61,7 @@ def test_can_track_best_result(fake_test, client_service, results_service, relea
     assert best_results['duration col name:row'][-1].value == 10
     assert best_results['duration col name:row'][-1].result_date == result_date_duration
 
-def test_can_enable_best_results_tracking(fake_test, client_service, results_service, release, group, *, test_request):
+def test_can_enable_best_results_tracking(fake_test, client_service, results_service, release, group):
     """
     best results tracking can be enabled by setting higher_is_better in ColumnMetadata to bool value
     enabling best results tracking for a text column should not break the system
@@ -95,7 +99,7 @@ def test_can_enable_best_results_tracking(fake_test, client_service, results_ser
     assert best_results['non tracked col name:row'][-1].value == 10
     assert 'text col name:row' not in best_results
 
-def test_ignored_runs_are_not_considered_in_best_results(fake_test, client_service, results_service, release, group, *, test_request):
+def test_ignored_runs_are_not_considered_in_best_results(fake_test, client_service, results_service, release, group):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123

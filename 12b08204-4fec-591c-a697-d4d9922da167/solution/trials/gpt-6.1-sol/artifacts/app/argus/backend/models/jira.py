@@ -1,13 +1,12 @@
+from argus.backend.util.config import Config
+import logging
 from typing import Annotated, Optional
 from uuid import UUID, uuid4
 from datetime import UTC, datetime
-
 from pydantic import Field
 from coodie import Indexed, PrimaryKey
 from coodie.sync import Document
-
 from argus.backend.models.github_issue import IssueLabel
-
 
 class JiraIssue(Document):
     id: Annotated[UUID, PrimaryKey()] = Field(default_factory=uuid4)
@@ -22,7 +21,7 @@ class JiraIssue(Document):
     added_on: Optional[datetime] = Field(default=datetime.now(tz=UTC))
 
     class Settings:
-        name = "jira_issue"
+        name = 'jira_issue'
 
     def __hash__(self) -> int:
         return hash(self.key)

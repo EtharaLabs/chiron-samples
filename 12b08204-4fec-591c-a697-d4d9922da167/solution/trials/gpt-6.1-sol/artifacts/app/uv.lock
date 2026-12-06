@@ -1,11 +1,11 @@
 version = 1
 revision = 3
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 resolution-markers = [
-    "python_full_version >= '3.12' and sys_platform == 'linux'",
+    "sys_platform == 'linux'",
 ]
 supported-markers = [
-    "python_full_version >= '3.12' and sys_platform == 'linux'",
+    "sys_platform == 'linux'",
 ]
 
 [[package]]
@@ -29,8 +29,8 @@ name = "anyio"
 version = "4.12.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "idna", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version == '3.12.*' and sys_platform == 'linux'" },
+    { name = "idna", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "anyio-4.12.1-py3-none-any.whl" },
@@ -48,51 +48,51 @@ wheels = [
 name = "argus-alm"
 source = { editable = "." }
 dependencies = [
-    { name = "click", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "lz4", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "click", marker = "sys_platform == 'linux'" },
+    { name = "lz4", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 
 [package.optional-dependencies]
 dev = [
-    { name = "autopep8", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "boto3-stubs", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "codecov", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "coverage", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "docker", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "ipython", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "nox", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pre-commit", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest-cov", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest-subtests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest-xdist", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests-mock", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "ruff", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "autopep8", marker = "sys_platform == 'linux'" },
+    { name = "boto3-stubs", marker = "sys_platform == 'linux'" },
+    { name = "codecov", marker = "sys_platform == 'linux'" },
+    { name = "coverage", marker = "sys_platform == 'linux'" },
+    { name = "docker", marker = "sys_platform == 'linux'" },
+    { name = "httpx2", marker = "sys_platform == 'linux'" },
+    { name = "ipython", marker = "sys_platform == 'linux'" },
+    { name = "nox", marker = "sys_platform == 'linux'" },
+    { name = "pre-commit", marker = "sys_platform == 'linux'" },
+    { name = "pytest", marker = "sys_platform == 'linux'" },
+    { name = "pytest-cov", marker = "sys_platform == 'linux'" },
+    { name = "pytest-subtests", marker = "sys_platform == 'linux'" },
+    { name = "pytest-xdist", marker = "sys_platform == 'linux'" },
+    { name = "requests-mock", marker = "sys_platform == 'linux'" },
+    { name = "ruff", marker = "sys_platform == 'linux'" },
 ]
 web-backend = [
-    { name = "boto3", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "coodie", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "fastapi", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "gunicorn", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "httpx2", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "humanize", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "itsdangerous", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "jinja2", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "jira", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "prometheus-client", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pygithub", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pyjwt", extra = ["crypto"], marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "python-jenkins", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "python-magic", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "python-multipart", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "python-slugify", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "scylla-driver", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "starlette", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "uvicorn", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "werkzeug", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "zstandard", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "boto3", marker = "sys_platform == 'linux'" },
+    { name = "coodie", marker = "sys_platform == 'linux'" },
+    { name = "fastapi", marker = "sys_platform == 'linux'" },
+    { name = "gunicorn", marker = "sys_platform == 'linux'" },
+    { name = "humanize", marker = "sys_platform == 'linux'" },
+    { name = "itsdangerous", marker = "sys_platform == 'linux'" },
+    { name = "jinja2", marker = "sys_platform == 'linux'" },
+    { name = "jira", marker = "sys_platform == 'linux'" },
+    { name = "prometheus-client", marker = "sys_platform == 'linux'" },
+    { name = "pygithub", marker = "sys_platform == 'linux'" },
+    { name = "pyjwt", extra = ["crypto"], marker = "sys_platform == 'linux'" },
+    { name = "python-jenkins", marker = "sys_platform == 'linux'" },
+    { name = "python-magic", marker = "sys_platform == 'linux'" },
+    { name = "python-multipart", marker = "sys_platform == 'linux'" },
+    { name = "python-slugify", marker = "sys_platform == 'linux'" },
+    { name = "pyyaml", marker = "sys_platform == 'linux'" },
+    { name = "scylla-driver", marker = "sys_platform == 'linux'" },
+    { name = "starlette", marker = "sys_platform == 'linux'" },
+    { name = "uvicorn", marker = "sys_platform == 'linux'" },
+    { name = "werkzeug", marker = "sys_platform == 'linux'" },
+    { name = "zstandard", marker = "sys_platform == 'linux'" },
 ]
 
 [package.metadata]
@@ -101,13 +101,13 @@ requires-dist = [
     { name = "boto3", marker = "extra == 'web-backend'", specifier = "~=1.38.9" },
     { name = "boto3-stubs", marker = "extra == 'dev'", specifier = "~=1.38.9" },
     { name = "click", specifier = ">=8.1.3" },
-    { name = "codecov", marker = "extra == 'dev'", specifier = "~=2.1.12" },
+    { name = "codecov", marker = "extra == 'dev'", specifier = ">=2.1.12" },
     { name = "coodie", marker = "extra == 'web-backend'", specifier = ">=1.7.3" },
     { name = "coverage", marker = "extra == 'dev'", specifier = "==7.8.2" },
     { name = "docker", marker = "extra == 'dev'", specifier = "==7.1.0" },
     { name = "fastapi", marker = "extra == 'web-backend'", specifier = "==0.141.1" },
     { name = "gunicorn", marker = "extra == 'web-backend'", specifier = "==26.0.0" },
-    { name = "httpx2", marker = "extra == 'web-backend'", specifier = "==2.12.0" },
+    { name = "httpx2", marker = "extra == 'dev'", specifier = "==2.12.0" },
     { name = "humanize", marker = "extra == 'web-backend'", specifier = "~=3.13.1" },
     { name = "ipython", marker = "extra == 'dev'", specifier = "~=8.36.0" },
     { name = "itsdangerous", marker = "extra == 'web-backend'", specifier = "==2.2.0" },
@@ -120,7 +120,7 @@ requires-dist = [
     { name = "pygithub", marker = "extra == 'web-backend'", specifier = ">=2.6.1" },
     { name = "pyjwt", extras = ["crypto"], marker = "extra == 'web-backend'", specifier = ">=2.10.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==8.3.5" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = "~=6.1.1" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=6.1.0" },
     { name = "pytest-subtests", marker = "extra == 'dev'", specifier = "~=0.14.1" },
     { name = "pytest-xdist", marker = "extra == 'dev'", specifier = "~=3.7.0" },
     { name = "python-jenkins", marker = "extra == 'web-backend'", specifier = ">=1.7.0" },
@@ -137,7 +137,7 @@ requires-dist = [
     { name = "werkzeug", marker = "extra == 'web-backend'", specifier = "==3.1.5" },
     { name = "zstandard", marker = "extra == 'web-backend'", specifier = ">=0.22.0" },
 ]
-provides-extras = ["web-backend", "docker-image", "dev", "ai", "ai-eval"]
+provides-extras = ["web-backend", "docker-image", "dev"]
 
 [[package]]
 name = "asttokens"
@@ -160,7 +160,7 @@ name = "autopep8"
 version = "2.3.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "pycodestyle", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "pycodestyle", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "autopep8-2.3.2-py2.py3-none-any.whl" },
@@ -171,9 +171,9 @@ name = "boto3"
 version = "1.38.46"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "botocore", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "jmespath", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "s3transfer", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "botocore", marker = "sys_platform == 'linux'" },
+    { name = "jmespath", marker = "sys_platform == 'linux'" },
+    { name = "s3transfer", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "boto3-1.38.46-py3-none-any.whl" },
@@ -184,8 +184,8 @@ name = "boto3-stubs"
 version = "1.38.46"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "botocore-stubs", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "types-s3transfer", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "botocore-stubs", marker = "sys_platform == 'linux'" },
+    { name = "types-s3transfer", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "boto3_stubs-1.38.46-py3-none-any.whl" },
@@ -196,9 +196,9 @@ name = "botocore"
 version = "1.38.46"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "jmespath", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "python-dateutil", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "urllib3", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "jmespath", marker = "sys_platform == 'linux'" },
+    { name = "python-dateutil", marker = "sys_platform == 'linux'" },
+    { name = "urllib3", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "botocore-1.38.46-py3-none-any.whl" },
@@ -209,7 +209,7 @@ name = "botocore-stubs"
 version = "1.42.26"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "types-awscrt", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "types-awscrt", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "botocore_stubs-1.42.26-py3-none-any.whl" },
@@ -228,7 +228,7 @@ name = "cffi"
 version = "2.0.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "pycparser", marker = "python_full_version >= '3.12' and implementation_name != 'PyPy' and sys_platform == 'linux'" },
+    { name = "pycparser", marker = "implementation_name != 'PyPy' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "cffi-2.0.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl" },
@@ -263,8 +263,8 @@ name = "codecov"
 version = "2.1.13"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "coverage", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "coverage", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "codecov-2.1.13-py2.py3-none-any.whl" },
@@ -283,7 +283,7 @@ name = "coodie"
 version = "1.7.3"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "pydantic", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "pydantic", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "coodie-1.7.3-py3-none-any.whl" },
@@ -302,7 +302,7 @@ name = "cryptography"
 version = "46.0.3"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "cffi", marker = "python_full_version >= '3.12' and platform_python_implementation != 'PyPy' and sys_platform == 'linux'" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "cryptography-46.0.3-cp311-abi3-manylinux_2_28_aarch64.whl" },
@@ -329,7 +329,7 @@ name = "dependency-groups"
 version = "1.3.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "packaging", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "packaging", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "dependency_groups-1.3.1-py3-none-any.whl" },
@@ -348,8 +348,8 @@ name = "docker"
 version = "7.1.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "urllib3", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
+    { name = "urllib3", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "docker-7.1.0-py3-none-any.whl" },
@@ -376,11 +376,11 @@ name = "fastapi"
 version = "0.141.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "annotated-doc", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pydantic", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "starlette", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-inspection", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "annotated-doc", marker = "sys_platform == 'linux'" },
+    { name = "pydantic", marker = "sys_platform == 'linux'" },
+    { name = "starlette", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
+    { name = "typing-inspection", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "fastapi-0.141.1-py3-none-any.whl" },
@@ -399,7 +399,7 @@ name = "geomet"
 version = "1.1.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "click", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "click", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "geomet-1.1.0-py3-none-any.whl" },
@@ -410,7 +410,7 @@ name = "gunicorn"
 version = "26.0.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "packaging", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "packaging", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "gunicorn-26.0.0-py3-none-any.whl" },
@@ -429,8 +429,8 @@ name = "httpcore2"
 version = "2.12.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "h11", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "truststore", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "h11", marker = "sys_platform == 'linux'" },
+    { name = "truststore", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "httpcore2-2.12.0-py3-none-any.whl" },
@@ -441,11 +441,11 @@ name = "httpx2"
 version = "2.12.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "anyio", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "httpcore2", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "idna", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "truststore", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version == '3.12.*' and sys_platform == 'linux'" },
+    { name = "anyio", marker = "sys_platform == 'linux'" },
+    { name = "httpcore2", marker = "sys_platform == 'linux'" },
+    { name = "idna", marker = "sys_platform == 'linux'" },
+    { name = "truststore", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "httpx2-2.12.0-py3-none-any.whl" },
@@ -488,14 +488,14 @@ name = "ipython"
 version = "8.36.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "decorator", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "jedi", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "matplotlib-inline", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pexpect", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "prompt-toolkit", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pygments", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "stack-data", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "traitlets", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "decorator", marker = "sys_platform == 'linux'" },
+    { name = "jedi", marker = "sys_platform == 'linux'" },
+    { name = "matplotlib-inline", marker = "sys_platform == 'linux'" },
+    { name = "pexpect", marker = "sys_platform == 'linux'" },
+    { name = "prompt-toolkit", marker = "sys_platform == 'linux'" },
+    { name = "pygments", marker = "sys_platform == 'linux'" },
+    { name = "stack-data", marker = "sys_platform == 'linux'" },
+    { name = "traitlets", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "ipython-8.36.0-py3-none-any.whl" },
@@ -514,7 +514,7 @@ name = "jedi"
 version = "0.19.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "parso", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "parso", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "jedi-0.19.2-py2.py3-none-any.whl" },
@@ -525,7 +525,7 @@ name = "jinja2"
 version = "3.1.6"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "markupsafe", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "markupsafe", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "jinja2-3.1.6-py3-none-any.whl" },
@@ -536,12 +536,12 @@ name = "jira"
 version = "3.10.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "defusedxml", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "packaging", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests-oauthlib", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests-toolbelt", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "defusedxml", marker = "sys_platform == 'linux'" },
+    { name = "packaging", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
+    { name = "requests-oauthlib", marker = "sys_platform == 'linux'" },
+    { name = "requests-toolbelt", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "jira-3.10.5-py3-none-any.whl" },
@@ -576,7 +576,7 @@ name = "matplotlib-inline"
 version = "0.2.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "traitlets", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "traitlets", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "matplotlib_inline-0.2.1-py3-none-any.whl" },
@@ -601,12 +601,12 @@ name = "nox"
 version = "2025.5.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "argcomplete", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "attrs", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "colorlog", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "dependency-groups", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "packaging", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "virtualenv", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "argcomplete", marker = "sys_platform == 'linux'" },
+    { name = "attrs", marker = "sys_platform == 'linux'" },
+    { name = "colorlog", marker = "sys_platform == 'linux'" },
+    { name = "dependency-groups", marker = "sys_platform == 'linux'" },
+    { name = "packaging", marker = "sys_platform == 'linux'" },
+    { name = "virtualenv", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "nox-2025.5.1-py3-none-any.whl" },
@@ -641,7 +641,7 @@ name = "pbr"
 version = "7.0.3"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "setuptools", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "setuptools", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pbr-7.0.3-py2.py3-none-any.whl" },
@@ -652,7 +652,7 @@ name = "pexpect"
 version = "4.9.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "ptyprocess", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "ptyprocess", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pexpect-4.9.0-py2.py3-none-any.whl" },
@@ -679,11 +679,11 @@ name = "pre-commit"
 version = "4.5.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "cfgv", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "identify", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "nodeenv", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "virtualenv", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "cfgv", marker = "sys_platform == 'linux'" },
+    { name = "identify", marker = "sys_platform == 'linux'" },
+    { name = "nodeenv", marker = "sys_platform == 'linux'" },
+    { name = "pyyaml", marker = "sys_platform == 'linux'" },
+    { name = "virtualenv", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pre_commit-4.5.1-py2.py3-none-any.whl" },
@@ -702,7 +702,7 @@ name = "prompt-toolkit"
 version = "3.0.52"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "wcwidth", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "wcwidth", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "prompt_toolkit-3.0.52-py3-none-any.whl" },
@@ -745,10 +745,10 @@ name = "pydantic"
 version = "2.12.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "annotated-types", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pydantic-core", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-inspection", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "annotated-types", marker = "sys_platform == 'linux'" },
+    { name = "pydantic-core", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
+    { name = "typing-inspection", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pydantic-2.12.5-py3-none-any.whl" },
@@ -759,7 +759,7 @@ name = "pydantic-core"
 version = "2.41.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pydantic_core-2.41.5-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl" },
@@ -770,11 +770,11 @@ name = "pygithub"
 version = "2.8.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "pyjwt", extra = ["crypto"], marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pynacl", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "urllib3", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "pyjwt", extra = ["crypto"], marker = "sys_platform == 'linux'" },
+    { name = "pynacl", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
+    { name = "urllib3", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pygithub-2.8.1-py3-none-any.whl" },
@@ -798,7 +798,7 @@ wheels = [
 
 [package.optional-dependencies]
 crypto = [
-    { name = "cryptography", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "cryptography", marker = "sys_platform == 'linux'" },
 ]
 
 [[package]]
@@ -806,7 +806,7 @@ name = "pynacl"
 version = "1.6.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "cffi", marker = "python_full_version >= '3.12' and platform_python_implementation != 'PyPy' and sys_platform == 'linux'" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pynacl-1.6.2-cp38-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl" },
@@ -817,9 +817,9 @@ name = "pytest"
 version = "8.3.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "iniconfig", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "packaging", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pluggy", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "iniconfig", marker = "sys_platform == 'linux'" },
+    { name = "packaging", marker = "sys_platform == 'linux'" },
+    { name = "pluggy", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pytest-8.3.5-py3-none-any.whl" },
@@ -830,8 +830,8 @@ name = "pytest-cov"
 version = "6.1.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "coverage", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "coverage", marker = "sys_platform == 'linux'" },
+    { name = "pytest", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pytest_cov-6.1.1-py3-none-any.whl" },
@@ -842,8 +842,8 @@ name = "pytest-subtests"
 version = "0.14.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "attrs", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "attrs", marker = "sys_platform == 'linux'" },
+    { name = "pytest", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pytest_subtests-0.14.2-py3-none-any.whl" },
@@ -854,8 +854,8 @@ name = "pytest-xdist"
 version = "3.7.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "execnet", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pytest", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "execnet", marker = "sys_platform == 'linux'" },
+    { name = "pytest", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "pytest_xdist-3.7.0-py3-none-any.whl" },
@@ -866,7 +866,7 @@ name = "python-dateutil"
 version = "2.9.0.post0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "six", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "six", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "python_dateutil-2.9.0.post0-py2.py3-none-any.whl" },
@@ -877,9 +877,9 @@ name = "python-jenkins"
 version = "1.8.3"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "multi-key-dict", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pbr", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "multi-key-dict", marker = "sys_platform == 'linux'" },
+    { name = "pbr", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "python_jenkins-1.8.3-py3-none-any.whl" },
@@ -906,7 +906,7 @@ name = "python-slugify"
 version = "6.1.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "text-unidecode", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "text-unidecode", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "python_slugify-6.1.2-py2.py3-none-any.whl" },
@@ -925,10 +925,10 @@ name = "requests"
 version = "2.32.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "certifi", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "charset-normalizer", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "idna", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "urllib3", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "certifi", marker = "sys_platform == 'linux'" },
+    { name = "charset-normalizer", marker = "sys_platform == 'linux'" },
+    { name = "idna", marker = "sys_platform == 'linux'" },
+    { name = "urllib3", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "requests-2.32.5-py3-none-any.whl" },
@@ -939,7 +939,7 @@ name = "requests-mock"
 version = "1.12.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "requests_mock-1.12.1-py2.py3-none-any.whl" },
@@ -950,8 +950,8 @@ name = "requests-oauthlib"
 version = "2.0.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "oauthlib", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "oauthlib", marker = "sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "requests_oauthlib-2.0.0-py2.py3-none-any.whl" },
@@ -962,7 +962,7 @@ name = "requests-toolbelt"
 version = "1.0.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "requests", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "requests", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "requests_toolbelt-1.0.0-py2.py3-none-any.whl" },
@@ -981,7 +981,7 @@ name = "s3transfer"
 version = "0.13.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "botocore", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "botocore", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "s3transfer-0.13.1-py3-none-any.whl" },
@@ -992,8 +992,8 @@ name = "scylla-driver"
 version = "3.29.7"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "geomet", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "geomet", marker = "sys_platform == 'linux'" },
+    { name = "pyyaml", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "scylla_driver-3.29.7-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl" },
@@ -1020,9 +1020,9 @@ name = "stack-data"
 version = "0.6.3"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "asttokens", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "executing", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "pure-eval", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "asttokens", marker = "sys_platform == 'linux'" },
+    { name = "executing", marker = "sys_platform == 'linux'" },
+    { name = "pure-eval", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "stack_data-0.6.3-py3-none-any.whl" },
@@ -1033,8 +1033,8 @@ name = "starlette"
 version = "1.6.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "anyio", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "typing-extensions", marker = "python_full_version == '3.12.*' and sys_platform == 'linux'" },
+    { name = "anyio", marker = "sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13' and sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "starlette-1.6.0-py3-none-any.whl" },
@@ -1093,7 +1093,7 @@ name = "typing-inspection"
 version = "0.4.2"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "typing-extensions", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "typing_inspection-0.4.2-py3-none-any.whl" },
@@ -1112,8 +1112,8 @@ name = "uvicorn"
 version = "0.40.0"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "click", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "h11", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "click", marker = "sys_platform == 'linux'" },
+    { name = "h11", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "uvicorn-0.40.0-py3-none-any.whl" },
@@ -1124,9 +1124,9 @@ name = "virtualenv"
 version = "20.36.1"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "distlib", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "filelock", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
-    { name = "platformdirs", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "distlib", marker = "sys_platform == 'linux'" },
+    { name = "filelock", marker = "sys_platform == 'linux'" },
+    { name = "platformdirs", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "virtualenv-20.36.1-py3-none-any.whl" },
@@ -1145,7 +1145,7 @@ name = "werkzeug"
 version = "3.1.5"
 source = { registry = "../opt/wheels/target" }
 dependencies = [
-    { name = "markupsafe", marker = "python_full_version >= '3.12' and sys_platform == 'linux'" },
+    { name = "markupsafe", marker = "sys_platform == 'linux'" },
 ]
 wheels = [
     { path = "werkzeug-3.1.5-py3-none-any.whl" },

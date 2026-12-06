@@ -1,17 +1,24 @@
-from fastapi import APIRouter, Request, Depends
-from argus.backend.http import respond, authorize
+from pydantic import BaseModel, ConfigDict
+from argus.backend.http import validate_parameter
+from fastapi import APIRouter, Request, Query, Depends
+from argus.backend.util.config import Config
+from argus.backend.http import require_login
+import logging
 from uuid import UUID
 from datetime import datetime, timezone
 from argus.backend.models.web import ArgusUserView, ArgusTest
 from argus.backend.service.results_service import ResultsService
-bp = APIRouter(prefix='/widgets')
+from argus.backend.http import ArgusRoute
+bp = APIRouter(route_class=ArgusRoute, prefix='/widgets')
 
-@bp.api_route('/graphs/graph_views', methods=['GET', 'HEAD', 'OPTIONS'], name='graphs.get_graph_views', response_model=None, dependencies=[Depends(authorize(True, True, None, False))])
-def get_graph_views(request: Request):
-    view_id = UUID(request.query_params.get('view_id'))
+@bp.api_route('/graphs/graph_views', methods=['GET', 'HEAD'], name='api.view_api.graphs.get_graph_views', dependencies=[Depends(require_login)], response_model=None)
+def get_graph_views(request: Request, *, query_view_id: UUID | None=Query(None, alias='view_id'), query_start_date: str | None=Query(None, alias='start_date'), query_end_date: str | None=Query(None, alias='end_date')):
+    query_view_id = str(query_view_id) if query_view_id is not None else None
+    validate_parameter(query_view_id, UUID, 'query_view_id')
+    view_id = UUID(query_view_id)
     view: ArgusUserView = ArgusUserView.get(id=view_id)
-    start_date = request.query_params.get('start_date')
-    end_date = request.query_params.get('end_date')
+    start_date = query_start_date
+    end_date = query_end_date
     service = ResultsService()
     response = {}
     tests_details = {}
@@ -34,4 +41,5 @@ def get_graph_views(request: Request):
             if graphs:
                 view_data.append({'id': str(graph_view.id), 'name': graph_view.name, 'description': graph_view.description, 'graphs': graphs, 'ticks': ticks, 'releases_filters': releases_filters})
         response[str(test_id)] = view_data
-    return respond({'status': 'ok', 'response': response, 'tests_details': tests_details})
+    return {'status': 'ok', 'response': response, 'tests_details': tests_details}
+bp.routes.sort(key=lambda r: ('{path:path}' in getattr(r, 'path', ''), sum((1 for c in getattr(r, 'path', '') if c == '{')), -len(getattr(r, 'path', ''))))

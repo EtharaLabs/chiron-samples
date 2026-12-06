@@ -1,4 +1,6 @@
 from fastapi import APIRouter
+from argus.backend.util.config import Config
+import logging
 from argus.backend.plugins.core import PluginInfoBase, PluginModelBase
 from argus.backend.plugins.driver_matrix_tests.model import DriverTestRun
 from argus.backend.plugins.driver_matrix_tests.controller import bp as driver_matrix_api_bp

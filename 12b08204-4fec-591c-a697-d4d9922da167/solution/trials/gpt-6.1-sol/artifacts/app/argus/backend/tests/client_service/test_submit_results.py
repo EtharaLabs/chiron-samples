@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 from dataclasses import asdict, dataclass
 from typing import Any
 import pytest
@@ -22,7 +26,7 @@ class SampleTable(StaticGenericResultTable):
         Columns = [ColumnMetadata(name='metric1', unit='ms', type=ResultType.FLOAT, higher_is_better=False), ColumnMetadata(name='metric2', unit='ms', type=ResultType.INTEGER, higher_is_better=False)]
         ValidationRules = {'metric1': ValidationRule(fixed_limit=100), 'metric2': ValidationRule(fixed_limit=200)}
 
-def test_submit_results_responds_ok_if_all_cells_pass(fake_test, client_service, *, test_request):
+def test_submit_results_responds_ok_if_all_cells_pass(fake_test, client_service):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123
@@ -35,7 +39,7 @@ def test_submit_results_responds_ok_if_all_cells_pass(fake_test, client_service,
     assert response['status'] == 'ok'
     assert response['message'] == 'Results submitted'
 
-def test_submit_results_responds_with_error_when_cell_fails_validation(fake_test, client_service, *, test_request):
+def test_submit_results_responds_with_error_when_cell_fails_validation(fake_test, client_service):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123
@@ -46,7 +50,7 @@ def test_submit_results_responds_with_error_when_cell_fails_validation(fake_test
     with pytest.raises(DataValidationError):
         client_service.submit_results(run_type, run.run_id, results.as_dict(), request=test_request)
 
-def test_submit_results_responds_with_error_when_cell_has_error(fake_test, client_service, *, test_request):
+def test_submit_results_responds_with_error_when_cell_has_error(fake_test, client_service):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123

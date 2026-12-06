@@ -1,5 +1,7 @@
 from fastapi import Request
-from argus.backend.http import render_template
+from argus.backend.util.config import Config
+from argus.backend.http import render_template_text
+import logging
 from uuid import UUID
 import base64
 from dataclasses import asdict, dataclass
@@ -224,4 +226,4 @@ class EmailService:
         if report_request.title == '#auto':
             report_request.title = f"[{run.status.upper()}] {run.build_id}#{run.build_number}: {run.start_time.strftime('%d/%m/%Y %H:%M:%S')}"
         report_request.sections = partials
-        return render_template(request, 'email/base.html.j2', **asdict(report_request), run=run)
+        return render_template_text(request, 'email/base.html.j2', **asdict(report_request), run=run)

@@ -1,6 +1,7 @@
 from fastapi import Request
 from argus.backend.util.config import Config
 import logging
+import logging
 from abc import ABC, abstractmethod
 import jenkins
 import click

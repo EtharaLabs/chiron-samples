@@ -21,8 +21,14 @@ from threading import Event
 from uuid import UUID
 from datetime import datetime
 
+from math import sqrt
 
+def array(values, dtype=float):
+    return [dtype(v) for v in values]
 
+def cosine(left,right):
+    norm=sqrt(sum(v*v for v in left)*sum(v*v for v in right))
+    return 1.0-sum(a*b for a,b in zip(left,right))/max(norm,1e-30)
 
 from argus.backend.models.argus_ai import SCTCriticalEventEmbedding, SCTErrorEventEmbedding
 from argus.backend.plugins.sct.testrun import SCTUnprocessedEvent, SCTEvent
@@ -79,13 +85,13 @@ class EventSimilarityProcessorV2:
             table_name = (
                 SCTErrorEventEmbedding.table_name() if severity == "ERROR" else SCTCriticalEventEmbedding.table_name()
             )
-            query_vector = embedding
+            query_vector = array(embedding, dtype=float)
             dupe = next(
                 (
                     row
                     for row in self._get_potential_duplicate_rows(run_id, table_name)
                     if row.ts != ts  # never match the event against its own stored embedding
-                    and cosine(row.embedding, query_vector) < DUPLICATE_DISTANCE_THRESHOLD
+                    and cosine(array(row.embedding, dtype=float), query_vector) < DUPLICATE_DISTANCE_THRESHOLD
                 ),
                 None,
             )
@@ -285,10 +291,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-def cosine(left, right):
-    from math import sqrt
-    dot = sum(a*b for a,b in zip(left,right))
-    norm = sqrt(sum(a*a for a in left) * sum(b*b for b in right))
-    return 1 - dot / max(norm, 1e-30)

@@ -1,5 +1,7 @@
 from __future__ import annotations
 'Resolve or auto-create the ArgusRelease / ArgusGroup / ArgusTest hierarchy\nneeded by ``PluginModelBase.assign_categories``.\n\nThe build_id stored on every run is the Jenkins job path (e.g.\n``scylla-staging/dusan/longevity-10gb-3h-gce-test``). When a run is submitted\nagainst an Argus instance that has not been pre-populated by the Jenkins\nmonitor (``argus/backend/service/build_system_monitor.py``), the matching\n``ArgusTest`` row is missing and ``test_id`` ends up empty on the run --\nwhich then breaks every subsequent ``submit_results`` (whose C* partition key\nis ``test_id``).\n\n``ensure_test_hierarchy`` parses the build_id and idempotently creates the\nrelease / group / test triple so the next ``assign_categories`` call resolves\n``test_id`` correctly. It is intended to be opted into by the replay-ingest\nendpoint (``?create_missing_tests=true``) and is safe to call on every\nsubmit_run record.\n'
+from argus.backend.util.config import Config
+import logging
 import logging
 from coodie.exceptions import DocumentNotFound
 from argus.backend.models.web import ArgusRelease, ArgusGroup, ArgusTest, ArgusTestException

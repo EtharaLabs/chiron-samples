@@ -10,12 +10,12 @@ set -euo pipefail
 
 CURRENT_TAG="${GITHUB_REF_NAME}"
 
-PREV=$(git tag --merged HEAD --list 'cli/v[0-9]*' --sort=version:refname \
-         | (grep -v "^${CURRENT_TAG}$" || true) \
-         | tail -1)
-
-if [[ -z "$PREV" ]]; then
-    PREV="FIRST"
-fi
+TAGS=$(git tag --merged HEAD --list 'cli/v[0-9]*' --sort=version:refname)
+PREV=FIRST
+while IFS= read -r tag; do
+    if [[ -n "$tag" && "$tag" != "$CURRENT_TAG" ]]; then
+        PREV=$tag
+    fi
+done <<< "$TAGS"
 
 echo "${PREV}"

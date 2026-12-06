@@ -1,9 +1,11 @@
+from argus.backend.util.config import Config
+import logging
 from datetime import datetime, UTC
 import json
 from argus.backend.models.web import ArgusEvent, ArgusEventTypes
 
-
 class EventService:
+
     @staticmethod
     def create_run_event(kind: ArgusEventTypes, body: dict, user_id=None, run_id=None, release_id=None, group_id=None, test_id=None):
         event = ArgusEvent()

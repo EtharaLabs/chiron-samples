@@ -1,5 +1,14 @@
+"""
+Tests for TunnelService — require a running ScyllaDB container.
+
+Run with:
+    uv run pytest argus/backend/tests/tunnel/test_tunnel_service.py -m docker_required -v
+"""
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
-'\nTests for TunnelService — require a running ScyllaDB container.\n\nRun with:\n    uv run pytest argus/backend/tests/tunnel/test_tunnel_service.py -m docker_required -v\n'
+from argus.backend.tests._support import test_request, cookie_session
 import base64
 import hashlib
 import pytest
@@ -76,7 +85,7 @@ def mock_host_fingerprint():
     monkeypatch.undo()
 
 @pytest.mark.docker_required
-def test_register_tunnel_stores_key(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_stores_key(argus_db, tunnel_user, active_config):
     """register_tunnel should persist an SSHTunnelKey row in the DB."""
     pub_key = _make_public_key()
     svc = TunnelService()
@@ -97,7 +106,7 @@ def test_register_tunnel_stores_key(argus_db, tunnel_user, active_config, *, tes
     assert key.fingerprint.startswith('SHA256:')
 
 @pytest.mark.docker_required
-def test_register_tunnel_custom_ttl(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_custom_ttl(argus_db, tunnel_user, active_config):
     """A custom ttl_seconds should be reflected in the expires_at timestamp."""
     from datetime import datetime, timezone
     pub_key = _make_public_key()
@@ -110,7 +119,7 @@ def test_register_tunnel_custom_ttl(argus_db, tunnel_user, active_config, *, tes
     assert before.timestamp() + ttl - 5 <= expires_at.timestamp() <= after.timestamp() + ttl + 5
 
 @pytest.mark.docker_required
-def test_register_tunnel_invalid_ttl_raises(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_invalid_ttl_raises(argus_db, tunnel_user, active_config):
     """TTL outside [1h, 30d] or non-integer ttl_seconds should raise TunnelServiceException."""
     svc = TunnelService()
     for ttl in (0, -1, 3599, 2592001, 'abc', '0'):
@@ -118,7 +127,7 @@ def test_register_tunnel_invalid_ttl_raises(argus_db, tunnel_user, active_config
             svc.register_tunnel(user=tunnel_user, public_key=_make_public_key(), ttl_seconds=ttl, request=test_request)
 
 @pytest.mark.docker_required
-def test_register_tunnel_ttl_upper_bound_allowed(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_ttl_upper_bound_allowed(argus_db, tunnel_user, active_config):
     """A TTL of exactly 30 days should be accepted."""
     from datetime import datetime, timezone
     ttl = 2592000
@@ -130,7 +139,7 @@ def test_register_tunnel_ttl_upper_bound_allowed(argus_db, tunnel_user, active_c
     assert before.timestamp() + ttl - 5 <= expires_at.timestamp() <= after.timestamp() + ttl + 5
 
 @pytest.mark.docker_required
-def test_register_tunnel_no_active_config_raises(argus_db, tunnel_user, *, test_request):
+def test_register_tunnel_no_active_config_raises(argus_db, tunnel_user):
     """register_tunnel should raise TunnelServiceException when no active config exists."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
@@ -142,33 +151,33 @@ def test_register_tunnel_no_active_config_raises(argus_db, tunnel_user, *, test_
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_register_tunnel_invalid_public_key(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_invalid_public_key(argus_db, tunnel_user, active_config):
     """Submitting garbage as a public key should raise TunnelServiceException."""
     svc = TunnelService()
     with pytest.raises(TunnelServiceException, match='Invalid SSH public key'):
         svc.register_tunnel(user=tunnel_user, public_key='this-is-not-a-valid-key', request=test_request)
 
 @pytest.mark.docker_required
-def test_register_tunnel_missing_public_key(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_missing_public_key(argus_db, tunnel_user, active_config):
     """Missing public_key should raise TunnelServiceException."""
     svc = TunnelService()
     with pytest.raises(TunnelServiceException, match='public_key is required'):
         svc.register_tunnel(user=tunnel_user, public_key='', request=test_request)
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_format(argus_db, tunnel_user, active_config, *, test_request):
+def test_get_authorized_keys_format(argus_db, tunnel_user, active_config):
     """Each line of get_authorized_keys output should be a valid OpenSSH key."""
     pub_key = _make_public_key()
     svc = TunnelService()
     svc.register_tunnel(user=tunnel_user, public_key=pub_key, request=test_request)
-    keys_text = svc.get_authorized_keys(request=test_request)
+    keys_text = svc.get_authorized_keys()
     lines = [ln for ln in keys_text.splitlines() if ln.strip()]
     assert any((pub_key.strip() in ln for ln in lines)), 'Registered key not found in authorized_keys output'
     for line in lines:
         assert line.startswith(('ssh-', 'ecdsa-', 'sk-')), f'Unexpected line format: {line!r}'
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_includes_keys_from_multiple_tunnels(argus_db, tunnel_user, active_config, *, test_request):
+def test_get_authorized_keys_includes_keys_from_multiple_tunnels(argus_db, tunnel_user, active_config):
     """authorized_keys should contain all keys across active tunnel hosts."""
     second = _make_active_config(is_active=True)
     try:
@@ -177,7 +186,7 @@ def test_get_authorized_keys_includes_keys_from_multiple_tunnels(argus_db, tunne
         now_utc = datetime.now(tz=UTC).replace(tzinfo=None)
         SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=tunnel_user.id, tunnel_id=active_config.id, public_key=key_a, fingerprint='SHA256:test-a', created_at=now_utc, expires_at=now_utc)
         SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=tunnel_user.id, tunnel_id=second.id, public_key=key_b, fingerprint='SHA256:test-b', created_at=now_utc, expires_at=now_utc)
-        keys_text = TunnelService().get_authorized_keys(request=test_request)
+        keys_text = TunnelService().get_authorized_keys()
         assert key_a.strip() in keys_text
         assert key_b.strip() in keys_text
     finally:
@@ -187,29 +196,29 @@ def test_get_authorized_keys_includes_keys_from_multiple_tunnels(argus_db, tunne
             pass
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_by_fingerprint_returns_only_that_key(argus_db, tunnel_user, active_config, *, test_request):
+def test_get_authorized_keys_by_fingerprint_returns_only_that_key(argus_db, tunnel_user, active_config):
     """A fingerprint scopes the response to the single matching key."""
     wanted = _make_public_key()
     other = _make_public_key()
     svc = TunnelService()
     svc.register_tunnel(user=tunnel_user, public_key=wanted, request=test_request)
     svc.register_tunnel(user=tunnel_user, public_key=other, request=test_request)
-    keys_text = svc.get_authorized_keys(fingerprint=_derive_fingerprint(wanted), request=test_request)
+    keys_text = svc.get_authorized_keys(fingerprint=_derive_fingerprint(wanted))
     lines = [ln for ln in keys_text.splitlines() if ln.strip()]
     assert len(lines) == 1
     assert wanted.strip() in lines[0]
     assert other.strip() not in keys_text
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_by_unknown_fingerprint_is_empty(argus_db, tunnel_user, active_config, *, test_request):
+def test_get_authorized_keys_by_unknown_fingerprint_is_empty(argus_db, tunnel_user, active_config):
     """An unregistered fingerprint yields an empty body, which sshd reads as a denial."""
     svc = TunnelService()
     svc.register_tunnel(user=tunnel_user, public_key=_make_public_key(), request=test_request)
     unknown = _derive_fingerprint(_make_public_key())
-    assert svc.get_authorized_keys(fingerprint=unknown, request=test_request) == ''
+    assert svc.get_authorized_keys(fingerprint=unknown) == ''
 
 @pytest.mark.docker_required
-def test_a_key_authenticates_on_the_attempt_that_follows_registration(argus_db, tunnel_user, active_config, *, test_request):
+def test_a_key_authenticates_on_the_attempt_that_follows_registration(argus_db, tunnel_user, active_config):
     """A registered key is readable through the fingerprint view.
 
     ScyllaDB applies the view update on the base replica, so a single-node test
@@ -218,11 +227,11 @@ def test_a_key_authenticates_on_the_attempt_that_follows_registration(argus_db, 
     public_key = _make_public_key()
     svc = TunnelService()
     svc.register_tunnel(user=tunnel_user, public_key=public_key, request=test_request)
-    keys_text = svc.get_authorized_keys(fingerprint=_derive_fingerprint(public_key), request=test_request)
+    keys_text = svc.get_authorized_keys(fingerprint=_derive_fingerprint(public_key))
     assert public_key.strip() in keys_text
 
 @pytest.mark.docker_required
-def test_registering_the_same_key_again_reuses_the_row(argus_db, tunnel_user, active_config, *, test_request):
+def test_registering_the_same_key_again_reuses_the_row(argus_db, tunnel_user, active_config):
     """A repeat registration returns the existing key id and does not duplicate it."""
     public_key = _make_public_key()
     svc = TunnelService()
@@ -232,7 +241,7 @@ def test_registering_the_same_key_again_reuses_the_row(argus_db, tunnel_user, ac
     assert again.key_id == result.key_id
     rows = [row for row in SSHTunnelKey.find(user_id=tunnel_user.id) if row.fingerprint == fingerprint]
     assert len(rows) == 1
-    assert public_key.strip() in svc.get_authorized_keys(fingerprint=fingerprint, request=test_request)
+    assert public_key.strip() in svc.get_authorized_keys(fingerprint=fingerprint)
 
 class _FakeConfig:
     """Only ``id`` matters to proxy ordering, so a stub keeps this test DB-free."""
@@ -269,10 +278,10 @@ def test_no_active_proxies_raises():
         _order(uuid4(), [])
 
 @pytest.mark.parametrize('bad', ['', 'not-a-fingerprint', 'MD5:aa:bb:cc', 'SHA256:', 'SHA256:tooshort', 'SHA256:' + 'A' * 44, 'SHA256:' + '!' * 43])
-def test_get_authorized_keys_rejects_malformed_fingerprint(bad, *, test_request):
+def test_get_authorized_keys_rejects_malformed_fingerprint(bad):
     """A malformed fingerprint is rejected before it reaches the database."""
     with pytest.raises(TunnelServiceException):
-        TunnelService().get_authorized_keys(fingerprint=bad, request=test_request)
+        TunnelService().get_authorized_keys(fingerprint=bad)
 
 @pytest.mark.docker_required
 def test_derive_fingerprint_matches_openssh_wire_blob(argus_db):
@@ -283,35 +292,35 @@ def test_derive_fingerprint_matches_openssh_wire_blob(argus_db):
     assert _derive_fingerprint(public_key) == expected
 
 @pytest.mark.docker_required
-def test_delete_key_removes_row(argus_db, tunnel_user, active_config, *, test_request):
+def test_delete_key_removes_row(argus_db, tunnel_user, active_config):
     """delete_key should remove the SSHTunnelKey row from the DB."""
     pub_key = _make_public_key()
     svc = TunnelService()
     result = svc.register_tunnel(user=tunnel_user, public_key=pub_key, request=test_request)
     key_id = result.key_id
-    svc.delete_key(key_id)
+    svc.delete_key(key_id, request=test_request)
     with pytest.raises(DocumentNotFound):
         SSHTunnelKey.get(id=key_id)
 
 @pytest.mark.docker_required
-def test_deleted_key_stops_authenticating(argus_db, tunnel_user, active_config, *, test_request):
+def test_deleted_key_stops_authenticating(argus_db, tunnel_user, active_config):
     """A revoked key must not survive in the fingerprint view."""
     pub_key = _make_public_key()
     svc = TunnelService()
     result = svc.register_tunnel(user=tunnel_user, public_key=pub_key, request=test_request)
     fingerprint = _derive_fingerprint(pub_key)
-    assert pub_key.strip() in svc.get_authorized_keys(fingerprint=fingerprint, request=test_request)
-    svc.delete_key(result.key_id)
-    assert svc.get_authorized_keys(fingerprint=fingerprint, request=test_request) == ''
+    assert pub_key.strip() in svc.get_authorized_keys(fingerprint=fingerprint)
+    svc.delete_key(result.key_id, request=test_request)
+    assert svc.get_authorized_keys(fingerprint=fingerprint) == ''
 
 @pytest.mark.docker_required
-def test_delete_key_nonexistent_is_noop(argus_db, *, test_request):
+def test_delete_key_nonexistent_is_noop(argus_db):
     """delete_key for an unknown id should not raise (already TTL-expired is valid)."""
     svc = TunnelService()
-    svc.delete_key(uuid4())
+    svc.delete_key(uuid4(), request=test_request)
 
 @pytest.mark.docker_required
-def test_save_proxy_tunnel_config_creates_service_user(argus_db, mock_host_fingerprint, *, test_request):
+def test_save_proxy_tunnel_config_creates_service_user(argus_db, mock_host_fingerprint):
     """save_proxy_tunnel_config should create a dedicated service user."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
@@ -331,7 +340,7 @@ def test_save_proxy_tunnel_config_creates_service_user(argus_db, mock_host_finge
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_save_proxy_tunnel_config_reuses_existing_tunnel_service_user(argus_db, mock_host_fingerprint, *, test_request):
+def test_save_proxy_tunnel_config_reuses_existing_tunnel_service_user(argus_db, mock_host_fingerprint):
     """Saving config for the same host should re-use the existing tunnel service user."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
@@ -346,7 +355,7 @@ def test_save_proxy_tunnel_config_reuses_existing_tunnel_service_user(argus_db, 
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_save_proxy_tunnel_config_deactivates_old(argus_db, mock_host_fingerprint, *, test_request):
+def test_save_proxy_tunnel_config_deactivates_old(argus_db, mock_host_fingerprint):
     """Creating a new config should not force-deactivate prior active configs."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
@@ -366,7 +375,7 @@ def test_save_proxy_tunnel_config_deactivates_old(argus_db, mock_host_fingerprin
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_save_proxy_tunnel_config_can_create_inactive(argus_db, mock_host_fingerprint, *, test_request):
+def test_save_proxy_tunnel_config_can_create_inactive(argus_db, mock_host_fingerprint):
     """save_proxy_tunnel_config should accept is_active=False for disabled hosts."""
     host = f'proxy-inactive-{uuid4().hex[:6]}.example.com'
     payload = dict(host=host, port=22, proxy_user='argus-proxy', target_host='10.0.3.1', target_port=8080, host_key_fingerprint=f'SHA256:{host}', is_active=False)
@@ -375,14 +384,14 @@ def test_save_proxy_tunnel_config_can_create_inactive(argus_db, mock_host_finger
     assert result.is_active is False
 
 @pytest.mark.docker_required
-def test_list_proxy_tunnel_configs_filters_active(argus_db, *, test_request):
+def test_list_proxy_tunnel_configs_filters_active(argus_db):
     """list_proxy_tunnel_configs should support active_only filtering."""
     active_cfg = _make_active_config(is_active=True)
     inactive_cfg = _make_active_config(is_active=False)
     try:
         svc = TunnelService()
-        active_rows = svc.list_proxy_tunnel_configs(active_only=True, request=test_request)
-        inactive_rows = svc.list_proxy_tunnel_configs(active_only=False, request=test_request)
+        active_rows = svc.list_proxy_tunnel_configs(active_only=True)
+        inactive_rows = svc.list_proxy_tunnel_configs(active_only=False)
         active_ids = {str(row.id) for row in active_rows}
         inactive_ids = {str(row.id) for row in inactive_rows}
         assert str(active_cfg.id) in active_ids
@@ -398,7 +407,7 @@ def test_list_proxy_tunnel_configs_filters_active(argus_db, *, test_request):
             pass
 
 @pytest.mark.docker_required
-def test_set_proxy_tunnel_config_active_toggles_state(argus_db, *, test_request):
+def test_set_proxy_tunnel_config_active_toggles_state(argus_db):
     """set_proxy_tunnel_config_active should toggle single config state."""
     cfg = _make_active_config(is_active=False)
     try:
@@ -414,14 +423,14 @@ def test_set_proxy_tunnel_config_active_toggles_state(argus_db, *, test_request)
             pass
 
 @pytest.mark.docker_required
-def test_save_proxy_tunnel_config_missing_fields(argus_db, mock_host_fingerprint, *, test_request):
+def test_save_proxy_tunnel_config_missing_fields(argus_db, mock_host_fingerprint):
     """save_proxy_tunnel_config should raise when required fields are absent."""
     svc = TunnelService()
     with pytest.raises(TunnelServiceException, match='Missing required fields'):
         svc.save_proxy_tunnel_config({'host': 'proxy.example.com'}, request=test_request)
 
 @pytest.mark.docker_required
-def test_create_proxy_service_user_rejects_username_collision(argus_db, *, test_request):
+def test_create_proxy_service_user_rejects_username_collision(argus_db):
     host = f'proxy-collision-{uuid4().hex[:6]}.example.com'
     username = f'proxy-tunnel-{host}'
     now_utc = datetime.now(tz=UTC).replace(tzinfo=None)
@@ -476,14 +485,14 @@ def test_fetch_host_key_raises_when_empty(argus_db):
         tunnel_module.subprocess.run = original_run
 
 @pytest.mark.docker_required
-def test_get_proxy_tunnel_config_returns_active(argus_db, *, test_request):
+def test_get_proxy_tunnel_config_returns_active(argus_db):
     """get_proxy_tunnel_config should return the currently active config."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
     config = _make_active_config()
     try:
         svc = TunnelService()
-        result = svc.get_proxy_tunnel_config(request=test_request)
+        result = svc.get_proxy_tunnel_config()
         assert result is not None
         assert str(result.id) == str(config.id)
         assert result.is_active is True
@@ -495,22 +504,22 @@ def test_get_proxy_tunnel_config_returns_active(argus_db, *, test_request):
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_get_proxy_tunnel_config_none_when_no_active(argus_db, *, test_request):
+def test_get_proxy_tunnel_config_none_when_no_active(argus_db):
     """get_proxy_tunnel_config should return None when no active config exists."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
     try:
         svc = TunnelService()
-        assert svc.get_proxy_tunnel_config(request=test_request) is None
+        assert svc.get_proxy_tunnel_config() is None
     finally:
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_get_proxy_tunnel_config_returns_none_for_inactive_tunnel_id(argus_db, *, test_request):
+def test_get_proxy_tunnel_config_returns_none_for_inactive_tunnel_id(argus_db):
     """get_proxy_tunnel_config(tunnel_id=...) should ignore inactive configs."""
     cfg = _make_active_config(is_active=False)
     try:
-        assert TunnelService().get_proxy_tunnel_config(tunnel_id=cfg.id, request=test_request) is None
+        assert TunnelService().get_proxy_tunnel_config(tunnel_id=cfg.id) is None
     finally:
         try:
             cfg.delete()
@@ -518,14 +527,14 @@ def test_get_proxy_tunnel_config_returns_none_for_inactive_tunnel_id(argus_db, *
             pass
 
 @pytest.mark.docker_required
-def test_get_proxy_tunnel_config_is_deterministic(argus_db, *, test_request):
+def test_get_proxy_tunnel_config_is_deterministic(argus_db):
     """get_proxy_tunnel_config() should be deterministic for admin reads."""
     first = _make_active_config(is_active=True)
     second = _make_active_config(is_active=True)
     try:
         svc = TunnelService()
-        pick1 = svc.get_proxy_tunnel_config(request=test_request)
-        pick2 = svc.get_proxy_tunnel_config(request=test_request)
+        pick1 = svc.get_proxy_tunnel_config()
+        pick2 = svc.get_proxy_tunnel_config()
         assert pick1 is not None
         assert pick2 is not None
         assert pick1.host == pick2.host
@@ -540,7 +549,7 @@ def test_get_proxy_tunnel_config_is_deterministic(argus_db, *, test_request):
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_is_stable_for_one_user(argus_db, *, test_request):
+def test_get_tunnel_connection_is_stable_for_one_user(argus_db):
     """Repeat lookups give the same primary, so a cached config never drifts."""
     previous_active_ids = _active_config_ids()
     _deactivate_configs(previous_active_ids)
@@ -564,9 +573,9 @@ def test_get_tunnel_connection_is_stable_for_one_user(argus_db, *, test_request)
         _restore_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_returns_active_fields(argus_db, active_config, *, test_request):
+def test_get_tunnel_connection_returns_active_fields(argus_db, active_config):
     """get_tunnel_connection should return active config fields used by SSH clients."""
-    result = TunnelService().get_tunnel_connection(user_id=uuid4(), request=test_request)
+    result = TunnelService().get_tunnel_connection(user_id=uuid4())
     assert result.proxy_host == active_config.host
     assert result.proxy_port == active_config.port
     assert result.proxy_user == active_config.proxy_user
@@ -575,7 +584,7 @@ def test_get_tunnel_connection_returns_active_fields(argus_db, active_config, *,
     assert result.host_key_fingerprint == active_config.host_key_fingerprint
 
 @pytest.mark.docker_required
-def test_register_tunnel_is_stable_per_user_and_lists_every_proxy(argus_db, tunnel_user, active_config, *, test_request):
+def test_register_tunnel_is_stable_per_user_and_lists_every_proxy(argus_db, tunnel_user, active_config):
     """One user keeps one primary, and the response carries the whole failover list."""
     second = _make_active_config(is_active=True)
     try:
@@ -592,11 +601,11 @@ def test_register_tunnel_is_stable_per_user_and_lists_every_proxy(argus_db, tunn
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_selects_specific_host(argus_db, active_config, *, test_request):
+def test_get_tunnel_connection_selects_specific_host(argus_db, active_config):
     """get_tunnel_connection should return requested active host when proxy_host is provided."""
     second = _make_active_config(is_active=True)
     try:
-        result = TunnelService().get_tunnel_connection(user_id=uuid4(), proxy_host=second.host, request=test_request)
+        result = TunnelService().get_tunnel_connection(user_id=uuid4(), proxy_host=second.host)
         assert result.proxy_host == second.host
         assert result.proxy_port == second.port
         assert result.proxy_user == second.proxy_user
@@ -607,13 +616,13 @@ def test_get_tunnel_connection_selects_specific_host(argus_db, active_config, *,
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_unknown_host_raises(argus_db, active_config, *, test_request):
+def test_get_tunnel_connection_unknown_host_raises(argus_db, active_config):
     """Selecting an inactive/unknown host should raise."""
     with pytest.raises(TunnelServiceException, match='No active proxy tunnel configuration found for host'):
-        TunnelService().get_tunnel_connection(user_id=uuid4(), proxy_host='missing-host.example.com', request=test_request)
+        TunnelService().get_tunnel_connection(user_id=uuid4(), proxy_host='missing-host.example.com')
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_spreads_users_across_proxies(argus_db, active_config, *, test_request):
+def test_get_tunnel_connection_spreads_users_across_proxies(argus_db, active_config):
     """Different users start at different proxies without a shared counter."""
     second = _make_active_config(is_active=True)
     try:

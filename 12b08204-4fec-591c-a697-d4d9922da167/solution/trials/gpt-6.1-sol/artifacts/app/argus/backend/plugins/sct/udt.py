@@ -1,12 +1,10 @@
+from argus.backend.util.config import Config
+import logging
 from time import time
 from typing import Optional
-
 from pydantic import Field
-
 from coodie.usertype import UserType
-
 from argus.common.enums import ResourceState
-
 
 class PackageVersion(UserType):
     name: Optional[str] = None
@@ -16,13 +14,12 @@ class PackageVersion(UserType):
     build_id: Optional[str] = None
 
     class Settings:
-        __type_name__ = "packageversion_v2"
+        __type_name__ = 'packageversion_v2'
 
     def __eq__(self, other):
         if isinstance(other, PackageVersion):
-            return all(getattr(self, a) == getattr(other, a) for a in ["name", "version", "date", "revision_id", "build_id"])
+            return all((getattr(self, a) == getattr(other, a) for a in ['name', 'version', 'date', 'revision_id', 'build_id']))
         return super().__eq__(other)
-
 
 class CloudInstanceDetails(UserType):
     provider: Optional[str] = None
@@ -34,12 +31,11 @@ class CloudInstanceDetails(UserType):
     rack_name: Optional[str] = None
     creation_time: Optional[int] = Field(default_factory=lambda: int(time()))
     termination_time: Optional[int] = 0
-    termination_reason: Optional[str] = ""
+    termination_reason: Optional[str] = ''
     shards_amount: Optional[int] = 0
 
     class Settings:
-        __type_name__ = "cloudinstancedetails_v3"
-
+        __type_name__ = 'cloudinstancedetails_v3'
 
 class CloudNodesInfo(UserType):
     image_id: Optional[str] = None
@@ -48,8 +44,7 @@ class CloudNodesInfo(UserType):
     post_behaviour: Optional[str] = None
 
     class Settings:
-        __type_name__ = "cloudnodesinfo"
-
+        __type_name__ = 'cloudnodesinfo'
 
 class CloudSetupDetails(UserType):
     db_node: Optional[CloudNodesInfo] = None
@@ -58,8 +53,7 @@ class CloudSetupDetails(UserType):
     backend: Optional[str] = None
 
     class Settings:
-        __type_name__ = "cloudsetupdetails"
-
+        __type_name__ = 'cloudsetupdetails'
 
 class CloudResource(UserType):
     name: Optional[str] = None
@@ -68,11 +62,10 @@ class CloudResource(UserType):
     instance_info: Optional[CloudInstanceDetails] = None
 
     class Settings:
-        __type_name__ = "cloudresource_v3"
+        __type_name__ = 'cloudresource_v3'
 
     def get_instance_info(self) -> CloudInstanceDetails:
         return self.instance_info
-
 
 class EventsBySeverity(UserType):
     severity: Optional[str] = None
@@ -80,8 +73,7 @@ class EventsBySeverity(UserType):
     last_events: list[str] = Field(default_factory=list)
 
     class Settings:
-        __type_name__ = "eventsbyseverity"
-
+        __type_name__ = 'eventsbyseverity'
 
 class NodeDescription(UserType):
     name: Optional[str] = None
@@ -89,8 +81,7 @@ class NodeDescription(UserType):
     shards: Optional[int] = None
 
     class Settings:
-        __type_name__ = "nodedescription"
-
+        __type_name__ = 'nodedescription'
 
 class NemesisRunInfo(UserType):
     class_name: Optional[str] = None
@@ -103,8 +94,7 @@ class NemesisRunInfo(UserType):
     stack_trace: Optional[str] = None
 
     class Settings:
-        __type_name__ = "nemesisruninfo"
-
+        __type_name__ = 'nemesisruninfo'
 
 class PerformanceHDRHistogram(UserType):
     start_time: Optional[int] = None
@@ -119,5 +109,4 @@ class PerformanceHDRHistogram(UserType):
     percentile_99_9: Optional[float] = None
 
     class Settings:
-        # cqlengine derived this name without the HDR/Histogram word split
-        __type_name__ = "performance_hdrhistogram"
+        __type_name__ = 'performance_hdrhistogram'

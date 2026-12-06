@@ -1,5 +1,18 @@
+"""
+Standalone tests for per-entity ``options`` on ``ArgusReleasePlan``.
+
+Covers the JSON-text ``options`` column threaded through the planner service:
+- ``create_plan`` persists options and they round-trip from the DB.
+- ``update_plan`` applies ``options_set`` / ``options_remove`` diffs.
+- options are pruned when their test/group leaves the plan.
+- options are keyed by both test and group UUIDs.
+- ``copy_plan`` remaps options onto the copied entities.
+"""
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
-'\nStandalone tests for per-entity ``options`` on ``ArgusReleasePlan``.\n\nCovers the JSON-text ``options`` column threaded through the planner service:\n- ``create_plan`` persists options and they round-trip from the DB.\n- ``update_plan`` applies ``options_set`` / ``options_remove`` diffs.\n- options are pruned when their test/group leaves the plan.\n- options are keyed by both test and group UUIDs.\n- ``copy_plan`` remaps options onto the copied entities.\n'
+from argus.backend.tests._support import test_request, cookie_session
 import json
 import time
 import uuid
@@ -11,26 +24,26 @@ from argus.backend.service.planner_service import CopyPlanPayload, PlanningServi
 def planning_service():
     return PlanningService()
 
-def _create_payload(release, tests=None, groups=None, options=None, *, test_request):
+def _create_payload(release, tests=None, groups=None, options=None):
     suffix = uuid.uuid4().hex[:8]
     return {'name': f'options_plan_{suffix}', 'description': 'options test plan', 'owner': str(test_request.state.user.id), 'participants': [], 'target_version': f'1.0.0-{suffix}', 'release_id': str(release.id), 'tests': [str(t) for t in tests or []], 'groups': [str(gid) for gid in groups or []], 'assignments': {}, 'options': options or {}}
 
 @pytest.mark.docker_required
-def test_create_plan_persists_options(planning_service, release, fake_test, *, test_request):
+def test_create_plan_persists_options(planning_service, release, fake_test):
     labels = {str(fake_test.id): {'labels': ['alpha', 'beta']}}
-    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], options=labels, test_request=test_request), request=test_request)
+    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], options=labels), request=test_request)
     stored = ArgusReleasePlan.get(id=uuid.UUID(str(plan.id)))
     assert json.loads(stored.options) == labels
 
 @pytest.mark.docker_required
-def test_create_plan_defaults_to_empty_options(planning_service, release, fake_test, *, test_request):
-    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], test_request=test_request), request=test_request)
+def test_create_plan_defaults_to_empty_options(planning_service, release, fake_test):
+    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id]), request=test_request)
     stored = ArgusReleasePlan.get(id=uuid.UUID(str(plan.id)))
     assert json.loads(stored.options) == {}
 
 @pytest.mark.docker_required
-def test_update_plan_sets_and_removes_options(planning_service, release, fake_test, group, *, test_request):
-    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], groups=[group.id], test_request=test_request), request=test_request)
+def test_update_plan_sets_and_removes_options(planning_service, release, fake_test, group):
+    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], groups=[group.id]), request=test_request)
     planning_service.update_plan({'id': str(plan.id), 'options_set': {str(fake_test.id): {'labels': ['needs-triage']}, str(group.id): {'labels': ['group-wide']}}}, request=test_request)
     stored = ArgusReleasePlan.get(id=uuid.UUID(str(plan.id)))
     assert json.loads(stored.options) == {str(fake_test.id): {'labels': ['needs-triage']}, str(group.id): {'labels': ['group-wide']}}
@@ -39,8 +52,8 @@ def test_update_plan_sets_and_removes_options(planning_service, release, fake_te
     assert json.loads(stored.options) == {str(group.id): {'labels': ['group-wide']}}
 
 @pytest.mark.docker_required
-def test_update_plan_prunes_options_for_removed_entities(planning_service, release, fake_test, group, *, test_request):
-    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], groups=[group.id], options={str(fake_test.id): {'labels': ['t']}, str(group.id): {'labels': ['g']}}, test_request=test_request), request=test_request)
+def test_update_plan_prunes_options_for_removed_entities(planning_service, release, fake_test, group):
+    plan = planning_service.create_plan(_create_payload(release, tests=[fake_test.id], groups=[group.id], options={str(fake_test.id): {'labels': ['t']}, str(group.id): {'labels': ['g']}}), request=test_request)
     planning_service.update_plan({'id': str(plan.id), 'tests_remove': [str(fake_test.id)]}, request=test_request)
     stored = ArgusReleasePlan.get(id=uuid.UUID(str(plan.id)))
     assert json.loads(stored.options) == {str(group.id): {'labels': ['g']}}
@@ -49,13 +62,13 @@ def test_update_plan_prunes_options_for_removed_entities(planning_service, relea
     assert json.loads(stored.options) == {}
 
 @pytest.mark.docker_required
-def test_copy_plan_remaps_options(planning_service, release_manager_service, *, test_request):
+def test_copy_plan_remaps_options(planning_service, release_manager_service):
     ns = time.time_ns()
     src_release = release_manager_service.create_release(f'opt_src_{ns}', f'opt_src_{ns}', False, request=test_request)
     src_group = release_manager_service.create_group(f'g_{ns}', f'g_{ns}', build_system_id=f'{src_release.name}/g', release_id=str(src_release.id), request=test_request)
     src_test = release_manager_service.create_test(f't_{ns}', f't_{ns}', f'{src_release.name}/g/t', f'{src_release.name}/g/t', group_id=str(src_group.id), release_id=str(src_release.id), plugin_name='scylla-cluster-tests', request=test_request)
     source_options = {str(src_test.id): {'labels': ['carry-me']}}
-    plan = planning_service.create_plan(_create_payload(src_release, tests=[src_test.id], options=source_options, test_request=test_request), request=test_request)
+    plan = planning_service.create_plan(_create_payload(src_release, tests=[src_test.id], options=source_options), request=test_request)
     target_release = release_manager_service.create_release(f'opt_dst_{ns}', f'opt_dst_{ns}', False, request=test_request)
     target_group = release_manager_service.create_group(src_group.name, src_group.pretty_name, build_system_id=src_group.build_system_id.replace(src_release.name, target_release.name, 1), release_id=str(target_release.id), request=test_request)
     target_test = release_manager_service.create_test(src_test.name, src_test.pretty_name, src_test.build_system_id.replace(src_release.name, target_release.name, 1), src_test.build_system_url, group_id=str(target_group.id), release_id=str(target_release.id), plugin_name=src_test.plugin_name, request=test_request)

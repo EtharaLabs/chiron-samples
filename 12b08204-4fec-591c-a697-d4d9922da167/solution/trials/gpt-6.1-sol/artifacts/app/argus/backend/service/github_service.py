@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 import re
 import logging
 from collections import defaultdict
@@ -93,7 +94,7 @@ class GithubService:
                 raise Exception('Github Remote is disabled.')
             repo_id = f"{match.group('owner')}/{match.group('repo')}"
             remote_repo = self.gh.get_repo(repo_id)
-            remote_issue = remote_repo.get_issue(int(match.group('issue_number')), request=request)
+            remote_issue = remote_repo.get_issue(int(match.group('issue_number')))
             issue = GithubIssue()
             issue.user_id = request.state.user.id
             issue.type = match.group('type')
@@ -134,7 +135,7 @@ class GithubService:
         link.type = 'github'
         link.save()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunIssueAdded, body={'message': f"""An issue titled "{{title}}" was {('attached' if state else 'added')} by {{username}}""", 'username': request.state.user.username, 'url': issue_url, 'title': issue.title, 'state': issue.state}, user_id=request.state.user.id, run_id=link.run_id, release_id=link.release_id, group_id=link.group_id, test_id=link.test_id)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         response = {**issue.model_dump(), 'title': issue.title, 'state': issue.state}
         return response
 
@@ -181,5 +182,5 @@ class GithubService:
         link.delete()
         if remaining_links == 0:
             issue.delete()
-        invalidate_release_snapshots(link.release_id)
+        invalidate_release_snapshots(link.release_id, request=request)
         return {'deleted': issue_id if remaining_links == 0 else (link.run_id, link.issue_id)}

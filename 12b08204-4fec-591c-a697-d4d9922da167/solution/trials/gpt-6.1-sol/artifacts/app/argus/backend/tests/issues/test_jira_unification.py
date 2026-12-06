@@ -1,5 +1,15 @@
+"""
+Tests for the Jira issue unification backend changes.
+
+Phase 1a: SCT similar-runs includes Jira issues (requires Docker)
+Phase 1b: Graphed stats includes Jira issues (requires Docker)
+Phase 1c: jira_service derives URL regex from configured server (no Docker)
+"""
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
-'\nTests for the Jira issue unification backend changes.\n\nPhase 1a: SCT similar-runs includes Jira issues (requires Docker)\nPhase 1b: Graphed stats includes Jira issues (requires Docker)\nPhase 1c: jira_service derives URL regex from configured server (no Docker)\n'
+from argus.backend.tests._support import test_request, cookie_session
 from dataclasses import asdict
 from unittest.mock import patch
 from uuid import uuid4
@@ -12,7 +22,7 @@ from argus.backend.service.views_widgets.graphed_stats import GraphedStatsServic
 from argus.backend.tests.conftest import get_fake_test_run
 
 @pytest.fixture
-def submitted_run(client_service, testrun_service, fake_test, *, test_request):
+def submitted_run(client_service, testrun_service, fake_test):
     """Submit a fresh SCT test run and return the stored run object."""
     run_type, run_req = get_fake_test_run(fake_test)
     client_service.submit_run(run_type, asdict(run_req), request=test_request)
@@ -63,21 +73,21 @@ def jira_service_factory(app_context):
     return _make
 
 @pytest.mark.parametrize('jira_server,issue_url', [('https://example.atlassian.net', 'https://example.atlassian.net/browse/PROJ-42'), ('https://example.atlassian.net', 'https://example.atlassian.net/browse/PROJ-42/'), ('http://jira.internal.corp', 'http://jira.internal.corp/browse/INTERNAL-7')])
-def test_jira_url_accepted_for_configured_server(jira_server, issue_url, jira_service_factory, *, test_request):
+def test_jira_url_accepted_for_configured_server(jira_server, issue_url, jira_service_factory):
     """URL matching the configured server must not raise a 'no match' exception."""
     with jira_service_factory(jira_server) as svc:
         with pytest.raises(JiraServiceException, match='Jira remote is disabled'):
             svc.get_issue(issue_url, request=test_request)
 
 @pytest.mark.parametrize('jira_server,issue_url,expected_key', [('https://example.atlassian.net', 'https://example.atlassian.net/browse/FROBNICATOR-1234', 'FROBNICATOR-1234'), ('https://example.atlassian.net', 'https://example.atlassian.net/browse/AB-1', 'AB-1')])
-def test_jira_url_extracts_correct_key(jira_server, issue_url, expected_key, jira_service_factory, *, test_request):
+def test_jira_url_extracts_correct_key(jira_server, issue_url, expected_key, jira_service_factory):
     """get_issue() must not reject a valid URL; failure must be 'remote disabled', not 'no match'."""
     with jira_service_factory(jira_server) as svc:
         with pytest.raises(JiraServiceException, match='Jira remote is disabled'):
             svc.get_issue(issue_url, request=test_request)
 
 @pytest.mark.parametrize('jira_server,issue_url', [('https://example.atlassian.net', 'https://other.atlassian.net/browse/PROJ-42'), ('https://example.atlassian.net', 'https://github.com/xyzzy-fake-org/quux-fake-repo/issues/1'), ('https://example.atlassian.net', 'https://example.atlassian.net/issues/PROJ-42'), ('https://example.atlassian.net', 'https://example.atlassian.net/browse/proj-42'), ('https://mycompany.atlassian.net', 'https://example.atlassian.net/browse/FROBNICATOR-1')])
-def test_jira_url_rejected(jira_server, issue_url, jira_service_factory, *, test_request):
+def test_jira_url_rejected(jira_server, issue_url, jira_service_factory):
     """URL not matching the configured server must raise 'URL doesn't match' exception."""
     with jira_service_factory(jira_server) as svc:
         with pytest.raises(JiraServiceException, match="URL doesn't match configured Jira server"):
@@ -100,11 +110,11 @@ def test_jira_issue_returned_for_run(submitted_run, saved_jira_issue, issue_serv
 
 @pytest.mark.docker_required
 @pytest.mark.parametrize('subtype', ['github', 'jira'])
-def test_graphed_stats_issue_has_required_subtype_field(submitted_run, saved_github_issue, saved_jira_issue, subtype, *, test_request):
+def test_graphed_stats_issue_has_required_subtype_field(submitted_run, saved_github_issue, saved_jira_issue, subtype):
     """Every issue in the graphed stats response must carry a subtype field."""
     _link_issue_to_run(submitted_run, saved_github_issue)
     _link_issue_to_run(submitted_run, saved_jira_issue)
-    result = GraphedStatsService().get_runs_details([str(submitted_run.id)], request=test_request)
+    result = GraphedStatsService().get_runs_details([str(submitted_run.id)])
     run_issues = result[str(submitted_run.id)]['issues']
     matching = [i for i in run_issues if i.get('subtype') == subtype]
     assert len(matching) >= 1, f"No issues with subtype='{subtype}' found in {run_issues}"

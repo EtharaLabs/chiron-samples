@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 import json
 import uuid
 from unittest.mock import patch
@@ -15,29 +19,29 @@ def test_user():
     return user
 
 @pytest.fixture
-def saved_g_user(*, test_request):
-    """Save the g.user to the database for assignee tests"""
+def saved_g_user():
+    """Save the test_request.state.user to the database for assignee tests"""
     test_request.state.user.password = 'test_password'
     test_request.state.user.roles = [role.value if hasattr(role, 'value') else role for role in test_request.state.user.roles]
     test_request.state.user.save()
     return test_request.state.user
 
 @pytest.fixture
-def sct_run_for_assignee(flask_client, fake_test):
+def sct_run_for_assignee(asgi_client, fake_test):
     """Create an SCT run that can be used for assignee tests"""
     run_id = str(uuid.uuid4())
     payload = {'run_id': run_id, 'job_name': fake_test.build_system_id, 'job_url': 'http://example.com/job/1', 'started_by': 'test_user', 'commit_id': 'deadbeef', 'origin_url': 'http://example.com/repo.git', 'branch_name': 'main', 'sct_config': {'cluster_backend': 'aws'}, 'schema_version': 'v8'}
-    resp = flask_client.post('/api/v1/client/testrun/scylla-cluster-tests/submit', content=json.dumps(payload), headers={'Content-Type': 'application/json'})
+    resp = asgi_client.post('/api/v1/client/testrun/scylla-cluster-tests/submit', data=json.dumps(payload), headers={'content-type': 'application/json'})
     assert resp.status_code == 200
     assert resp.json()['status'] == 'ok'
     return (run_id, fake_test.id)
 
-def test_unassign_testrun(flask_client, sct_run_for_assignee, test_user):
+def test_unassign_testrun(asgi_client, sct_run_for_assignee, test_user):
     """Test that unassigning a testrun works without error"""
     run_id, test_id = sct_run_for_assignee
     with patch('argus.backend.service.notification_manager.NotificationManagerService.send_notification'):
         assign_payload = {'assignee': str(test_user.id)}
-        resp = flask_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', content=json.dumps(assign_payload), headers={'Content-Type': 'application/json'})
+        resp = asgi_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', data=json.dumps(assign_payload), headers={'content-type': 'application/json'})
         assert resp.status_code == 200, f'Assign failed: {resp.json()}'
         assert resp.json()['status'] == 'ok'
         assert resp.json()['response']['assignee'] == str(test_user.id)
@@ -45,7 +49,7 @@ def test_unassign_testrun(flask_client, sct_run_for_assignee, test_user):
     assert run.assignee == test_user.id
     with patch('argus.backend.service.notification_manager.NotificationManagerService.send_notification') as mock_notify:
         unassign_payload = {'assignee': TestRunService.ASSIGNEE_PLACEHOLDER}
-        resp = flask_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', content=json.dumps(unassign_payload), headers={'Content-Type': 'application/json'})
+        resp = asgi_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', data=json.dumps(unassign_payload), headers={'content-type': 'application/json'})
         assert resp.status_code == 200, f'Unassign failed: {resp.json()}'
         assert resp.json()['status'] == 'ok'
         assert resp.json()['response']['assignee'] is None
@@ -53,22 +57,22 @@ def test_unassign_testrun(flask_client, sct_run_for_assignee, test_user):
     run = SCTTestRun.get(id=uuid.UUID(run_id))
     assert run.assignee is None
 
-def test_assign_testrun_to_self(flask_client, sct_run_for_assignee, saved_g_user, *, test_request):
+def test_assign_testrun_to_self(asgi_client, sct_run_for_assignee, saved_g_user):
     """Test that assigning a testrun to yourself doesn't send notification"""
     run_id, test_id = sct_run_for_assignee
     with patch('argus.backend.service.notification_manager.NotificationManagerService.send_notification') as mock_notify:
         assign_payload = {'assignee': str(test_request.state.user.id)}
-        resp = flask_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', content=json.dumps(assign_payload), headers={'Content-Type': 'application/json'})
+        resp = asgi_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', data=json.dumps(assign_payload), headers={'content-type': 'application/json'})
         assert resp.status_code == 200, f'Assign to self failed: {resp.json()}'
         assert resp.json()['status'] == 'ok'
         mock_notify.assert_not_called()
 
-def test_assign_testrun_to_other(flask_client, sct_run_for_assignee, test_user, saved_g_user):
+def test_assign_testrun_to_other(asgi_client, sct_run_for_assignee, test_user, saved_g_user):
     """Test that assigning a testrun to someone else sends notification"""
     run_id, test_id = sct_run_for_assignee
     with patch('argus.backend.service.notification_manager.NotificationManagerService.send_notification') as mock_notify:
         assign_payload = {'assignee': str(test_user.id)}
-        resp = flask_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', content=json.dumps(assign_payload), headers={'Content-Type': 'application/json'})
+        resp = asgi_client.post(f'/api/v1/test/{test_id}/run/{run_id}/assignee/set', data=json.dumps(assign_payload), headers={'content-type': 'application/json'})
         assert resp.status_code == 200, f'Assign to other failed: {resp.json()}'
         assert resp.json()['status'] == 'ok'
         assert resp.json()['response']['assignee'] == str(test_user.id)

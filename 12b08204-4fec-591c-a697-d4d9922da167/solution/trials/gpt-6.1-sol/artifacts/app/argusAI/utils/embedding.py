@@ -2,26 +2,25 @@ from pathlib import Path
 from uuid import UUID
 
 
-
 from argusAI.utils.event_message_sanitizer import MessageSanitizer
 
 _ZERO_UUID = UUID(int=0)
 
 
 class BgeSmallEnEmbeddingModel:
+    def __new__(cls,*args,**kwargs):
+        from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2
+        model=type('BgeSmallEnRuntimeModel',(ONNXMiniLM_L6_V2,),{k:v for k,v in vars(cls).items() if k.isupper() or k=='_MODEL_SHA256'})
+        return model(*args,**kwargs)
+
     """
     Compact English text embedding model by BAAI, released Sep 2023.
     Trained on large-scale paired data with RetroMAE and contrastive learning.
     Produces high-quality 384-dim embeddings, optimized for efficiency in semantic search, classification, and clustering.
     """
 
-    def __new__(cls, *args, **kwargs):
-        from chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2 import ONNXMiniLM_L6_V2
-        implementation = type('BgeSmallEnImplementation', (ONNXMiniLM_L6_V2,), {k:v for k,v in vars(cls).items() if k.isupper() or k == '_MODEL_SHA256'})
-        return implementation(*args, **kwargs)
-
     MODEL_NAME: str = "bge-small-en-v1.5"
-    DOWNLOAD_PATH: Path = Path("storage") / "chroma" / "onnx_models" / MODEL_NAME
+    DOWNLOAD_PATH: Path = Path.home() / ".cache" / "chroma" / "onnx_models" / MODEL_NAME
     EXTRACTED_FOLDER_NAME: str = "onnx"
     ARCHIVE_FILENAME: str = "onnx.tar.gz"
     MODEL_DOWNLOAD_URL: str = (

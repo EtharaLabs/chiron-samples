@@ -1,12 +1,25 @@
+"""
+FastAPI integration tests for the SSH tunnel API (Step 4a routes).
+
+Routes under test:
+    GET   /api/v1/client/ssh/tunnel
+    POST  /api/v1/client/ssh/tunnel
+    GET   /api/v1/client/ssh/keys
+
+Run with:
+    uv run pytest argus/backend/tests/tunnel/test_ssh_api.py -m docker_required -v
+"""
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
-'\nFastAPI integration tests for the SSH tunnel API (Step 4a routes).\n\nRoutes under test:\n    GET   /api/v1/client/ssh/tunnel\n    POST  /api/v1/client/ssh/tunnel\n    GET   /api/v1/client/ssh/keys\n\nRun with:\n    uv run pytest argus/backend/tests/tunnel/test_ssh_api.py -m docker_required -v\n'
+from argus.backend.tests._support import test_request, cookie_session
 import json
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-from fastapi.testclient import TestClient
 from argus.backend.models.ssh_key import ProxyTunnelConfig, SSHTunnelKey
 from argus.backend.service.tunnel_service import TunnelService, _derive_fingerprint
 API_PREFIX = '/api/v1/client/ssh'
@@ -36,13 +49,13 @@ def _make_active_config(**overrides) -> ProxyTunnelConfig:
     return ProxyTunnelConfig.create(**defaults)
 
 def _json_post(client: TestClient, url: str, payload: dict) -> object:
-    return client.post(url, content=json.dumps(payload), headers={'Content-Type': 'application/json'})
+    return client.post(url, data=json.dumps(payload), headers={'content-type': 'application/json'})
 
 def _active_config_ids() -> list:
     return [cfg.id for cfg in ProxyTunnelConfig.find().all() if cfg.is_active]
 
 @pytest.fixture
-def active_config(argus_db, *, test_request) -> ProxyTunnelConfig:
+def active_config(argus_db) -> ProxyTunnelConfig:
     previous_active_ids = _active_config_ids()
     for cfg_id in previous_active_ids:
         cfg = ProxyTunnelConfig.get(id=cfg_id)
@@ -61,14 +74,14 @@ def active_config(argus_db, *, test_request) -> ProxyTunnelConfig:
             pass
 
 @pytest.fixture
-def ssh_tunnel_server_identity(*, test_request):
+def ssh_tunnel_server_identity():
     previous_roles = list(getattr(test_request.state.user, 'roles', []))
     test_request.state.user.roles = ['ROLE_SSH_TUNNEL_SERVER']
     yield
     test_request.state.user.roles = previous_roles
 
 @pytest.fixture
-def normal_user_identity(*, test_request):
+def normal_user_identity():
     previous_roles = list(getattr(test_request.state.user, 'roles', []))
     test_request.state.user.roles = ['ROLE_USER']
     yield
@@ -88,8 +101,8 @@ def _restore_active_configs(cfg_ids: list):
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_success(flask_client: TestClient, argus_db, active_config):
-    resp = flask_client.get(f'{API_PREFIX}/tunnel')
+def test_get_tunnel_connection_success(asgi_client: TestClient, argus_db, active_config):
+    resp = asgi_client.get(f'{API_PREFIX}/tunnel')
     assert resp.status_code == 200
     body = resp.json()
     assert body['status'] == 'ok'
@@ -102,10 +115,10 @@ def test_get_tunnel_connection_success(flask_client: TestClient, argus_db, activ
     assert data['host_key_fingerprint'] == active_config.host_key_fingerprint
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_select_specific_host(flask_client: TestClient, argus_db, active_config):
+def test_get_tunnel_connection_select_specific_host(asgi_client: TestClient, argus_db, active_config):
     second = _make_active_config(is_active=True)
     try:
-        resp = flask_client.get(f'{API_PREFIX}/tunnel?proxy_host={second.host}')
+        resp = asgi_client.get(f'{API_PREFIX}/tunnel?proxy_host={second.host}')
         assert resp.status_code == 200
         body = resp.json()
         assert body['status'] == 'ok'
@@ -117,12 +130,12 @@ def test_get_tunnel_connection_select_specific_host(flask_client: TestClient, ar
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_returns_stable_primary_and_failover_list(flask_client: TestClient, argus_db, active_config):
+def test_get_tunnel_connection_returns_stable_primary_and_failover_list(asgi_client: TestClient, argus_db, active_config):
     """One user always gets the same primary, plus every proxy for failover."""
     second = _make_active_config(is_active=True)
     try:
-        resp1 = flask_client.get(f'{API_PREFIX}/tunnel')
-        resp2 = flask_client.get(f'{API_PREFIX}/tunnel')
+        resp1 = asgi_client.get(f'{API_PREFIX}/tunnel')
+        resp2 = asgi_client.get(f'{API_PREFIX}/tunnel')
         assert resp1.status_code == 200
         assert resp2.status_code == 200
         body = resp1.json()['response']
@@ -139,10 +152,10 @@ def test_get_tunnel_connection_returns_stable_primary_and_failover_list(flask_cl
             pass
 
 @pytest.mark.docker_required
-def test_get_tunnel_connection_no_active_config_returns_error(flask_client: TestClient, argus_db):
+def test_get_tunnel_connection_no_active_config_returns_error(asgi_client: TestClient, argus_db):
     previous_active_ids = _deactivate_all_configs()
     try:
-        resp = flask_client.get(f'{API_PREFIX}/tunnel')
+        resp = asgi_client.get(f'{API_PREFIX}/tunnel')
         assert resp.status_code == 200
         assert resp.json()['status'] == 'error'
         assert 'No active proxy tunnel configuration' in resp.json()['response']['message']
@@ -150,10 +163,10 @@ def test_get_tunnel_connection_no_active_config_returns_error(flask_client: Test
         _restore_active_configs(previous_active_ids)
 
 @pytest.mark.docker_required
-def test_register_tunnel_success(flask_client: TestClient, argus_db, active_config):
+def test_register_tunnel_success(asgi_client: TestClient, argus_db, active_config):
     """A valid POST /ssh/tunnel should return 200 with proxy connection details."""
     payload = {'public_key': _make_public_key()}
-    resp = _json_post(flask_client, f'{API_PREFIX}/tunnel', payload)
+    resp = _json_post(asgi_client, f'{API_PREFIX}/tunnel', payload)
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body['status'] == 'ok'
@@ -171,114 +184,116 @@ def test_register_tunnel_success(flask_client: TestClient, argus_db, active_conf
     assert key.fingerprint.startswith('SHA256:')
 
 @pytest.mark.docker_required
-def test_register_tunnel_with_ttl_seconds(flask_client: TestClient, argus_db, active_config):
+def test_register_tunnel_with_ttl_seconds(asgi_client: TestClient, argus_db, active_config):
     """ttl_seconds should be honoured and reflected in expires_at."""
     from datetime import datetime, timezone
     ttl = 172800
     payload = {'public_key': _make_public_key(), 'ttl_seconds': ttl}
     before = datetime.now(tz=timezone.utc)
-    resp = _json_post(flask_client, f'{API_PREFIX}/tunnel', payload)
+    resp = _json_post(asgi_client, f'{API_PREFIX}/tunnel', payload)
     after = datetime.now(tz=timezone.utc)
     assert resp.status_code == 200
     expires_at = datetime.fromisoformat(resp.json()['response']['expires_at'].rstrip('Z')).replace(tzinfo=timezone.utc)
     assert before.timestamp() + ttl - 5 <= expires_at.timestamp() <= after.timestamp() + ttl + 5
 
 @pytest.mark.docker_required
-def test_register_tunnel_invalid_ttl(flask_client: TestClient, argus_db, active_config):
+def test_register_tunnel_invalid_ttl(asgi_client: TestClient, argus_db, active_config):
     """TTL outside [1h, 30d] should return an error response."""
     for ttl in (0, 3599, 2592001):
         payload = {'public_key': _make_public_key(), 'ttl_seconds': ttl}
-        resp = _json_post(flask_client, f'{API_PREFIX}/tunnel', payload)
+        resp = _json_post(asgi_client, f'{API_PREFIX}/tunnel', payload)
         assert resp.status_code == 200
         assert resp.json()['status'] == 'error'
         assert 'ttl_seconds must be between 3600 and 2592000 seconds' in resp.json()['response']['message']
 
 @pytest.mark.docker_required
-def test_register_tunnel_missing_public_key(flask_client: TestClient, argus_db, active_config):
+def test_register_tunnel_missing_public_key(asgi_client: TestClient, argus_db, active_config):
     """A request without public_key should return an error response."""
-    resp = _json_post(flask_client, f'{API_PREFIX}/tunnel', {})
+    resp = _json_post(asgi_client, f'{API_PREFIX}/tunnel', {})
     assert resp.status_code == 200
     assert resp.json()['status'] == 'error'
 
 @pytest.mark.docker_required
-def test_register_tunnel_invalid_public_key(flask_client: TestClient, argus_db, active_config):
+def test_register_tunnel_invalid_public_key(asgi_client: TestClient, argus_db, active_config):
     """An unparseable public key should return an error response."""
     payload = {'public_key': 'clearly-not-a-key'}
-    resp = _json_post(flask_client, f'{API_PREFIX}/tunnel', payload)
+    resp = _json_post(asgi_client, f'{API_PREFIX}/tunnel', payload)
     assert resp.status_code == 200
     assert resp.json()['status'] == 'error'
     assert 'Invalid SSH public key' in resp.json()['response']['message']
 
 @pytest.mark.docker_required
-def test_register_tunnel_unauthenticated(argus_db, active_config, *, test_request, argus_app):
+def test_register_tunnel_unauthenticated(argus_db, active_config):
     """Requests without a valid auth token should be rejected with 403."""
+    from argus_backend import create_app
+    argus_app = create_app()
     previous_user = test_request.state.user
     try:
         test_request.state.user = None
-        with TestClient(argus_app, follow_redirects=False, raise_server_exceptions=False) as unauthenticated_client:
-            resp = unauthenticated_client.post(f'{API_PREFIX}/tunnel', content=json.dumps({'public_key': _make_public_key()}), headers={'Content-Type': 'application/json'})
+        with TestClient(argus_app, raise_server_exceptions=False, follow_redirects=False) as unauthenticated_client:
+            resp = unauthenticated_client.post(f'{API_PREFIX}/tunnel', data=json.dumps({'public_key': _make_public_key()}), headers={'content-type': 'application/json'})
     finally:
         test_request.state.user = previous_user
     assert resp.status_code == 403
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_success(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity, *, test_request):
+def test_get_authorized_keys_success(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
     """GET /ssh/keys should return 200 with plain-text content."""
     pub_key = _make_public_key()
     _seed_key(test_request.state.user.id, active_config.id, pub_key, 'SHA256:test-one')
-    resp = flask_client.get(f'{API_PREFIX}/keys')
+    resp = asgi_client.get(f'{API_PREFIX}/keys')
     assert resp.status_code == 200
     assert resp.headers['content-type'].startswith('text/plain')
     keys_text = resp.content.decode('utf-8')
     assert pub_key.strip() in keys_text
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_fingerprint_param_scopes_response(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity, *, test_request):
+def test_get_authorized_keys_fingerprint_param_scopes_response(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
     """The ?fingerprint= query param reaches the service and narrows the result."""
     wanted = _make_public_key()
     other = _make_public_key()
     for pub_key in (wanted, other):
         _seed_key(test_request.state.user.id, active_config.id, pub_key, _derive_fingerprint(pub_key))
-    resp = flask_client.get(f'{API_PREFIX}/keys', params={'fingerprint': _derive_fingerprint(wanted)})
+    resp = asgi_client.get(f'{API_PREFIX}/keys', params={'fingerprint': _derive_fingerprint(wanted)})
     assert resp.status_code == 200
     keys_text = resp.content.decode('utf-8')
     assert wanted.strip() in keys_text
     assert other.strip() not in keys_text
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_rejects_malformed_fingerprint(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
+def test_get_authorized_keys_rejects_malformed_fingerprint(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
     """A malformed fingerprint gets a plain-text 400, never a JSON body sshd would parse as keys."""
-    resp = flask_client.get(f'{API_PREFIX}/keys', params={'fingerprint': 'bogus'})
+    resp = asgi_client.get(f'{API_PREFIX}/keys', params={'fingerprint': 'bogus'})
     assert resp.status_code == 400
     assert resp.headers['content-type'].startswith('text/plain')
     assert resp.content == b''
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_returns_plain_text_on_an_internal_error(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity, monkeypatch):
+def test_get_authorized_keys_returns_plain_text_on_an_internal_error(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity, monkeypatch):
     """A driver fault must not reach sshd as a 200 with a JSON body either."""
 
     def _boom(self, fingerprint=None):
         raise RuntimeError('secondary index is missing')
     monkeypatch.setattr(TunnelService, 'get_authorized_keys', _boom)
-    resp = flask_client.get(f'{API_PREFIX}/keys', params={'fingerprint': _derive_fingerprint(_make_public_key())})
+    resp = asgi_client.get(f'{API_PREFIX}/keys', params={'fingerprint': _derive_fingerprint(_make_public_key())})
     assert resp.status_code == 500
     assert resp.headers['content-type'].startswith('text/plain')
     assert resp.content == b''
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_forbidden_for_normal_user(flask_client: TestClient, argus_db, active_config, normal_user_identity):
+def test_get_authorized_keys_forbidden_for_normal_user(asgi_client: TestClient, argus_db, active_config, normal_user_identity):
     """GET /ssh/keys should fail for users without SSH tunnel server role."""
-    previous_secret = flask_client.app.state.config['SECRET_KEY']
-    flask_client.app.state.config['SECRET_KEY'] = 'test-secret'
+    previous_secret = asgi_client.app.state.config['SECRET_KEY']
+    asgi_client.app.state.config['SECRET_KEY'] = 'test-secret'
     try:
-        resp = flask_client.get(f'{API_PREFIX}/keys')
+        resp = asgi_client.get(f'{API_PREFIX}/keys')
     finally:
-        flask_client.app.state.config['SECRET_KEY'] = previous_secret
+        asgi_client.app.state.config['SECRET_KEY'] = previous_secret
     assert resp.status_code == 302
     assert resp.headers['Location'].endswith('/')
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_with_multiple_active_configs(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity, *, test_request):
+def test_get_authorized_keys_with_multiple_active_configs(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
     """API should still return keys when multiple active tunnel configs are present."""
     from datetime import UTC, datetime
     second = _make_active_config(is_active=True)
@@ -288,7 +303,7 @@ def test_get_authorized_keys_with_multiple_active_configs(flask_client: TestClie
         now_utc = datetime.now(tz=UTC).replace(tzinfo=None)
         SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=test_request.state.user.id, tunnel_id=active_config.id, public_key=key_one, fingerprint='SHA256:test-first', created_at=now_utc, expires_at=now_utc)
         SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=test_request.state.user.id, tunnel_id=second.id, public_key=key_two, fingerprint='SHA256:test-second', created_at=now_utc, expires_at=now_utc)
-        now_resp = flask_client.get(f'{API_PREFIX}/keys')
+        now_resp = asgi_client.get(f'{API_PREFIX}/keys')
         assert now_resp.status_code == 200
         keys_text = now_resp.content.decode('utf-8')
         assert key_one.strip() in keys_text
@@ -300,43 +315,45 @@ def test_get_authorized_keys_with_multiple_active_configs(flask_client: TestClie
             pass
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_empty_when_no_keys(flask_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
+def test_get_authorized_keys_empty_when_no_keys(asgi_client: TestClient, argus_db, active_config, ssh_tunnel_server_identity):
     """GET /ssh/keys for an empty database should return empty text."""
     for row in SSHTunnelKey.find().all():
         row.delete()
-    resp = flask_client.get(f'{API_PREFIX}/keys')
+    resp = asgi_client.get(f'{API_PREFIX}/keys')
     assert resp.status_code == 200
     assert resp.content.decode('utf-8').strip() == ''
 
 @pytest.mark.docker_required
-def test_get_authorized_keys_unauthenticated(argus_db, active_config, *, test_request, argus_app):
+def test_get_authorized_keys_unauthenticated(argus_db, active_config):
     """GET /ssh/keys without auth should return 403."""
+    from argus_backend import create_app
+    argus_app = create_app()
     previous_user = test_request.state.user
     try:
         test_request.state.user = None
-        with TestClient(argus_app, follow_redirects=False, raise_server_exceptions=False) as unauthenticated_client:
+        with TestClient(argus_app, raise_server_exceptions=False, follow_redirects=False) as unauthenticated_client:
             resp = unauthenticated_client.get(f'{API_PREFIX}/keys')
     finally:
         test_request.state.user = previous_user
     assert resp.status_code == 403
 
 @pytest.mark.docker_required
-def test_ssh_tunnel_server_role_cannot_call_other_api(flask_client: TestClient, argus_db, ssh_tunnel_server_identity):
+def test_ssh_tunnel_server_role_cannot_call_other_api(asgi_client: TestClient, argus_db, ssh_tunnel_server_identity):
     """ROLE_SSH_TUNNEL_SERVER should be hard-scoped to GET /client/ssh/keys only."""
-    resp = flask_client.get('/api/v1/releases')
+    resp = asgi_client.get('/api/v1/releases')
     assert resp.status_code == 403
     assert resp.json()['status'] == 'error'
     assert resp.json()['message'] == 'Authorization required'
 
 @pytest.mark.docker_required
-def test_get_user_keys_returns_only_current_user(flask_client: TestClient, argus_db, active_config):
+def test_get_user_keys_returns_only_current_user(asgi_client: TestClient, argus_db, active_config):
     from datetime import UTC, datetime
     own_key = _make_public_key()
-    _json_post(flask_client, f'{API_PREFIX}/tunnel', {'public_key': own_key})
+    _json_post(asgi_client, f'{API_PREFIX}/tunnel', {'public_key': own_key})
     foreign_key = _make_public_key()
     now_utc = datetime.now(tz=UTC).replace(tzinfo=None)
     SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=uuid4(), tunnel_id=active_config.id, public_key=foreign_key, fingerprint='SHA256:foreign', created_at=now_utc, expires_at=now_utc)
-    resp = flask_client.get(f'{API_PREFIX}/tunnel/keys')
+    resp = asgi_client.get(f'{API_PREFIX}/tunnel/keys')
     assert resp.status_code == 200
     assert resp.json()['status'] == 'ok'
     rows = resp.json()['response']
@@ -345,16 +362,16 @@ def test_get_user_keys_returns_only_current_user(flask_client: TestClient, argus
     assert foreign_key.strip() not in public_keys
 
 @pytest.mark.docker_required
-def test_get_user_keys_can_filter_by_tunnel(flask_client: TestClient, argus_db, active_config, *, test_request):
+def test_get_user_keys_can_filter_by_tunnel(asgi_client: TestClient, argus_db, active_config):
     from datetime import UTC, datetime
     own_key = _make_public_key()
-    _json_post(flask_client, f'{API_PREFIX}/tunnel', {'public_key': own_key})
+    _json_post(asgi_client, f'{API_PREFIX}/tunnel', {'public_key': own_key})
     second = _make_active_config(is_active=True)
     try:
         other_tunnel_key = _make_public_key()
         now_utc = datetime.now(tz=UTC).replace(tzinfo=None)
         SSHTunnelKey.find().ttl(86400).create(id=uuid4(), user_id=test_request.state.user.id, tunnel_id=second.id, public_key=other_tunnel_key, fingerprint='SHA256:second-tunnel', created_at=now_utc, expires_at=now_utc)
-        resp = flask_client.get(f'{API_PREFIX}/tunnel/keys?tunnel_id={active_config.id}')
+        resp = asgi_client.get(f'{API_PREFIX}/tunnel/keys?tunnel_id={active_config.id}')
         assert resp.status_code == 200
         rows = resp.json()['response']
         keys = {row['public_key'] for row in rows}

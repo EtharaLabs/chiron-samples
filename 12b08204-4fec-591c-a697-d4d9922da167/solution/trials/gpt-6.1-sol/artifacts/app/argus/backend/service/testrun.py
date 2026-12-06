@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 from collections import defaultdict
 from datetime import datetime, timedelta, UTC
 from functools import reduce
@@ -93,7 +94,7 @@ class TestRunService:
         if plugin:
             return plugin.model.get_run_response(run_id)
 
-    def get_runs_by_test_id(self, test_id: UUID, additional_runs: list[UUID], before: str | None, after: str | None, full: bool=False, limit: int=10):
+    def get_runs_by_test_id(self, test_id: UUID, additional_runs: list[UUID], before: str | None, after: str | None, full: bool=False, limit: int=10, *, request: Request=None):
         limited_fields = ['id', 'test_id', 'group_id', 'release_id', 'status', 'start_time', 'build_number', 'build_job_url', 'build_id', 'assignee', 'end_time', 'investigation_status', 'heartbeat']
         test: ArgusTest = ArgusTest.get(id=test_id)
         plugin = self.get_plugin(plugin_name=test.plugin_name)
@@ -121,7 +122,7 @@ class TestRunService:
                 if (added := plugin.model.find(id=added_run).first()) is not None:
                     last_runs.append(added)
         last_runs = [run.model_dump() for run in last_runs]
-        last_runs = sorted(last_runs, reverse=True, key=lambda run: (run['build_number'] or get_build_number(run['build_job_url']), ComparableTestStatus(TestStatus(run['status']))))
+        last_runs = sorted(last_runs, reverse=True, key=lambda run: (run['build_number'] or get_build_number(run['build_job_url'], request=request), ComparableTestStatus(TestStatus(run['status']))))
         return last_runs
 
     def get_runs_by_id(self, test_id: UUID, runs: list[UUID]):
@@ -148,7 +149,7 @@ class TestRunService:
         run.status = new_status.value
         run.save()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunStatusChanged, body={'message': 'Status was changed from {old_status} to {new_status} by {username}', 'old_status': old_status, 'new_status': new_status.value, 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run.id, release_id=test.release_id, group_id=test.group_id, test_id=test.id)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return {'test_run_id': run.id, 'status': new_status}
 
     @staticmethod
@@ -167,7 +168,7 @@ class TestRunService:
         presigned_url = self.s3.generate_presigned_url(ClientMethod='get_object', Params={'Bucket': match.group('bucket'), 'Key': match.group('key')}, ExpiresIn=3600)
         return presigned_url
 
-    def resolve_artifact_size(self, link: str, *, request: Request=None):
+    def resolve_artifact_size(self, link: str):
         match = self._match_s3_link(link)
         if not match:
             res = requests.head(link)
@@ -220,7 +221,7 @@ class TestRunService:
         run.investigation_status = new_status.value
         run.save()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunStatusChanged, body={'message': 'Investigation status was changed from {old_status} to {new_status} by {username}', 'old_status': old_status, 'new_status': new_status.value, 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run.id, release_id=test.release_id, group_id=test.group_id, test_id=test.id)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return {'test_run_id': run.id, 'investigation_status': new_status}
 
     def change_run_assignee(self, test_id: UUID, run_id: UUID, new_assignee: UUID | None, *, request: Request=None):
@@ -245,7 +246,7 @@ class TestRunService:
         EventService.create_run_event(kind=ArgusEventTypes.AssigneeChanged, body={'message': 'Assignee was changed from "{old_user}" to "{new_user}" by {username}', 'old_user': old_assignee_user.username if old_assignee else 'None', 'new_user': new_assignee_user.username if new_assignee else 'None', 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run.id, release_id=test.release_id, group_id=test.group_id, test_id=test.id)
         if new_assignee_user and new_assignee_user.id != request.state.user.id:
             self.notification_manager.send_notification(receiver=new_assignee_user.id, sender=request.state.user.id, notification_type=ArgusNotificationTypes.AssigneeChange, source_type=ArgusNotificationSourceTypes.TestRun, source_id=run.id, source_message=str(run.test_id), content_params={'username': request.state.user.username, 'run_id': run.id, 'test_id': test.id, 'build_id': run.build_id, 'build_number': run.build_number}, request=request)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return {'test_run_id': run.id, 'assignee': str(new_assignee_user.id) if new_assignee_user else None}
 
     def get_run_comment(self, comment_id: UUID):
@@ -282,7 +283,7 @@ class TestRunService:
             params = {'username': request.state.user.username, 'run_id': comment.test_run_id, 'test_id': test.id, 'build_id': run.build_id, 'build_number': build_number}
             self.notification_manager.send_notification(receiver=mention.id, sender=comment.user_id, notification_type=ArgusNotificationTypes.Mention, source_type=ArgusNotificationSourceTypes.Comment, source_id=comment.id, source_message=comment.message, content_params=params, request=request)
         EventService.create_run_event(kind=ArgusEventTypes.TestRunCommentPosted, body={'message': 'A comment was posted by {username}', 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run_id, release_id=release.id, test_id=test.id)
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return self.get_run_comments(run_id=run_id)
 
     def delete_run_comment(self, comment_id: UUID, test_id: UUID, run_id: UUID, *, request: Request=None):
@@ -291,7 +292,7 @@ class TestRunService:
             raise Exception('Unable to delete other user comments')
         comment.delete()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunCommentDeleted, body={'message': 'A comment was deleted by {username}', 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run_id, release_id=comment.release_id, test_id=test_id)
-        invalidate_release_snapshots(comment.release_id)
+        invalidate_release_snapshots(comment.release_id, request=request)
         return self.get_run_comments(run_id=run_id)
 
     def update_run_comment(self, comment_id: UUID, test_id: UUID, run_id: UUID, message: str, mentions: list[str], reactions: dict, *, request: Request=None):
@@ -303,7 +304,7 @@ class TestRunService:
         comment.mentions = mentions
         comment.save()
         EventService.create_run_event(kind=ArgusEventTypes.TestRunCommentUpdated, body={'message': 'A comment was edited by {username}', 'username': request.state.user.username}, user_id=request.state.user.id, run_id=run_id, release_id=comment.release_id, test_id=test_id)
-        invalidate_release_snapshots(comment.release_id)
+        invalidate_release_snapshots(comment.release_id, request=request)
         return self.get_run_comments(run_id=run_id)
 
     def get_run_events(self, run_id: UUID):
@@ -365,10 +366,10 @@ class TestRunService:
                 jobs_affected += 1
         cluster.session.execute(batch)
         event_batch.execute()
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return jobs_affected
 
-    def get_pytest_test_results(self, test_name: str, before: float=None, after: float=None, *, request: Request=None) -> list[PytestResultTable]:
+    def get_pytest_test_results(self, test_name: str, before: float=None, after: float=None) -> list[PytestResultTable]:
         query = PytestResultTable.find(name=test_name)
         if before:
             query = query.filter(id__lt=uuid_from_time(before))

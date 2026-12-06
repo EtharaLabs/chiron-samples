@@ -1,3 +1,5 @@
+from argus.backend.util.config import Config
+import logging
 import logging
 from logging.config import dictConfig
 LOG_FORMAT_REQUEST = '[%(levelcolor)s%(levelname)s%(colorreset)s] %(grey)s<%(remote_addr)s - %(url)s - %(endpoint)s>%(colorreset)s - %(module)s::%(funcName)s - %(message)s'
@@ -15,7 +17,9 @@ class ArgusRequestLogFormatter(logging.Formatter):
         record.grey = self.grey
         record.colorreset = self.reset
         record.levelcolor = self.color_map.get(record.levelno, self.grey)
-        record.url = record.remote_addr = record.endpoint = ''
+        record.url = '-'
+        record.remote_addr = '-'
+        record.endpoint = '-'
         return super().format(record)
 
 def setup_application_logging(log_level=logging.INFO):

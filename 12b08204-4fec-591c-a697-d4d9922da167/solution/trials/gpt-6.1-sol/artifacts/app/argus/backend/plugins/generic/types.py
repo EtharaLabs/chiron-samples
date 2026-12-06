@@ -1,5 +1,6 @@
+from argus.backend.util.config import Config
+import logging
 from typing import TypedDict
-
 
 class GenericRunSubmitRequest(TypedDict):
     build_id: str
@@ -7,9 +8,7 @@ class GenericRunSubmitRequest(TypedDict):
     run_id: str
     started_by: str
     scylla_version: str | None
-    # sub_type is used to tell which framework the GenericRun belongs to
-    sub_type: str | None #  pytest | dtest
-
+    sub_type: str | None
 
 class GenericRunFinishRequest(TypedDict):
     status: str

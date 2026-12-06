@@ -143,7 +143,7 @@ Add one nullable column to `SCTEvent` (`argus/backend/plugins/sct/testrun.py:79`
 summary = columns.Text()  # LLM-generated summary; null until/unless summarized
 ```
 
-No new tables. `python -m argus.backend.cli sync-models` picks up the new column automatically: `SCTEvent` is
+No new tables. `flask sync-models` picks up the new column automatically: `SCTEvent` is
 already registered in the SCT plugin's `all_models` (`plugins/sct/plugin.py:27`), and
 CQLEngine's `sync_table` issues `ALTER TABLE sct_event add summary` for columns missing
 from the live schema (verified in `cassandra.cqlengine.management._sync_table`). No

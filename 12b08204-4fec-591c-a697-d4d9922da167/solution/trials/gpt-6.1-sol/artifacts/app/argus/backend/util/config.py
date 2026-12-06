@@ -1,11 +1,12 @@
 import logging
+import logging
 from pathlib import Path
 import yaml
 LOGGER = logging.getLogger(__name__)
 
 class Config:
     CONFIG = None
-    CONFIG_PATHS = [Path(__file__).parents[3] / 'config' / 'argus_web.yaml', Path('argus_web.yaml')]
+    CONFIG_PATHS = [Path(__file__).parents[3] / 'config' / 'argus_web.yaml', Path('argus_web.yaml'), Path('../config/argus_web.yaml')]
 
     @classmethod
     def locate_argus_web_config(cls) -> Path:

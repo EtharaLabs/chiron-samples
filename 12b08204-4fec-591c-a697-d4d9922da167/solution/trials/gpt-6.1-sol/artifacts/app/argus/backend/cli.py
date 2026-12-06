@@ -1,28 +1,25 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 import logging
 import click
-from argus.backend.util.config import Config
 from argus.backend.db import ScyllaCluster
 from argus.backend.plugins.loader import all_plugin_models, all_plugin_types
 from argus.backend.service.build_system_monitor import JenkinsMonitor
 from argus.backend.service.github_service import GithubService
 from argus.backend.service.jira_service import JiraService
 
-
 @click.group()
 def cli():
-    ScyllaCluster.get(Config.load_yaml_config())
-
-
+    from argus_backend import create_app
+    create_app()
 LOGGER = logging.getLogger(__name__)
-
 
 @cli.add_command
 @click.command('sync-models')
 def sync_models_command():
     main_ks = Config.load_yaml_config()['SCYLLA_KEYSPACE_NAME']
     sync_models(main_ks)
-
 
 def sync_models(main_ks: str):
     cluster = ScyllaCluster.get()
@@ -40,7 +37,6 @@ def sync_models(main_ks: str):
     cluster.sync_additional_schema()
     click.echo('All models synchronized.')
 
-
 def refresh_issues():
     ScyllaCluster.get()
     gh = GithubService()
@@ -48,20 +44,16 @@ def refresh_issues():
     gh.refresh_stale_issues()
     j.refresh_stale_issues()
 
-
 @cli.add_command
 @click.command('refresh-issues')
 def refresh_issues_command():
     refresh_issues()
 
-
 @cli.add_command
 @click.command('scan-jenkins')
-def scan_jenkins_command(*, request: Request = None):
+def scan_jenkins_command(*, request: Request=None):
     monitor = JenkinsMonitor()
     monitor.collect(request=request)
     click.echo('Done.')
-
-
 if __name__ == '__main__':
     cli()

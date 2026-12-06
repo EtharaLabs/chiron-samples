@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 import logging
 from typing import TypedDict
 from uuid import UUID
@@ -37,20 +39,20 @@ class ReleaseManagerService:
     def get_tests(self, group_id: UUID) -> list[ArgusTest]:
         return list(ArgusTest.find(group_id=group_id).all())
 
-    def toggle_test_enabled(self, test_id: UUID, new_state: bool) -> bool:
+    def toggle_test_enabled(self, test_id: UUID, new_state: bool, *, request: Request=None) -> bool:
         test_id = UUID(test_id) if isinstance(test_id, str) else test_id
         test: ArgusTest = ArgusTest.get(id=test_id)
         test.enabled = new_state
         test.save()
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return test
 
-    def toggle_group_enabled(self, group_id: UUID, new_state: bool) -> bool:
+    def toggle_group_enabled(self, group_id: UUID, new_state: bool, *, request: Request=None) -> bool:
         group_id = UUID(group_id) if isinstance(group_id, str) else group_id
         test: ArgusGroup = ArgusGroup.get(id=group_id)
         test.enabled = new_state
         test.save()
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return test
 
     def create_release(self, release_name: str, pretty_name: str, perpetual: bool, *, request: Request=None) -> ArgusRelease:
@@ -74,7 +76,7 @@ class ReleaseManagerService:
         new_group.release_id = release.id
         new_group.build_system_id = build_system_id
         new_group.save()
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return new_group
 
     def create_test(self, test_name, pretty_name, build_id, build_url, group_id, release_id, plugin_name, *, request: Request=None) -> ArgusTest:
@@ -91,7 +93,7 @@ class ReleaseManagerService:
         new_test.validate_build_system_id()
         new_test.save()
         self.move_test_runs(new_test)
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return new_test
 
     def delete_group(self, group_id: str, delete_tests: bool=True, new_group_id: str='', *, request: Request=None) -> bool:
@@ -106,13 +108,13 @@ class ReleaseManagerService:
                 test.group_id = new_group.id
                 test.save()
         group_to_delete.delete()
-        invalidate_release_snapshots(group_to_delete.release_id)
+        invalidate_release_snapshots(group_to_delete.release_id, request=request)
         return True
 
     def delete_test(self, test_id: str, *, request: Request=None) -> bool:
         test_to_delete = ArgusTest.get(id=UUID(test_id) if isinstance(test_id, str) else test_id)
         test_to_delete.delete()
-        invalidate_release_snapshots(test_to_delete.release_id)
+        invalidate_release_snapshots(test_to_delete.release_id, request=request)
         return True
 
     def update_group(self, group_id: str, name: str, pretty_name: str, enabled: bool, build_system_id: str, *, request: Request=None) -> bool:
@@ -122,7 +124,7 @@ class ReleaseManagerService:
         group.pretty_name = pretty_name
         group.enabled = enabled
         group.save()
-        invalidate_release_snapshots(group.release_id)
+        invalidate_release_snapshots(group.release_id, request=request)
         return True
 
     def update_test(self, test_id: str, name: str, pretty_name: str, plugin_name: str, enabled: bool, build_system_id: str, build_system_url: str, group_id, *, request: Request=None) -> bool:
@@ -140,28 +142,28 @@ class ReleaseManagerService:
         test.validate_build_system_id()
         test.save()
         self.move_test_runs(test)
-        invalidate_release_snapshots(test.release_id)
+        invalidate_release_snapshots(test.release_id, request=request)
         return True
 
     def set_release_state(self, release_id: str, state: bool, *, request: Request=None) -> bool:
         release = ArgusRelease.get(id=UUID(release_id))
         release.enabled = state
         release.save()
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return True
 
     def set_release_dormancy(self, release_id: str, dormant: bool, *, request: Request=None) -> bool:
         release = ArgusRelease.get(id=UUID(release_id))
         release.dormant = dormant
         release.save()
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return True
 
-    def set_release_perpetuality(self, release_id: str, perpetual: bool) -> bool:
+    def set_release_perpetuality(self, release_id: str, perpetual: bool, *, request: Request=None) -> bool:
         release = ArgusRelease.get(id=UUID(release_id))
         release.perpetual = perpetual
         release.save()
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return True
 
     def edit_release(self, payload: ReleaseEditPayload, *, request: Request=None) -> bool:
@@ -173,7 +175,7 @@ class ReleaseManagerService:
         release.description = payload['description']
         release.valid_version_regex = payload['valid_version_regex']
         release.save()
-        invalidate_release_snapshots(release.id)
+        invalidate_release_snapshots(release.id, request=request)
         return True
 
     def delete_release(self, release_id: str, *, request: Request=None) -> bool:
@@ -198,7 +200,7 @@ class ReleaseManagerService:
             test.group_id = group.id
             test.save()
             self.move_test_runs(test)
-        invalidate_release_snapshots(group.release_id)
+        invalidate_release_snapshots(group.release_id, request=request)
         return True
 
     def move_test_runs(self, test: ArgusTest) -> None:

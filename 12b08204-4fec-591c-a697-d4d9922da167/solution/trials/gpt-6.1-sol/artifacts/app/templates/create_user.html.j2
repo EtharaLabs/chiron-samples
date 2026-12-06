@@ -15,7 +15,7 @@ Create User
                 {% endif %}
                 <div class="mb-2">
                     <label class="form-label" for="formCreateEmail">Email</label>
-                    <input class="form-control {{ feedback.get('email', ['', ''])[0] }}"  {{ "disabled" if session.get('lock_user_email') else ""}} type="text" id="formCreateEmail" name="email" required value="{{ request.state.form.get('email', '') or session.get('oauth_email', '') }}" placeholder="example@scyllab.com" aria-describedby="formCreateEmailHelp">
+                    <input class="form-control {{ feedback.get('email', ['', ''])[0] }}"  {{ "disabled" if session.get('lock_user_email') else ""}} type="text" id="formCreateEmail" name="email" required value="{{ request.form.get('email', '') or session.get('oauth_email', '') }}" placeholder="example@scyllab.com" aria-describedby="formCreateEmailHelp">
                     <div id="formCreateEmailHelp" class="form-text">Emails must end in @scylladb.com domain</div>
                     <div class="valid-feedback">
                         {{ feedback.get("email", ["", ""])[1] }}
@@ -26,7 +26,7 @@ Create User
                 </div>
                 <div class="mb-2">
                     <label class="form-label" for="formCreateUsername">Username</label>
-                    <input class="form-control {{ feedback.get('username', ['', ''])[0] }}" type="text" id="formCreateUsername" name="username" required value="{{ request.state.form.get('email', '') or session.get('oauth_username', '') }}" placeholder="user" aria-describedby="formCreateUsernameHelp">
+                    <input class="form-control {{ feedback.get('username', ['', ''])[0] }}" type="text" id="formCreateUsername" name="username" required value="{{ request.form.get('email', '') or session.get('oauth_username', '') }}" placeholder="user" aria-describedby="formCreateUsernameHelp">
                     <div id="formCreateUsernameHelp" class="form-text">Suggestion: use the same username as on github for convenience.</div>
                     <div class="valid-feedback">
                         {{ feedback.get("username", ["", ""])[1] }}
@@ -37,7 +37,7 @@ Create User
                 </div>
                 <div class="mb-2">
                     <label class="form-label" for="formCreateFullName">Display Name</label>
-                    <input class="form-control {{ feedback.get('full_name', ['', ''])[0] }}" type="text" id="formCreateFullName" name="full_name" required value="{{ request.state.form.get('email', '') or session.get('oauth_name', '') }}" placeholder="Name" aria-describedby="formCreateFullNameHelp">
+                    <input class="form-control {{ feedback.get('full_name', ['', ''])[0] }}" type="text" id="formCreateFullName" name="full_name" required value="{{ request.form.get('email', '') or session.get('oauth_name', '') }}" placeholder="Name" aria-describedby="formCreateFullNameHelp">
                     <div id="formCreateFullNameHelp" class="form-text"></div>
                     <div class="valid-feedback">
                         {{ feedback.get("full_name", ["", ""])[1] }}

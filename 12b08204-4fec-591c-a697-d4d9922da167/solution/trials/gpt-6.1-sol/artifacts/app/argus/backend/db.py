@@ -1,7 +1,9 @@
+from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from functools import cached_property
 import logging
 from typing import Optional
-from argus.backend.util.config import Config
 from cassandra.policies import WhiteListRoundRobinPolicy
 from cassandra import ConsistencyLevel
 from cassandra.cluster import ExecutionProfile, EXEC_PROFILE_DEFAULT, Cluster
@@ -11,6 +13,7 @@ from cassandra.query import dict_factory
 from cassandra.auth import PlainTextAuthProvider
 from coodie.drivers import register_driver
 from coodie.drivers.cassandra import CassandraDriver
+from argus.backend.util.config import Config
 from cassandra.cluster import UserTypeDoesNotExist
 from argus.backend.models.web import USED_MODELS, USED_TYPES
 LOGGER = logging.getLogger(__name__)
@@ -24,7 +27,7 @@ class ArgusCoodieDriver(CassandraDriver):
     sets ``dict_factory`` on the default execution profile.
     """
 
-    def __init__(self, session, default_keyspace: str | None=None):
+    def __init__(self, session, default_keyspace: str | None=None, *, request: Request=None):
         try:
             super().__init__(session, default_keyspace=default_keyspace)
         except ValueError:
@@ -75,13 +78,12 @@ class ScyllaCluster:
     def reconnect(cls):
         if cls.APP_INSTANCE:
             old_statements = cls.APP_INSTANCE.prepared_statements
-            cls.close_session()
+            config = cls.APP_INSTANCE.config
             cls.APP_INSTANCE.shutdown()
-            new_instance = cls.get(Config.load_yaml_config())
-            for query, _ in old_statements.items():
+            new_instance = cls.get(config)
+            for query in old_statements:
                 new_instance.prepare(query)
             return new_instance
-        return cls.get()
 
     @classmethod
     def get(cls, config: Config=None) -> 'ScyllaCluster':
@@ -124,7 +126,3 @@ class ScyllaCluster:
     @classmethod
     def get_session(cls):
         return cls.get().session
-
-    @classmethod
-    def close_session(cls, error=None):
-        pass

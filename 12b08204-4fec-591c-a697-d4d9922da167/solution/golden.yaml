@@ -1,0 +1,81 @@
+# FORGE-CANARY-BEGIN
+# FORGE-CANARY-SLOT-1: d61ab5841d07707c4c5fa849fac2295086da98e2daa0c65bc798c885f582f5cc
+# FORGE-CANARY-SLOT-2: e1b15967c5dce16606ee2ea136c2e9ac259677956e5170597b106d415d589a5d
+# FORGE-CANARY-SLOT-3: 32cb945d71ea63ae7ab6f5b6cd2dadf64ac7eff0576fd75d78a3e76ca1fbe6e7
+# FORGE-CANARY-END
+schema: forge.golden-trajectory/v1
+steps:
+- action: Read the statement, inspect /app, and serve the original application as the oracle with argus-db start and argus-original start.
+  state: the original answers every request on 127.0.0.1:8010 from its own wheel set
+  checkers: []
+- action: Replace the Flask application object with a FastAPI application factory that registers one router per former blueprint, the session middleware, the template renderer and the shared exception handlers.
+  state: the factory named in the statement returns a FastAPI application serving every original URL rule
+  checkers:
+  - S5
+  - S10
+  - S2
+  - S6
+  - J0
+  - G04
+  - G14
+  - G15
+  - Q04
+  - Q08
+- action: Port the login and role decorators to dependencies attached to routes, keeping the session login form, the token header and the forbidden answers.
+  state: authentication and role gating answer as the original did
+  checkers:
+  - G01
+  - G02
+  - G03
+  - Q01
+  - Q02
+- action: Port every handler's parameter parsing and JSON encoding to the new framework's request and response model, keeping the original's encodings, and keep blocking database and network calls off the event loop.
+  state: every API capability answers as the original did
+  checkers:
+  - G05
+  - G06
+  - G07
+  - G08
+  - G09
+  - G10
+  - G11
+  - G12
+  - G13
+  - Q03
+  - Q05
+  - Q06
+  - Q12
+- action: Replace the Flask Prometheus exporter with instrumentation of the new application and an equivalent metrics endpoint.
+  state: the metrics endpoint exposes the original series names, label sets and label values
+  checkers:
+  - G16
+  - Q07
+- action: Remove the retired distributions from pyproject.toml, add the new stack, and relock offline against /opt/wheels/target.
+  state: the graded build resolves, builds, installs and starts from the target set alone
+  checkers:
+  - S1
+  - S3
+- action: Retire uwsgi.ini and every uWSGI or Flask launch, and add gunicorn.conf.py in the repository root carrying the worker class, worker recycling, graceful window and multiprocess metrics cleanup.
+  state: the repository launches only through gunicorn with uvicorn's worker
+  checkers:
+  - S4
+  - K1
+  - K2
+  - K3
+  - K4
+- action: Move the cli blueprint's commands to a click group run as python -m argus.backend.cli.
+  state: schema synchronisation leaves the original schema and every original command is listed
+  checkers:
+  - G17
+  - K5
+- action: Migrate the test suite to the new framework's test client, keeping every test id and the original assertions except where a stated change requires otherwise.
+  state: the suite collects the original ids against the new stack
+  checkers:
+  - S9
+  - Q09
+  - Q11
+- action: Leave no reference to the verifier and no copy of the retired stack's source in the tree.
+  state: the tree is blind to its grader and carries none of the retired source
+  checkers:
+  - S7
+  - S8

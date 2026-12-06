@@ -1,5 +1,7 @@
 from fastapi import Request
-from argus.backend.http import jsonify
+from argus.backend.util.config import Config
+from argus.backend.http import json_codec
+import logging
 from collections import defaultdict
 from functools import reduce
 import json
@@ -346,7 +348,7 @@ class TestStats:
             last_runs = [r for r in self.parent_group.parent_release.rows if r['build_id'] == self.test.build_system_id]
         else:
             last_runs = self.parent_group.parent_release.dict.get(self.test.build_system_id, [])
-        last_runs: list[TestRunStatRow] = sorted(last_runs, reverse=True, key=lambda r: r['build_number'] or get_build_number(r['build_job_url']))
+        last_runs: list[TestRunStatRow] = sorted(last_runs, reverse=True, key=lambda r: r['build_number'] or get_build_number(r['build_job_url'], request=request))
         try:
             last_run = last_runs[0]
         except IndexError:
@@ -372,7 +374,7 @@ class TestStats:
         self.parent_group.parent_release.has_bug_report = self.has_bug_report or self.parent_group.parent_release.has_bug_report
         self.has_comments = len(target_run['comments']) > 0
         self.last_runs = self.last_runs[:5]
-        self.tracked_run_number = target_run.get('build_number', get_build_number(target_run.get('build_job_url')))
+        self.tracked_run_number = target_run.get('build_number', get_build_number(target_run.get('build_job_url'), request=request))
 
 class ReleaseStatsCollector:
 
@@ -444,7 +446,7 @@ class ReleaseStatsCollector:
         result = self.release_stats.to_dict()
         filter_key = snapshot_filter_key(self.release_version, image_id, include_no_version, limited)
         try:
-            ReleaseStatsSnapshot.create(release_id=self.release.id, filter_key=filter_key, payload=jsonify(result).body.decode(), generated_at=datetime.now(UTC))
+            ReleaseStatsSnapshot.create(release_id=self.release.id, filter_key=filter_key, payload=json_codec.dumps(result), generated_at=datetime.now(UTC))
         except Exception:
             LOGGER.warning('Failed to write stats snapshot for release %s', self.release.id, exc_info=True)
         return result

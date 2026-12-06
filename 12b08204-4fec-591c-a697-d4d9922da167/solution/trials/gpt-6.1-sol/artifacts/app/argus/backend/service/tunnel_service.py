@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 import base64
 import binascii
 import hashlib
@@ -214,7 +216,7 @@ class TunnelService:
         config = configs[0]
         return TunnelConnectionResponseDTO(proxy_host=config.host, proxy_port=config.port, proxy_user=config.proxy_user, target_host=config.target_host, target_port=config.target_port, host_key_fingerprint=config.host_key_fingerprint, proxies=[self._to_endpoint(cfg) for cfg in configs])
 
-    def get_authorized_keys(self, fingerprint: str | None=None, *, request: Request=None) -> str:
+    def get_authorized_keys(self, fingerprint: str | None=None) -> str:
         """
         Return non-expired public keys in OpenSSH ``authorized_keys`` format
         (one key per line).
@@ -276,7 +278,7 @@ class TunnelService:
         rows = rows[:DEFAULT_KEYS_LIST_LIMIT]
         return [self._to_ssh_tunnel_key_dto(row) for row in rows]
 
-    def delete_key(self, key_id: UUID | str) -> None:
+    def delete_key(self, key_id: UUID | str, *, request: Request=None) -> None:
         """Delete a key. ScyllaDB removes the matching view row."""
         if not isinstance(key_id, UUID):
             key_id = UUID(str(key_id))
@@ -287,7 +289,7 @@ class TunnelService:
             return
         key.delete()
 
-    def get_proxy_tunnel_config(self, tunnel_id: UUID | str | None=None, *, request: Request=None) -> ProxyTunnelConfigDTO | None:
+    def get_proxy_tunnel_config(self, tunnel_id: UUID | str | None=None) -> ProxyTunnelConfigDTO | None:
         """
         Return one active proxy tunnel config.
 
@@ -344,7 +346,7 @@ class TunnelService:
         config = ProxyTunnelConfig.create(id=uuid4(), host=payload['host'], port=port, proxy_user=payload['proxy_user'], target_host=payload['target_host'], target_port=int(payload['target_port']), host_key_fingerprint=known_hosts_entry, service_user_id=service_user.id, is_active=is_active)
         return ProxyTunnelCreateResponseDTO(id=config.id, host=config.host, port=port, proxy_user=config.proxy_user, target_host=config.target_host, target_port=int(config.target_port), host_key_fingerprint=known_hosts_entry, service_user_id=service_user.id, is_active=bool(config.is_active), api_token=api_token)
 
-    def list_proxy_tunnel_configs(self, active_only: bool | None=None, *, request: Request=None) -> list[ProxyTunnelConfigDTO]:
+    def list_proxy_tunnel_configs(self, active_only: bool | None=None) -> list[ProxyTunnelConfigDTO]:
         """Return proxy tunnel configs, optionally filtered by active state."""
         rows = list(ProxyTunnelConfig.find().all())
         if active_only is not None:

@@ -1,73 +1,52 @@
-"""One instrumentation point for all HTTP requests, including error responses."""
+"""Shared request instrumentation with the historical public metric labels."""
 import os
+from time import perf_counter
 from http import HTTPStatus
-from prometheus_client import CollectorRegistry, Counter, Histogram, Gauge, generate_latest, multiprocess
+from prometheus_client import Counter, Histogram, Gauge, generate_latest, CollectorRegistry, multiprocess, CONTENT_TYPE_LATEST
 from starlette.responses import Response
-from fastapi import Request, Depends
-from argus.backend.http import authorize
+from fastapi import Depends
+from argus.backend.http import require_login
 from argus.backend import metrics_labels as labels
+DURATION = Histogram('http_request_duration_seconds', 'HTTP request duration, in seconds',
+                     ['method', 'endpoint', 'status'])
+TOTAL = Counter('http_request_total', 'Total number of HTTP requests', ['method', 'status'])
+EXCEPTIONS = Counter('http_request_exceptions_total',
+                     'Total number of HTTP requests which resulted in an exception', ['method', 'status'])
+INFO = Gauge('exporter_info', 'Information about the Prometheus Flask exporter', ['version'],multiprocess_mode='max')
+INFO.labels('0.23.2').set(1)
+COUNTERS = {'http_request_by_endpoint_total': ('Total Requests made', ['endpoint', 'method', 'status']), 'http_request_by_ip_total': ('Total requests by source IP', ['ip', 'endpoint']), 'http_request_ssh_tunnel_total': ('Total requests by SSH tunnel presence', ['ssh_tunnel', 'tunnel_established', 'endpoint']), 'http_request_job_tunnel_total': ('Requests by Jenkins job, release line, client version and SSH tunnel state', [
+    'job_name', 'branch', 'client_version', 'ssh_tunnel']), 'http_request_by_user_agent_total': ('Total requests by user agent category and client version', ['user_agent_category', 'client_version', 'endpoint']), 'http_request_tunnel_build_total': ('Requests by Jenkins build id (X-Argus-Build-Id) and SSH tunnel state', ['build_id', 'build_url', 'ssh_tunnel'])}
+COUNTERS = {name: Counter(name, desc, fields) for name, (desc, fields) in COUNTERS.items()}
 
 
-class RequestMetrics:
-    def __init__(self, app):
-        self.registry = CollectorRegistry()
-        if not os.environ.get('PROMETHEUS_MULTIPROC_DIR'):
-            from prometheus_client import GCCollector, ProcessCollector, PlatformCollector
-            GCCollector(registry=self.registry)
-            ProcessCollector(registry=self.registry)
-            PlatformCollector(registry=self.registry)
-        kw = {'registry': self.registry}
-        self.duration = Histogram('http_request_duration_seconds', 'HTTP request duration, in seconds', [
-                                  'method', 'endpoint', 'status'], **kw)
-        self.total = Counter('http_request_total', 'Total number of HTTP requests', ['method', 'status'], **kw)
-        self.exceptions = Counter('http_request_exceptions_total',
-                                  'Total number of HTTP requests which resulted in an exception',
-                                  ['method', 'status'], **kw)
-        Gauge('exporter_info', 'Information about the exporter', ['version'],
-              multiprocess_mode='max', **kw).labels('0.23.2').set(1)
-        specs = {
-            'by_endpoint': ('endpoint', 'method', 'status'),
-            'by_ip': ('ip', 'endpoint'),
-            'ssh_tunnel': ('ssh_tunnel', 'tunnel_established', 'endpoint'),
-            'job_tunnel': ('job_name', 'branch', 'client_version', 'ssh_tunnel'),
-            'by_user_agent': ('user_agent_category', 'client_version', 'endpoint'),
-            'tunnel_build': ('build_id', 'build_url', 'ssh_tunnel'),
-        }
-        self.counters = {k: Counter('http_request_'+k+'_total', 'Total Requests made', v, **kw)
-                         for k, v in specs.items()}
+def instrument(app):
 
-        @app.api_route('/metrics', methods=['GET', 'HEAD', 'OPTIONS'], name='prometheus_metrics', response_model=None, dependencies=[Depends(authorize(True, True))] if os.environ.get('PROMETHEUS_MULTIPROC_DIR') else [])
-        def metrics(request: Request):
-            registry = self.registry
-            if os.environ.get('PROMETHEUS_MULTIPROC_DIR'):
-                registry = CollectorRegistry()
-                multiprocess.MultiProcessCollector(registry)
-            return Response(generate_latest(registry), headers={'Content-Type': 'text/plain; version=0.0.4; charset=utf-8'})
-
-    def observe(self, request, response, elapsed, unhandled_exception=False):
-        endpoint = getattr(request.scope.get('route'), 'name', None) or 'None'
+    @app.middleware('http')
+    async def metrics(request, call_next):
+        start = perf_counter()
+        response = await call_next(request)
+        if request.url.path == '/metrics':
+            return response
+        route = request.scope.get('route')
+        endpoint = route.name if route else 'None'
         status = str(response.status_code)
-        user_loaded = hasattr(request.state, 'user')
-        if endpoint != 'prometheus_metrics' or response.status_code != 200:
-            if user_loaded:
-                self.duration.labels(request.method, endpoint, status).observe(elapsed)
-            self.total.labels(request.method, status).inc()
-            if unhandled_exception:
-                self.exceptions.labels(request.method, status).inc()
-        if not user_loaded or endpoint == 'None' or request.method == 'OPTIONS':
-            return
-        try:
-            phrase = HTTPStatus(response.status_code).phrase.upper()
-        except ValueError:
-            phrase = 'UNKNOWN'
-        vals = {
-            'endpoint': endpoint, 'method': request.method, 'status': status+' '+phrase,
-            'ip': request.client.host if request.client else None, 'ssh_tunnel': labels.ssh_tunnel(request=request),
-            'tunnel_established': 'yes' if request.headers.get('X-Tunnel-Established-At') else 'no',
-            'job_name': labels.job_name(request=request), 'branch': labels.branch(request=request),
-            'client_version': labels.client_version(request=request),
-            'user_agent_category': labels.categorize_user_agent(request.headers.get('User-Agent', '')),
-            'build_id': labels.build_id(request=request), 'build_url': request.headers.get('X-Argus-Build-Url') or '',
-        }
-        for counter in self.counters.values():
+        method = request.method
+        DURATION.labels(method, endpoint, status).observe(perf_counter() - start)
+        TOTAL.labels(method, status).inc()
+        if getattr(request.state,'unhandled_exception',False):
+            EXCEPTIONS.labels(method,status).inc()
+        vals = dict(endpoint=endpoint, method=method, status=f'{status} {HTTPStatus(response.status_code).phrase}', ip=request.client.host, ssh_tunnel=labels.ssh_tunnel(request=request), tunnel_established='yes' if request.headers.get('X-Tunnel-Established-At') else 'no', job_name=labels.job_name(
+            request=request), branch=labels.branch(request=request), client_version=labels.client_version(request=request), user_agent_category=labels.categorize_user_agent(request.headers.get('User-Agent', '')), build_id=labels.build_id(request=request), build_url=request.headers.get('X-Argus-Build-Url') or '')
+        for counter in COUNTERS.values():
             counter.labels(**{k: vals[k] for k in counter._labelnames}).inc()
+        return response
+
+    @app.get('/metrics', name='prometheus_metrics', dependencies=[Depends(require_login)] if os.environ.get('PROMETHEUS_MULTIPROC_DIR') else [])
+    def metrics_endpoint():
+        if os.environ.get('PROMETHEUS_MULTIPROC_DIR'):
+            registry = CollectorRegistry()
+            multiprocess.MultiProcessCollector(registry)
+            data = generate_latest(registry)
+        else:
+            data = generate_latest()
+        return Response(data, headers={'content-type': 'text/plain; version=0.0.4; charset=utf-8'})

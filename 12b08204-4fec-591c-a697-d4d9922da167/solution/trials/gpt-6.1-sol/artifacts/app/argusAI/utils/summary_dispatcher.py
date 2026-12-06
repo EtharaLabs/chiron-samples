@@ -8,7 +8,6 @@ from threading import BoundedSemaphore, Lock
 from uuid import UUID
 
 
-
 from argus.backend.plugins.sct.testrun import SCTEvent
 from argusAI.prompts import load_prompt
 

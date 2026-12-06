@@ -1,4 +1,6 @@
 from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from dataclasses import dataclass
 from datetime import datetime, UTC
 from uuid import UUID
@@ -261,7 +263,7 @@ class HighlightsService:
         entry.save()
         return ActionItem.from_db_model(entry)
 
-    def get_highlights(self, view_id: UUID, index: int, *, request: Request=None) -> tuple[list[Highlight], list[ActionItem]]:
+    def get_highlights(self, view_id: UUID, index: int) -> tuple[list[Highlight], list[ActionItem]]:
         entries = WidgetHighlights.find(view_id=view_id, index=index)
         highlights = [Highlight.from_db_model(entry) for entry in entries if entry.completed is None]
         action_items = [ActionItem.from_db_model(entry) for entry in entries if entry.completed is not None]
@@ -311,7 +313,7 @@ class HighlightsService:
         highlight.comments_count -= 1
         highlight.save()
 
-    def get_comments(self, view_id: UUID, index: int, highlight_created_at: float, *, request: Request=None) -> list[Comment]:
+    def get_comments(self, view_id: UUID, index: int, highlight_created_at: float) -> list[Comment]:
         highlight_created_at = datetime.fromtimestamp(highlight_created_at, tz=UTC)
         comments = WidgetComment.find(view_id=view_id, index=index, highlight_at=highlight_created_at)
         return [Comment.from_db_model(c) for c in comments]

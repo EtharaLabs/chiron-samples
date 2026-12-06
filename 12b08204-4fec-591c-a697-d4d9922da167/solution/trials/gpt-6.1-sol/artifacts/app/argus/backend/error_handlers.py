@@ -1,5 +1,7 @@
 from fastapi import Request
-from argus.backend.http import redirect, flash, url_for, is_json
+from argus.backend.util.config import Config
+from argus.backend.http import flash, url_for, redirect_response
+import logging
 import base64
 from hashlib import sha256
 import logging
@@ -21,7 +23,7 @@ class DBErrorHandler:
     RESTART_LOCK = Lock()
 
     @classmethod
-    def handle_db_errors(cls, exception: Exception):
+    def handle_db_errors(cls, exception: Exception, *, request: Request=None):
         with cls.RESTART_LOCK:
             cls.DB_ERROR_COUNTER += 1
             LOGGER.error('Received error from db cluster.', exc_info=True)
@@ -38,17 +40,17 @@ def handle_api_exception(exception: Exception, *, request: Request=None):
     if issubclass(exception.__class__, APIException):
         LOGGER.info('[TraceId: %s] Endpoint %s responded with error %s: %s', trace_id, request.scope.get('route').name, exception.__class__.__name__, str(exception))
         LOGGER.info('[TraceId: %s] Headers\n%s', trace_id, request.headers)
-        LOGGER.info('[TraceId: %s] Request Data Start\n%s\nRequest Data End', trace_id, request.state.payload if is_json(request) else request.state.body.decode('utf-8'))
+        LOGGER.info('[TraceId: %s] Request Data Start\n%s\nRequest Data End', trace_id, request.state.json if 'application/json' in request.headers.get('content-type', '') or '+json' in request.headers.get('content-type', '') else request.state.body.decode('utf-8'))
     else:
         LOGGER.error('[TraceId: %s] Exception in %s\n%s', trace_id, request.scope.get('route').name, ''.join(format_exception(exception)))
         LOGGER.error('[TraceId: %s] Headers\n%s', trace_id, request.headers)
-        LOGGER.error('[TraceId: %s] Request Data Start\n%s\nRequest Data End', trace_id, request.state.payload if is_json(request) else request.state.body.decode('utf-8'))
+        LOGGER.error('[TraceId: %s] Request Data Start\n%s\nRequest Data End', trace_id, request.state.json if 'application/json' in request.headers.get('content-type', '') or '+json' in request.headers.get('content-type', '') else request.state.body.decode('utf-8'))
     return ({'status': 'error', 'response': {'trace_id': trace_id, 'exception': exception.__class__.__name__, 'message': str(exception), 'arguments': exception.args}}, response_code)
 
 def handle_profile_exception(exception: Exception, *, request: Request=None):
     flash(request, message=' '.join(exception.args), category='error')
-    return redirect(url_for(request, 'main.profile'))
+    return redirect_response(url_for(request, 'main.profile'))
 
 def handle_view_not_found(exception: Exception, *, request: Request=None):
     flash(request, message=str(exception), category='error')
-    return redirect(url_for(request, 'main.views'))
+    return redirect_response(url_for(request, 'main.views'))

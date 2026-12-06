@@ -51,22 +51,23 @@ fi
 # ---------------------------------------------------------------------------
 FIELD_SEP=$'\x1e'   # ASCII record separator — safe to use as field delimiter
 
-mapfile -t RAW_COMMITS < <(
+COMMITS=$(
     git log \
         --no-merges \
         --diff-filter=ACDMRT \
         --pretty=format:"%H${FIELD_SEP}%s${FIELD_SEP}%an" \
         "$GIT_RANGE" \
-        -- "cli/" 2>/dev/null
+        -- "cli/"
 )
 
-if [[ ${#RAW_COMMITS[@]} -eq 0 ]]; then
+if [[ -z "$COMMITS" ]]; then
     echo "No CLI commits found in range ${GIT_RANGE}." >&2
     echo "## What's Changed"
     echo ""
     echo "- No changes to the CLI in this release."
     exit 0
 fi
+mapfile -t RAW_COMMITS <<< "$COMMITS"
 
 # ---------------------------------------------------------------------------
 # Parse each commit into type / scope / description
@@ -114,8 +115,15 @@ CONV_COMMIT_RE='^([a-zA-Z]+)(\([^)]*\))?(!)?[[:space:]]*:[[:space:]]*(.+)$'
 if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
     REPO_URL="https://github.com/${GITHUB_REPOSITORY}"
 else
-    REPO_URL=$(git remote get-url origin 2>/dev/null \
-               | sed -E 's#git@github\.com:#https://github.com/#; s/\.git$//' || true)
+    REPO_URL=
+    REMOTES=$(git remote)
+    while IFS= read -r remote; do
+        if [[ "$remote" == origin ]]; then
+            REPO_URL=$(git remote get-url origin \
+                       | sed -E 's#git@github\.com:#https://github.com/#; s/\.git$//')
+            break
+        fi
+    done <<< "$REMOTES"
 fi
 
 for raw in "${RAW_COMMITS[@]}"; do
@@ -168,7 +176,12 @@ done
 # Resolve a human-readable label for the release header
 # ---------------------------------------------------------------------------
 if [[ "$TO_REF" == "HEAD" ]]; then
-    RELEASE_LABEL="$(git describe --tags --abbrev=0 HEAD 2>/dev/null || echo "HEAD")"
+    HEAD_TAGS=$(git tag --merged HEAD --list)
+    if [[ -n "$HEAD_TAGS" ]]; then
+        RELEASE_LABEL=$(git describe --tags --abbrev=0 HEAD)
+    else
+        RELEASE_LABEL=HEAD
+    fi
 else
     RELEASE_LABEL="$TO_REF"
 fi

@@ -1,5 +1,58 @@
+"""Server-side replay-log ingest.
+
+Receives an archive of JSONL replay-log records (produced by the Argus
+Python client, or hand-packed by a user) and re-applies each recorded
+request against the running ASGI app.
+
+Supported archive formats (detected from magic bytes, not the
+``Content-Type`` header):
+
+* ``tar.zst`` / ``tar.zstd`` -- canonical CLI output.
+* ``tar.gz`` / ``.tgz``.
+* plain ``tar``.
+* ``zip`` -- entries are walked in archive order.
+
+Design: we deliberately do **not** reimplement the controller logic
+endpoint-by-endpoint. Each record carries enough information --
+``endpoint`` template, ``location_params`` for ``$placeholder`` substitution,
+optional ``params`` query string, ``method``, and JSON ``body`` -- to
+reconstruct the original HTTP call. We send that reconstructed call through
+Starlette's native ASGI test client, so the real
+controller, decorators (auth, error handling) and idempotency logic kick in
+exactly as they would for a live client.
+
+Two side concerns remain server-side:
+
+* **Ordering** -- ``submit_run`` must run before anything referencing the run;
+  terminal ``set_status`` and ``finalize`` run last; and heartbeats collapse to
+  the most recent record (per run). ``finalize`` is the only call that
+  back-fills ``end_time`` -- and, for the generic (pytest/dtest) and
+  driver-matrix plugins, the terminal ``status`` and ``scylla_version`` too --
+  so it must land after every middle record.
+* **Skip-list** -- only endpoints with side effects *outside* Argus
+  (``/testrun/report/email``, ``/planning/plan/trigger``) are skipped so
+  replay doesn't send emails or trigger CI jobs. ``finalize`` is deliberately
+  *not* skipped: it only writes to the run row and is the single source of
+  terminal status/version for non-SCT plugins, so skipping it silently left
+  replayed dtest/pytest runs stuck without a final status.
+
+When ``create_missing_tests`` is set, ``submit_run`` records get a pre-step
+that ensures the ``ArgusRelease/Group/Test`` triple exists for the run's
+build_id, so that the controller's ``assign_categories`` can populate
+``test_id`` on the row. This is opt-in because curated instances already have
+the hierarchy populated and don't want orphan auto-creates.
+
+When ``backfill_logs`` is set, a post-step lists each run's S3 log prefix
+(derived from the run-id in any recorded log link) and submits links for any
+archive that reached S3 but whose ``logs/submit`` was never recorded -- e.g.
+loader/monitor/sct-runner bundles collected at teardown. The ingest endpoint
+enables this by default (disable with ``?backfill_logs=false``); it re-uses
+the app's existing read-only S3 credentials and the link-only log model
+(nothing is uploaded or hosted), and is idempotent, so the extra S3 list per
+ingest is the only cost when there is nothing to back-fill.
+"""
 from argus.backend.util.config import Config
-"Server-side replay-log ingest.\n\nReceives an archive of JSONL replay-log records (produced by the Argus\nPython client, or hand-packed by a user) and re-applies each recorded\nrequest against the running FastAPI app.\n\nSupported archive formats (detected from magic bytes, not the\n``Content-Type`` header):\n\n* ``tar.zst`` / ``tar.zstd`` -- canonical CLI output.\n* ``tar.gz`` / ``.tgz``.\n* plain ``tar``.\n* ``zip`` -- entries are walked in archive order.\n\nDesign: we deliberately do **not** reimplement the controller logic\nendpoint-by-endpoint. Each record carries enough information --\n``endpoint`` template, ``location_params`` for ``$placeholder`` substitution,\noptional ``params`` query string, ``method``, and JSON ``body`` -- to\nreconstruct the original HTTP call. We send that reconstructed call through\nStarlette's in-process :py:meth:`~starlette.testclient.TestClient`, so the real\ncontroller, decorators (auth, error handling) and idempotency logic kick in\nexactly as they would for a live client.\n\nTwo side concerns remain server-side:\n\n* **Ordering** -- ``submit_run`` must run before anything referencing the run;\n  terminal ``set_status`` and ``finalize`` run last; and heartbeats collapse to\n  the most recent record (per run). ``finalize`` is the only call that\n  back-fills ``end_time`` -- and, for the generic (pytest/dtest) and\n  driver-matrix plugins, the terminal ``status`` and ``scylla_version`` too --\n  so it must land after every middle record.\n* **Skip-list** -- only endpoints with side effects *outside* Argus\n  (``/testrun/report/email``, ``/planning/plan/trigger``) are skipped so\n  replay doesn't send emails or trigger CI jobs. ``finalize`` is deliberately\n  *not* skipped: it only writes to the run row and is the single source of\n  terminal status/version for non-SCT plugins, so skipping it silently left\n  replayed dtest/pytest runs stuck without a final status.\n\nWhen ``create_missing_tests`` is set, ``submit_run`` records get a pre-step\nthat ensures the ``ArgusRelease/Group/Test`` triple exists for the run's\nbuild_id, so that the controller's ``assign_categories`` can populate\n``test_id`` on the row. This is opt-in because curated instances already have\nthe hierarchy populated and don't want orphan auto-creates.\n\nWhen ``backfill_logs`` is set, a post-step lists each run's S3 log prefix\n(derived from the run-id in any recorded log link) and submits links for any\narchive that reached S3 but whose ``logs/submit`` was never recorded -- e.g.\nloader/monitor/sct-runner bundles collected at teardown. The ingest endpoint\nenables this by default (disable with ``?backfill_logs=false``); it re-uses\nthe app's existing read-only S3 credentials and the link-only log model\n(nothing is uploaded or hosted), and is idempotent, so the extra S3 list per\ningest is the only cost when there is nothing to back-fill.\n"
+import logging
 import gzip
 import io
 import json
@@ -51,15 +104,14 @@ class ReplayServiceError(APIException):
     """
 
 class ReplayService:
-    """Replay one replay-log archive against the current FastAPI app.
+    """Replay one replay-log archive against the current Flask app.
 
     See the module docstring for the list of supported archive formats.
     """
     _ERROR_BODY_MAX = 400
 
-    def __init__(self, *, app=None, auth_header: str | None=None, create_missing_tests: bool=False, backfill_logs: bool=False, s3_client=None, client=None) -> None:
+    def __init__(self, *, app=None, auth_header: str | None=None, create_missing_tests: bool=False, backfill_logs: bool=False, s3_client=None) -> None:
         self._app = app
-        self._client = client
         self._auth_header = auth_header
         self._create_missing_tests = create_missing_tests
         self._backfill_logs = backfill_logs
@@ -70,7 +122,7 @@ class ReplayService:
         records = self._apply_ordering(records)
         summary = ReplaySummary(total=len(records))
         if records:
-            client = self._test_client()
+            client = self._asgi_client()
             last_seen_ts = self._compute_last_seen_ts(records)
             for rec in records:
                 self._process_one(client, rec, summary, dry_run=dry_run, last_seen_ts=last_seen_ts)
@@ -83,18 +135,14 @@ class ReplayService:
         LOGGER.info('Replay ingest complete: total=%d processed=%d ok=%d failed=%d skipped=%d backfilled_logs=%d (dry_run=%s, create_missing_tests=%s, backfill_logs=%s)', summary.total, summary.processed, summary.succeeded, summary.failed, summary.skipped_no_replay, summary.backfilled_logs, dry_run, self._create_missing_tests, self._backfill_logs)
         return summary
 
-    def _test_client(self):
-        """Resolve the FastAPI test client to dispatch through.
+    def _asgi_client(self):
+        """Create a native ASGI client to dispatch through.
 
-        Prefers an explicitly-injected app (used by unit tests); falls back
-        to :py:obj:`the explicitly supplied application` so the controller doesn't need to
-        thread the app through.
+        The caller supplies the FastAPI application explicitly.
         """
-        if self._client is not None:
-            return self._client
         app = self._app
-        from fastapi.testclient import TestClient
-        return TestClient(app, raise_server_exceptions=False, follow_redirects=False)
+        from starlette.testclient import TestClient
+        return TestClient(app, raise_server_exceptions=True, follow_redirects=False)
     _ZSTD_MAGIC = b'(\xb5/\xfd'
     _GZIP_MAGIC = b'\x1f\x8b'
     _ZIP_MAGIC = (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08')
@@ -252,7 +300,7 @@ class ReplayService:
     def _resolve_url(endpoint_template: str, location_params: dict) -> str:
         """Substitute ``$name`` placeholders in ``endpoint_template``.
 
-        Returns the full FastAPI URL (with the ``/api/v1/client`` prefix the
+        Returns the full application URL (with the ``/api/v1/client`` prefix the
         recorded templates are relative to).
         """
         url = endpoint_template
@@ -399,7 +447,7 @@ class ReplayService:
             if match:
                 return match.group('bucket')
         try:
-            configured = (Config.CONFIG or {}).get('REPLAY_LOG_BACKFILL_BUCKET')
+            configured = Config.load_yaml_config().get('REPLAY_LOG_BACKFILL_BUCKET')
         except RuntimeError:
             configured = None
         return configured or _DEFAULT_LOG_BACKFILL_BUCKET

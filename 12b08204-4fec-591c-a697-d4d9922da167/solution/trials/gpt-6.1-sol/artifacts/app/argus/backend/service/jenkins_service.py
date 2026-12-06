@@ -1,5 +1,6 @@
 from fastapi import Request
 from argus.backend.util.config import Config
+import logging
 import re
 import requests
 from typing import Any, NotRequired, TypedDict
@@ -158,7 +159,7 @@ class JenkinsService:
         releases = list(ArgusRelease.find().all())
         return sorted(releases, key=lambda r: r.pretty_name if r.pretty_name else r.name)
 
-    def get_groups_for_release(self, release_id: str, *, request: Request=None):
+    def get_groups_for_release(self, release_id: str):
         groups = list(ArgusGroup.find(release_id=release_id).all())
         return sorted(groups, key=lambda g: g.pretty_name if g.pretty_name else g.name)
 
@@ -252,7 +253,7 @@ class JenkinsService:
         queue_number = self._jenkins.build_job(build_id, {**params, self.RESERVED_PARAMETER_NAME: request.state.user.email.split('@')[0] if not user_override else user_override})
         return queue_number
 
-    def get_queue_info(self, queue_item: int, *, request: Request=None):
+    def get_queue_info(self, queue_item: int):
         build_info = self._jenkins.get_queue_item(queue_item)
         LOGGER.info('%s', build_info)
         executable = build_info.get('executable')

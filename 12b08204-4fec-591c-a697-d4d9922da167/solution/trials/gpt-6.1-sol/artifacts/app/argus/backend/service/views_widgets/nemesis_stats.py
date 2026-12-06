@@ -1,4 +1,5 @@
-from fastapi import Request
+from argus.backend.util.config import Config
+import logging
 from collections import defaultdict
 from uuid import UUID
 from argus.backend.db import ScyllaCluster
@@ -11,7 +12,7 @@ class NemesisStatsService:
     def __init__(self) -> None:
         self.cluster = ScyllaCluster.get()
 
-    def get_nemesis_data(self, test_id: UUID, *, request: Request=None):
+    def get_nemesis_data(self, test_id: UUID):
         rows = SCTTestRun.find(test_id=test_id).only('id', 'investigation_status', 'packages').all()
         nemesis_data = []
         nemesis_rows = []

@@ -1,4 +1,8 @@
+from fastapi import FastAPI, Request
+from starlette.testclient import TestClient
+from starlette.responses import Response
 from argus.backend.util.config import Config
+from argus.backend.tests._support import test_request, cookie_session
 import logging
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -34,7 +38,7 @@ def results_to_dict(results):
             actual_cells[col_name][row_key] = {'value': col_data['value'], 'status': col_data['status']}
     return actual_cells
 
-def test_can_track_validation_rules_changes(fake_test, client_service, results_service, release, group, *, test_request):
+def test_can_track_validation_rules_changes(fake_test, client_service, results_service, release, group):
     run_type, run = get_fake_test_run(test=fake_test)
     results = SampleTable()
     results.sut_timestamp = 123

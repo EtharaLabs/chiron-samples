@@ -54,9 +54,10 @@ class ErroringSummarizer(FakeSummarizer):
 
 @pytest.fixture(autouse=True)
 def _reset(monkeypatch):
-    from types import SimpleNamespace
-    monkeypatch.setattr(sd, '_resolve_encoder', lambda model: SimpleNamespace(encode=lambda message: message.split()))
     FakeSummarizer.instances = []
+    class Encoder:
+        def encode(self,text):return text.split()
+    monkeypatch.setattr(sd,'_resolve_encoder',lambda model:Encoder())
 
 
 def _config(**over):
