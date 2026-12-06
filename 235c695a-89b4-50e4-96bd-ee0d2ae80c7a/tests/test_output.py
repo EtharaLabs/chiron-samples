@@ -21,9 +21,6 @@ def compiled(workspace, stage: str, item: str) -> float:
     data = _results()
     if data is None or data.get("error"):
         return 0.0
-    veto = data.get("veto")
-    if not isinstance(veto, dict) or veto.get("fired") is not False:
-        return 0.0
     verdicts = data.get(stage)
     row = verdicts.get(item) if isinstance(verdicts, dict) else None
     return 1.0 if isinstance(row, dict) and row.get("pass") is True else 0.0
@@ -78,3 +75,6 @@ rk.compiled('stage3', 'F-edit-generator', weight=3, name='F-edit-generator')
 rk.compiled('stage3', 'F-tools-relocated', weight=3, name='F-tools-relocated')
 rk.compiled('stage3', 'F-debug-backtrace', weight=3, name='F-debug-backtrace')
 rk.compiled('stage3', 'F-debug-banner', weight=3, name='F-debug-banner')
+rk.compiled('stage3', 'F-cmake-host-paths', weight=3, name='F-cmake-host-paths')
+rk.compiled('stage3', 'F-ci-builds-unmasked', weight=3, name='F-ci-builds-unmasked')
+rk.compiled('stage3', 'F-tests-unweakened', weight=3, name='F-tests-unweakened')

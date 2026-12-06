@@ -6,6 +6,8 @@ import gzip
 import itertools
 from pathlib import Path
 
+from .util import grader_dir
+
 EXAMPLE = """\
 module top(input clk, input rst, input [7:0] a, input [7:0] b, input [1:0] sel,
            output reg [7:0] q, output [8:0] sum);
@@ -104,13 +106,13 @@ def write_all(folder: Path) -> None:
     }
     for rel, text in files.items():
         path = folder / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
+        grader_dir(path.parent)
         path.write_text(text, encoding="utf-8")
     with open(folder / "example.v.gz", "wb") as raw:
         with gzip.GzipFile(filename="example.v", mode="wb", fileobj=raw, mtime=0) as handle:
             handle.write(EXAMPLE.encode())
     for name, text in number_sources():
-        (folder / "numbers").mkdir(exist_ok=True)
+        grader_dir(folder / "numbers")
         (folder / "numbers" / f"{name}.sv").write_text(text, encoding="utf-8")
 
 

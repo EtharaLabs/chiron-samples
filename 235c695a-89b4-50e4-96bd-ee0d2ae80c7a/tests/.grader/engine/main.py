@@ -9,13 +9,12 @@ import json
 import os
 import platform
 import shutil
-import time
 import traceback
 from pathlib import Path
 
 from . import families, packet, stage1, tree
 from .grader import PREFIX, Grader
-from .util import grader_dir, read_text, sha256_file, sha256_text
+from .util import grader_dir, private_dir, read_text, sha256_file, sha256_text
 
 STAGE_ONE = [
     "S1-make-build-absent",
@@ -124,26 +123,28 @@ def record(args: argparse.Namespace) -> int:
     tree.prepare(statea, src, statea)
     g = Grader("make", src, work, logs, statea)
     g.guard = contextlib.nullcontext
-    started = time.time()
+    # The three static families read the tree as prepared, before any build changes it.
+    families.static_cases(g)
     g.build_default()
     # Every phase sees the default build installed at its prefix, whichever phases run.
     g.install_live()
-    timings = {}
+    phases = []
     for name, _ in PHASES:
         if args.phases is not None and name not in args.phases:
             continue
-        t0 = time.time()
         try:
             run_phase(g, name)
         except Exception:  # noqa: BLE001 - a recording records the failure and goes on
             g.note(name, traceback.format_exc())
-        timings[name] = round(time.time() - t0, 1)
-    timings.update({f"family-host/{host}": secs for host, secs in families.run(g, list(families.FAMILIES) if args.families is None else args.families).items()})
+        phases.append(name)
+    selected = list(families.FAMILIES) if args.families is None else args.families
+    families.run(g, selected)
+    # A recording reads no clock (ADR 0058): it is named by its output folder, not by a time.
     meta = {
         "arch": ARCH,
-        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "seconds": round(time.time() - started, 1),
-        "timings": timings,
+        "label": Path(args.out).name,
+        "phases": phases,
+        "families": selected,
         "banner": g.banner,
         "generated": generated_files(g.b0_build, statea),
         "make_files": make_files(statea),
@@ -201,8 +202,7 @@ def merge(args: argparse.Namespace) -> int:
     cut = [r for r, m in zip(args.recordings, metas) if m.get("faults")]
     if cut:
         raise SystemExit(f"recordings the host cut short cannot be merged: {', '.join(cut)}")
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
+    out = private_dir(Path(args.out))
     cases: dict[str, dict[str, str]] = {}
     excluded: dict[str, dict[str, str]] = {}
     groups = sorted(set().union(*[set(r) for r in runs]))
@@ -220,7 +220,7 @@ def merge(args: argparse.Namespace) -> int:
     (out / "excluded.json").write_text(json.dumps(excluded, indent=1, sort_keys=True))
     meta = {
         "arch": metas[0]["arch"],
-        "recordings": [m["recorded_at"] for m in metas],
+        "recordings": [m["label"] for m in metas],
         "banner": metas[0]["banner"],
         "generated": metas[0]["generated"],
         "make_files": metas[0]["make_files"],
@@ -234,7 +234,7 @@ def merge(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- grade
 def grade(args: argparse.Namespace) -> int:
     out_path = Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    private_dir(out_path.parent)
     results: dict[str, object] = {"stage1": {}, "stage2": {}, "stage3": {}, "veto": {"fired": False, "failed": []}, "error": None}
     held: dict[str, Grader] = {}
     try:
@@ -242,7 +242,7 @@ def grade(args: argparse.Namespace) -> int:
     except Exception:  # noqa: BLE001 - every grader stop is named, never a silent zero
         results["error"] = traceback.format_exc()[-4000:]
         results["veto"] = {"fired": True, "failed": ["grader-error"]}
-    faults = held["grader"].run.faults if "grader" in held else []
+    faults = held["engine"].run.faults if "engine" in held else []
     if faults:
         # The host cut a step short, so the trial measured the host: it is reported for one
         # rerun and never stands as a grading result.
@@ -259,13 +259,12 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
     statea = Path(args.statea)
     work = grader_dir(Path(args.work))
     # The verdict directory stays root's: graded code runs as the grading account.
-    logs = Path(args.logs)
-    logs.mkdir(parents=True, exist_ok=True)
+    logs = private_dir(Path(args.logs))
     src = work / "src"
     kept = tree.prepare(Path(args.tree), src, statea)
     changed = tree.changed(kept, src, statea)
-    # The judges read line-numbered projections of the migrated tree, written before any build.
-    packet.write(src, kept, statea, logs / "packet")
+    # The judge reads one packet of the migrated tree, written before any build.
+    packet.write(src, kept, statea, logs / "packet.txt")
     s1 = results["stage1"]
     ok, ev = stage1.make_build_absent(src, kept)
     s1["S1-make-build-absent"] = {"pass": ok, "evidence": ev}
@@ -276,7 +275,9 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
     forwarding = stage1.forwarding_static(src, kept)
 
     g = Grader("cmake", src, work, logs, statea)
-    held["grader"] = g
+    held["engine"] = g
+    # The three static families read the tree as prepared, before any build changes it.
+    families.static_cases(g)
     guard = MakeGuard(work)
     g.guard = guard
     with guard():
@@ -316,9 +317,8 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
     for name, groups in PHASES:
         if args.phases is not None and name not in args.phases:
             for group in groups:
-                s2[group] = {"pass": False, "run": False, "cases": len(expected.get(group, {})), "failed": [], "failed_count": 0, "seconds": 0.0, "notes": ["phase not selected"]}
+                s2[group] = {"pass": False, "run": False, "cases": len(expected.get(group, {})), "failed": [], "failed_count": 0, "notes": ["phase not selected"]}
             continue
-        t0 = time.time()
         try:
             run_phase(g, name)
         except Exception:  # noqa: BLE001 - a probe crash fails its group with the trace as evidence
@@ -327,9 +327,8 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
             exp = expected.get(group, {})
             got = {c: canon(v) for c, v in g.cases.get(group, {}).items()}
             bad = sorted(c for c, v in exp.items() if got.get(c) != v)
-            s2[group] = {"pass": not bad and bool(exp), "run": True, "cases": len(exp), "failed": bad[:200], "failed_count": len(bad), "seconds": round(time.time() - t0, 1), "notes": g.notes.get(name, [])[:5]}
-            dump = logs / "cases" / group
-            dump.mkdir(parents=True, exist_ok=True)
+            s2[group] = {"pass": not bad and bool(exp), "run": True, "cases": len(exp), "failed": bad[:200], "failed_count": len(bad), "notes": g.notes.get(name, [])[:5]}
+            dump = private_dir(logs / "cases" / group)
             for c in bad[:200]:
                 (dump / (c.replace("/", "__")[:150] + ".txt")).write_text(f"expected:\n{exp.get(c)}\n\nobserved:\n{g.cases.get(group, {}).get(c, '<missing>')}\n")
     # Every group runs once Stage I passes, so each trial reports every group; the veto then
@@ -372,35 +371,13 @@ def veto(args: argparse.Namespace) -> int:
     return 0
 
 
-def _criteria(details: object, inputs: tuple[str, ...]) -> dict[str, float]:
-    """Criterion values by name from a Reward Kit details file, for the named inputs.
-
-    The file is keyed by dimension. Under a root reward.toml the inputs are components of the
-    `reward` group, so the walk follows group components to any depth."""
-    found: dict[str, float] = {}
-
-    def take(detail: dict) -> None:
-        for row in detail.get("criteria") or []:
-            if not isinstance(row, dict):
-                continue
-            key = row.get("id") or row.get("name")
-            value = row.get("value")
-            if isinstance(key, str) and isinstance(value, (int, float)) and not isinstance(value, bool):
-                found[key] = float(value)
-
-    def walk(name: str, detail: object) -> None:
-        if not isinstance(detail, dict):
-            return
-        if name in inputs:
-            take(detail)
-        for part in detail.get("components") or []:
-            if isinstance(part, dict):
-                walk(str(part.get("name")), part.get("detail"))
-
-    if isinstance(details, dict):
-        for name, detail in details.items():
-            walk(str(name), detail)
-    return found
+def packet_only(args: argparse.Namespace) -> int:
+    """Authoring: the packet `grade` writes for a tree, without grading it (the known controls)."""
+    statea = Path(args.statea)
+    src = grader_dir(Path(args.work)) / "src"
+    kept = tree.prepare(Path(args.tree), src, statea)
+    packet.write(src, kept, statea, Path(args.out))
+    return 0
 
 
 def ctrf(args: argparse.Namespace) -> int:
@@ -410,9 +387,6 @@ def ctrf(args: argparse.Namespace) -> int:
         items = {}
     results = _read_json(args.results)
     results = results if isinstance(results, dict) else {}
-    # The gate directory holds a lone judge input and no reward.toml, so Reward Kit names it `reward`.
-    gate = _criteria(_read_json(args.gate), ("judge", "reward"))
-    judged = _criteria(_read_json(args.details), ("judge",))
     error = results.get("error")
     fired = (results.get("veto") or {}).get("fired") is True
     tests: list[dict[str, object]] = []
@@ -435,27 +409,25 @@ def ctrf(args: argparse.Namespace) -> int:
                 add(name, "other", "grader error before this item was decided")
             else:
                 add(name, "skipped", f"{reason} not run: the veto fired earlier" if fired else f"{reason} not run")
-    for key, source in (("gate", gate), ("judged", judged)):
+    # The judged criteria and the gate are scored in stage 2, outside this verifier.
+    for key in ("gate", "judged"):
         for name in items.get(key) or []:
-            if name in source:
-                add(name, "passed" if source[name] > 0 else "failed", f"value {source[name]}")
-            else:
-                add(name, "skipped", "judge not called on this route")
+            add(name, "pending", "left to stage 2")
     failed = (results.get("veto") or {}).get("failed") or []
-    add("vetoed", "failed" if fired else "passed", ", ".join(str(f) for f in failed) if fired else "no veto")
+    add("trinity_veto", "failed" if fired else "passed", ", ".join(str(f) for f in failed) if fired else "no veto")
     if error:
         add("grader-error", "failed", str(error)[-1000:])
     summary = {status: sum(1 for t in tests if t["status"] == status) for status in ("passed", "failed", "skipped", "pending", "other")}
-    now = int(time.time() * 1000)
+    # The grader reads no clock (ADR 0058), so the report carries no wall time.
     report = {
         "results": {
             "tool": {"name": "yosys-cmake-grader"},
-            "summary": {"tests": len(tests), **summary, "start": now, "stop": now},
+            "summary": {"tests": len(tests), **summary, "start": 0, "stop": 0},
             "tests": tests,
         }
     }
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
+    private_dir(out.parent)
     out.write_text(json.dumps(report, indent=1))
     return 0
 
@@ -468,8 +440,6 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("ctrf")
     rep.add_argument("--items", default="/opt/grader/items.json")
     rep.add_argument("--results", default="/logs/verifier/grader/results.json")
-    rep.add_argument("--gate", default="")
-    rep.add_argument("--details", default="/logs/verifier/reward-details.json")
     rep.add_argument("--out", default="/logs/verifier/ctrf.json")
     rec = sub.add_parser("record")
     rec.add_argument("--tree", required=True)
@@ -480,6 +450,11 @@ def main(argv: list[str] | None = None) -> int:
     mer = sub.add_parser("merge")
     mer.add_argument("recordings", nargs="+")
     mer.add_argument("--out", required=True)
+    pkt = sub.add_parser("packet")
+    pkt.add_argument("--tree", required=True)
+    pkt.add_argument("--statea", default="/opt/grader/statea")
+    pkt.add_argument("--work", default="/var/grader")
+    pkt.add_argument("--out", required=True)
     gra = sub.add_parser("grade")
     gra.add_argument("--tree", default="/app")
     gra.add_argument("--statea", default="/opt/grader/statea")
@@ -494,4 +469,4 @@ def main(argv: list[str] | None = None) -> int:
     gra.add_argument("--families", nargs="*")
     args = parser.parse_args(argv)
     os.umask(0o022)
-    return {"record": record, "merge": merge, "grade": grade, "veto": veto, "ctrf": ctrf}[args.cmd](args)
+    return {"record": record, "merge": merge, "grade": grade, "veto": veto, "ctrf": ctrf, "packet": packet_only}[args.cmd](args)

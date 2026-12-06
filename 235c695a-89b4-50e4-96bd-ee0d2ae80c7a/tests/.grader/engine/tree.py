@@ -55,7 +55,7 @@ def prepare(src: Path, dst: Path, statea: Path) -> list[str]:
         rel_base = "" if rel_base == "." else rel_base.replace(os.sep, "/")
         out_base = dst / rel_base if rel_base else dst
         out_base.mkdir(parents=True, exist_ok=True)
-        os.chmod(out_base, 0o755)
+        os.chmod(out_base, 0o700)
         has_generator = "generate_mk.py" in files
         keep_dirs = []
         for name in sorted(dirs):

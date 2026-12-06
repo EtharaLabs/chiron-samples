@@ -1,7 +1,7 @@
-# CANARY-BEGIN
-# CANARY-SLOT-1: 34f0b97a4489d4563e45a8fa359f8255e984bbb35d3f62fc57865d6a1254ec74
-# CANARY-SLOT-2: e58cc12e370dd698e69912df2f06f1d37184f6b5b1f00c775976cb520f7ef719
-# CANARY-END
+# FORGE-CANARY-BEGIN
+# FORGE-CANARY-SLOT-1: 074083ea3fbafd3483b8234c8bb24e14e049b68a41a5cf8fb362e2e451f43b0c
+# FORGE-CANARY-SLOT-2: 2afa927b5b0aebdd79f19649ed9baa56a9b43ba2b8a8e20b6b65f1fd78fbf428
+# FORGE-CANARY-END
 # Reference migration of Yosys from GNU Make to CMake: the upstream merge plus the repairs
 # solution/TRUTH.md discloses. Apply in the repository root with git apply --binary.
 diff --git a/.github/workflows/codeql.yml b/.github/workflows/codeql.yml
@@ -10346,10 +10346,10 @@ index a43257d35f54c0ccee4f7369106204f920f18039..0ed24447246819422cf02ef89d825243
 +gen_tests_makefile.generate_custom(create_tests)
 diff --git a/tests/unit/CMakeLists.txt b/tests/unit/CMakeLists.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..cc326d2d32f8513a0557fbcfb3e445efb7dd3eec
+index 0000000000000000000000000000000000000000..ddb85448a1bb718e41cdeae686a52f3a317330a7
 --- /dev/null
 +++ b/tests/unit/CMakeLists.txt
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,33 @@
 +include(CTest)
 +include(GoogleTest)
 +
@@ -10371,6 +10371,10 @@ index 0000000000000000000000000000000000000000..cc326d2d32f8513a0557fbcfb3e445ef
 +		gtest_discover_tests(${target})
 +	endif()
 +endfunction()
++
++if (NOT CMAKE_CROSSCOMPILING)
++	find_package(GTest REQUIRED)
++endif()
 +
 +if (GTest_FOUND)
 +	add_subdirectory(kernel)

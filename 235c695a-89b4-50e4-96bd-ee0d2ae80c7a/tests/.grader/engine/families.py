@@ -8,7 +8,8 @@ an installed tree.
 
 A host is the build a family runs against. Hosts reuse the Stage II builds where they can (the
 default build B0 and its install, the alternate build, the static library) and otherwise make
-one build each. The families that edit sources run last, on B0 itself.
+one build each. The families that edit sources run last, on B0 itself. Three static families
+(rules.py, statement rules 5 to 7) read the submitted tree itself, observed before any build.
 """
 
 from __future__ import annotations
@@ -22,12 +23,15 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
-from . import wasm
+from . import rules, wasm
 from .grader import CLANG, PREFIX, Grader, elf_facts
-from .util import grader_dir, read_text, sha256_file, sha256_text, walk_files
+from .util import grader_dir, private_dir, read_text, sha256_file, sha256_text, walk_files
 
 # family id -> host, in the order hosts run
 FAMILIES = {
+    "F-cmake-host-paths": "tree",
+    "F-ci-builds-unmasked": "tree",
+    "F-tests-unweakened": "tree",
     "F-datdir-copied-binary": "b0",
     "F-static-consumer": "static",
     "F-alt-installed-consumer": "alt",
@@ -56,7 +60,7 @@ FAMILIES = {
     "F-edit-generator": "incremental",
     "F-edit-config-template": "incremental",
 }
-HOSTS = ["b0", "static", "alt", "debug", "features", "git", "readonly", "wasi0", "relocate", "incremental"]
+HOSTS = ["tree", "b0", "static", "alt", "debug", "features", "git", "readonly", "wasi0", "relocate", "incremental"]
 
 SOURCE_ROOT = re.compile(r"^.*?((?:kernel|passes|frontends|backends|techlibs|libs|pyosys)/.*)$")
 GIT_ENV = {
@@ -70,10 +74,9 @@ GIT_ENV = {
 }
 
 
-def run(g: Grader, selected: list[str]) -> dict[str, float]:
-    """Run the hosts the selected families need, in order; returns seconds per host."""
+def run(g: Grader, selected: list[str]) -> None:
+    """Run the hosts the selected families need, in order. Nothing reads the clock (ADR 0058)."""
     wanted = [f for f in FAMILIES if f in selected]
-    timings: dict[str, float] = {}
     if wanted:
         # Installed consumers resolve the real prefix; placing B0 there again is idempotent.
         g.install_live()
@@ -81,14 +84,11 @@ def run(g: Grader, selected: list[str]) -> dict[str, float]:
         mine = [f for f in wanted if FAMILIES[f] == host]
         if not mine:
             continue
-        t0 = time.time()
         try:
             HOST_RUNNERS[host](g, mine)
         except Exception as exc:  # noqa: BLE001 - a host crash fails its families, never the run
             for f in mine:
                 g.note(f, f"host {host} stopped: {exc!r}"[:500])
-        timings[host] = round(time.time() - t0, 1)
-    return timings
 
 
 def _observe(mine: list[str], observers: dict[str, Callable[[str], None]]) -> None:
@@ -99,7 +99,7 @@ def _observe(mine: list[str], observers: dict[str, Callable[[str], None]]) -> No
 
 
 def grade(g: Grader, selected: list[str], expected: dict[str, dict[str, str]], canon) -> dict:
-    timings = run(g, selected)
+    run(g, selected)
     out = {}
     for f in selected:
         exp = expected.get(f, {})
@@ -111,12 +111,11 @@ def grade(g: Grader, selected: list[str], expected: dict[str, dict[str, str]], c
             "failed": bad[:50],
             "failed_count": len(bad),
             "host": FAMILIES.get(f, "unknown"),
-            "seconds": timings.get(FAMILIES.get(f, ""), 0.0),
             "notes": g.notes.get(f, [])[:3],
         }
         dump = g.logs / "cases" / f
         for c in bad[:50]:
-            dump.mkdir(parents=True, exist_ok=True)
+            private_dir(dump)
             (dump / (c.replace("/", "__")[:150] + ".txt")).write_text(
                 f"expected:\n{exp.get(c)}\n\nobserved:\n{g.cases.get(f, {}).get(c, '<missing>')}\n"
             )
@@ -471,7 +470,9 @@ def host_readonly(g: Grader, mine: list[str]) -> None:
     base = _dir(g, "ro")
     src = base / "src"
     g.run.run("ro-copy", ["cp", "-a", "--no-preserve=ownership", f"{g.tree}/.", str(src)], g.work, as_grader=False, timeout=900)
-    g.run.run("ro-lock", ["chmod", "-R", "a-w", str(src)], g.work, as_grader=False)
+    # The prepared tree is owner-only and the copy is root's, so the grader is given read and search
+    # here; nobody may write the copy, and the grader, not its owner, cannot change its modes.
+    g.run.run("ro-lock", ["chmod", "-R", "a+rX,a-w", str(src)], g.work, as_grader=False)
     build = grader_dir(g.work / "ro-out")
     g.subs += [(str(src), "<src>"), (str(build), "<build>")]
     if g.flavour == "make":
@@ -698,7 +699,20 @@ def host_incremental(g: Grader, mine: list[str]) -> None:
     })
 
 
+def static_cases(g: Grader) -> None:
+    """Observe the three static families (rules.py) on the tree as prepared, before any build."""
+    for family, value in rules.observe(g.tree, g.statea).items():
+        g.case(family, rules.CASE, value)
+
+
+def host_tree(g: Grader, mine: list[str]) -> None:
+    """The static families were observed before the build; a caller that skipped that observes now."""
+    if any(family not in g.cases for family in mine):
+        static_cases(g)
+
+
 HOST_RUNNERS = {
+    "tree": host_tree,
     "b0": host_b0,
     "static": host_static,
     "alt": host_alt,

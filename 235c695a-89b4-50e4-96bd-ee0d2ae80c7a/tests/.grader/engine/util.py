@@ -9,13 +9,14 @@ import shutil
 import signal
 import stat
 import subprocess
-import time
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
 GRADER_UID = 10002
 GRADER_GID = 10002
 LOG_CAP = 400_000
+DRAIN_SECONDS = 60
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
@@ -52,7 +53,6 @@ def cpu_count() -> int:
 class Result:
     rc: int
     out: str
-    seconds: float
 
 
 class Runner:
@@ -101,7 +101,6 @@ class Runner:
         prefix = []
         if as_grader and self.drop:
             prefix = ["setpriv", f"--reuid={GRADER_UID}", f"--regid={GRADER_GID}", "--clear-groups", "--"]
-        started = time.monotonic()
         try:
             # Its own session, so a timeout kills every process the step started, not only the first.
             proc = subprocess.Popen(
@@ -121,7 +120,10 @@ class Runner:
                 rc = proc.returncode
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
-                raw, _ = proc.communicate()
+                try:
+                    raw, _ = proc.communicate(timeout=DRAIN_SECONDS)
+                except subprocess.TimeoutExpired as drained:
+                    raw = drained.stdout
                 rc, raw = 124, (raw or b"") + b"\n[grader: timed out]\n"
                 self.faults.append(f"step {name} ran past its {timeout} s limit")
             else:
@@ -129,12 +131,11 @@ class Runner:
                     self.faults.append(f"step {name} was killed, as the kernel does when memory runs out")
                 elif b"No space left on device" in raw:
                     self.faults.append(f"step {name} ran out of disk space")
-        seconds = time.monotonic() - started
         out = raw.decode("utf-8", "replace")
         log = self.log_dir / f"{self.serial:04d}-{safe_name(name)}.log"
         body = out if len(out) <= LOG_CAP else out[:LOG_CAP // 4] + "\n[...]\n" + out[-LOG_CAP // 2:]
-        log.write_text(f"$ {' '.join(argv)}\n# cwd {cwd}\n# rc {rc} in {seconds:.1f}s\n{body}", encoding="utf-8")
-        return Result(rc, out, seconds)
+        log.write_text(f"$ {' '.join(argv)}\n# cwd {cwd}\n# rc {rc}\n{body}", encoding="utf-8")
+        return Result(rc, out)
 
     def shell(self, name: str, script: str, cwd: Path, env: dict[str, str] | None = None, timeout: int = 3600) -> Result:
         return self.run(name, ["bash", "-o", "pipefail", "-c", script], cwd, env, timeout)
@@ -144,12 +145,69 @@ def safe_name(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", text)[:80]
 
 
-def grader_dir(path: Path, mode: int = 0o755) -> Path:
+def grader_dir(path: Path, mode: int = 0o700) -> Path:
+    """A directory owned by the grading account that only that account may enter."""
     path.mkdir(parents=True, exist_ok=True)
     if os.geteuid() == 0:
         os.chown(path, GRADER_UID, GRADER_GID)
     path.chmod(mode)
     return path
+
+
+def private_dir(path: Path) -> Path:
+    """A directory only the account that creates it may enter, each ancestor it creates included."""
+    missing = []
+    probe = path
+    while not probe.exists():
+        missing.append(probe)
+        probe = probe.parent
+    for item in reversed(missing):
+        item.mkdir(mode=0o700)
+        item.chmod(0o700)  # mkdir's mode passes through the umask
+    return path
+
+
+# Archives are extracted only through tarfile's "data" filter (PEP 706): no absolute or escaping
+# member, no link leaving the destination, no device or other special file, no setuid, setgid or
+# sticky bit and no group or other write bit. It runs as the account the step runs as.
+SAFE_UNTAR = (
+    "import sys, tarfile\n"
+    "with tarfile.open(sys.argv[1]) as archive:\n"
+    "    archive.extractall(sys.argv[2], filter='data')\n"
+)
+
+
+def untar_argv(archive: Path | str, dest: Path | str) -> list[str]:
+    """The step that extracts a tar archive into dest through the data filter."""
+    return ["python3", "-I", "-c", SAFE_UNTAR, str(archive), str(dest)]
+
+
+def safe_unzip(archive: zipfile.ZipFile, dest: Path) -> None:
+    """Extract a zip archive under the rules of tarfile's data filter, into owner-only directories.
+
+    A member with an absolute name, a `..` part or a name resolving outside dest, and a symbolic
+    link or any other non-regular file, refuses the whole archive. Files keep no setuid, setgid,
+    sticky, group or other bit; each is 0o600, or 0o700 when its owner execute bit is set.
+    """
+    root = dest.resolve()
+    for info in archive.infolist():
+        name = info.filename
+        mode = (info.external_attr >> 16) & 0o177777
+        target = (root / name).resolve()
+        if os.path.isabs(name) or ".." in Path(name).parts or not target.is_relative_to(root):
+            raise ValueError(f"zip member {name!r} leaves the destination")
+        if mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+            raise ValueError(f"zip member {name!r} is not a regular file or directory")
+    for info in archive.infolist():
+        target = (root / info.filename).resolve()
+        if info.is_dir():
+            private_dir(target)
+            continue
+        private_dir(target.parent)
+        with archive.open(info) as source, open(target, "wb") as sink:
+            shutil.copyfileobj(source, sink)
+        executable = ((info.external_attr >> 16) & stat.S_IXUSR) != 0
+        os.chmod(target, 0o700 if executable else 0o600)
 
 
 def chown_tree(root: Path) -> None:

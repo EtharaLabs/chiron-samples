@@ -1,0 +1,10 @@
+# MinGW uses the same POSIX-compatible runtime configuration as the MSYS build.
+list(REMOVE_ITEM yosys_flags -fPIC)
+list(APPEND yosys_defs _POSIX_SOURCE YOSYS_WIN32_UNIX_DIR)
+list(APPEND yosys_includes "${PROJECT_SOURCE_DIR}/libs/dlfcn-win32")
+set(LINKFLAGS "-s")
+string(REPLACE " -lrt" "" LIBS "${LIBS}")
+if(NOT YOSYS_WITHOUT_PLUGINS)
+  list(APPEND YOSYS_SOURCES libs/dlfcn-win32/dlfcn.c)
+  set_source_files_properties(libs/dlfcn-win32/dlfcn.c PROPERTIES LANGUAGE CXX)
+endif()

@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import inputs, wasm
 from .norm import normalize
-from .util import Result, Runner, chown_tree, cpu_count, grader_dir, read_text, sha256_file, sha256_text, walk_files
+from .util import Result, Runner, chown_tree, cpu_count, grader_dir, read_text, safe_unzip, sha256_file, sha256_text, untar_argv, walk_files
 
 PREFIX = "/usr/local"
 CLANG = ["-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++"]
@@ -44,7 +44,7 @@ class Grader:
         self.banner = ""
         self.subs: list[tuple[str, str]] = [(str(work), "<work>")]
         home = grader_dir(work / "home")
-        tmp = grader_dir(work / "tmp", 0o1777)
+        tmp = grader_dir(work / "tmp")
         self.run = Runner(logs, home, tmp)
         self.guard = contextlib.nullcontext
         self.probe_dir = grader_dir(work / "probe")
@@ -203,12 +203,12 @@ class Grader:
         # test-yosys: a fresh checkout without submodules, the artifact unpacked, the harness run.
         ci = self.fresh("ci", without_submodules=True)
         if self.flavour == "make":
-            self.step("ci-unpack", ["tar", "-xf", str(tar)], ci)
+            self.step("ci-unpack", untar_argv(tar, "."), ci)
             cfg = self.step("ci-yosys-config", ["./yosys-config"], ci)
             run = self.step("ci-vanilla", ["make", f"-j{self.jobs}", "vanilla-test", "TARGETS=", "EXTRA_TARGETS=", "CONFIG=clang", "SEED=1"], ci, timeout=7200)
         else:
             grader_dir(ci / "build")
-            self.step("ci-unpack", ["tar", "-xf", str(tar), "-C", "build"], ci)
+            self.step("ci-unpack", untar_argv(tar, "build"), ci)
             cfg = self.step("ci-yosys-config", ["./build/yosys-config"], ci)
             run = self.step("ci-vanilla", ["make", "-C", "tests", f"-j{self.jobs}", "vanilla-test", "SEED=1"], ci, timeout=7200)
         self.case(g, "test-yosys/yosys-config-exit", str(cfg.rc))
@@ -217,7 +217,7 @@ class Grader:
             self.case(g, f"test-yosys/{module}", results)
         # test-cells: the artifact unpacked at the root of a fresh checkout.
         cells = self.fresh("cells", without_submodules=True)
-        self.step("cells-unpack", ["tar", "-xf", str(tar)], cells)
+        self.step("cells-unpack", untar_argv(tar, "."), cells)
         for i, script in enumerate([
             "test_cell -n 20 -s 1 all",
             "test_cell -n 20 -s 1 -nosat -aigmap $pow $pmux",
@@ -230,10 +230,10 @@ class Grader:
         # test-docs: the documentation examples and macro checks.
         docs = self.fresh("docsci", without_submodules=True)
         if self.flavour == "make":
-            self.step("docs-unpack", ["tar", "-xf", str(tar)], docs)
+            self.step("docs-unpack", untar_argv(tar, "."), docs)
         else:
             grader_dir(docs / "build")
-            self.step("docs-unpack", ["tar", "-xf", str(tar), "-C", "build"], docs)
+            self.step("docs-unpack", untar_argv(tar, "build"), docs)
         res = self.step("docs-test", ["make", "-C", "docs", "test", f"-j{self.jobs}"], docs, timeout=3600)
         self.case(g, "test-docs/exit", str(res.rc))
 
@@ -659,7 +659,8 @@ class Grader:
                     data = archive.read(name)
                     self.case(g, f"file/{name}", sha256_text(self.norm(data.decode("utf-8", "replace"))) if b"\0" not in data[:4096] else "binary")
             unpacked = grader_dir(self.work / "wheel" / "unpacked")
-            archive.extractall(unpacked)
+            safe_unzip(archive, unpacked)
+        chown_tree(unpacked)
         for name in ("pyosys/libyosys.so", "pyosys/yosys-abc"):
             path = unpacked / name
             for key, value in elf_facts(path, self.run, self.probe_dir).items():
@@ -695,7 +696,7 @@ class Grader:
         commit = made.out.strip().split("\n")[-1]
         self.case(g, "archive-exit", str(made.rc))
         out = grader_dir(self.work / "vendor" / "unpacked")
-        self.step("vendor-unpack", ["tar", "-xf", "../vendored.tar", "-C", str(out)], src)
+        self.step("vendor-unpack", untar_argv("../vendored.tar", out), src)
         stamp = (read_text(out / ".gitcommit") or "").strip()
         self.case(g, "gitcommit-expanded", "commit" if stamp == commit else f"other: {stamp[:60]}")
         hidden = Path("/usr/bin/git")
