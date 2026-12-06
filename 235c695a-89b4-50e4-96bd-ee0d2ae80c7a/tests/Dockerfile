@@ -16,15 +16,15 @@ COPY --chown=10001:10001 .grader/engine /out/opt/grader/engine
 COPY --chown=10001:10001 .grader/expect /out/opt/grader/expect
 COPY --chown=10001:10001 .grader/controls /out/opt/grader/controls
 COPY --chown=10001:10001 .grader/items.json .grader/controls.json .grader/request.py /out/opt/grader/
-COPY --chown=10001:10001 test.sh test_output.py reward.toml judge.toml /out/tests/
-COPY --chown=10001:10001 judge/stages.json judge/prompt.md /out/tests/judge/
-COPY --chown=10001:10001 .gate/judge.toml .gate/zero.toml /out/tests/.gate/
-COPY --chown=10001:10001 .veto/veto.toml /out/tests/.veto/
-RUN find /out/opt/grader /out/tests -type d -exec chmod 0700 {} + \
- && find /out/opt/grader /out/tests -type f -exec chmod 0600 {} + \
+COPY --chown=10001:10001 test.sh test_output.py reward.toml judge.toml /tests/
+COPY --chown=10001:10001 judge/stages.json judge/prompt.md /tests/judge/
+COPY --chown=10001:10001 .gate/judge.toml .gate/zero.toml /tests/.gate/
+COPY --chown=10001:10001 .veto/veto.toml /tests/.veto/
+RUN find /out/opt/grader /tests -type d -exec chmod 0700 {} + \
+ && find /out/opt/grader /tests -type f -exec chmod 0600 {} + \
  && chmod 0755 /out/opt/grader \
- && chmod 0700 /out/tests/test.sh \
- && find /out/opt/grader /out/tests -exec touch --no-dereference --date="@${SOURCE_DATE_EPOCH}" {} +
+ && chmod 0700 /tests/test.sh \
+ && find /out/opt/grader /tests -exec touch --no-dereference --date="@${SOURCE_DATE_EPOCH}" {} +
 
 FROM public.ecr.aws/d4u1d3p6/chiron@sha256:29810257e9b4cd0ec947ed519450ce95c86dbaeabf142fe0146b504fe776e8bb
 ARG SOURCE_DATE_EPOCH
@@ -57,7 +57,7 @@ RUN --mount=type=bind,source=.grader/rewardkit.lock.txt,target=/mnt/rewardkit.lo
       -o -path /etc/hosts -o -path /etc/hostname -o -path /etc/resolv.conf \) -prune \
       -o -newermt "@${SOURCE_DATE_EPOCH}" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 # The sealed declarations, root-owned and readable by root alone.
-COPY --from=grader-files --chown=0:0 /out/tests /tests
+COPY --from=grader-files --chown=0:0 /tests /tests
 # The original tree moves out of /app, so /app holds only what the trial delivers.
 RUN --mount=type=bind,from=grader-files,source=/out,target=/mnt/files \
     groupadd --gid 10002 grader \

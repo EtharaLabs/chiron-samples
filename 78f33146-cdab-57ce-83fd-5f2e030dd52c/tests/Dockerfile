@@ -44,12 +44,15 @@ FROM public.ecr.aws/d4u1d3p6/chiron@sha256:3f43f21c74a958cb2cc09f8c56aa5a5a98925
 USER 0:0
 ARG SOURCE_DATE_EPOCH
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+# test.sh enters by COPY, so the recipe itself shows the grader landing at /tests/test.sh.
+COPY test.sh /tests/test.sh
 RUN --mount=type=bind,target=/mnt/context \
     install -d -o 0 -g 24501 -m 0750 /tests \
+ && chmod 0750 /tests \
  && install -d -m 0755 /tests/.gate /tests/.veto /tests/.grader /tests/judge \
  && cp -R /mnt/context/grader /tests/grader \
  && rm -rf /tests/grader/locks \
- && cp /mnt/context/test.sh /mnt/context/test_output.py /mnt/context/reward.toml /mnt/context/cheat-checks.json /mnt/context/judge.toml /tests/ \
+ && cp /mnt/context/test_output.py /mnt/context/reward.toml /mnt/context/cheat-checks.json /mnt/context/judge.toml /tests/ \
  && cp /mnt/context/.gate/zero.toml /mnt/context/.gate/judge.toml /tests/.gate/ \
  && cp /mnt/context/.veto/veto.toml /tests/.veto/ \
  && cp -R /mnt/context/.grader/. /tests/.grader/ \

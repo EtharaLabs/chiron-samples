@@ -70,14 +70,14 @@ PY
 # every other file 0644) and dated SOURCE_DATE_EPOCH, as the base image's own unprivileged user.
 FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:27164277150f4472ed61f98cf6f877acb803c21d65e1a09270065b536e9ff3fb AS tree
 ARG SOURCE_DATE_EPOCH
-COPY --chown=1000:1000 test.sh test_output.py judge.toml reward.toml cheat-checks.json /out/tests/
-COPY --chown=1000:1000 .gate/judge.toml .gate/zero.toml /out/tests/.gate/
-COPY --chown=1000:1000 .veto/veto.toml /out/tests/.veto/
-COPY --chown=1000:1000 judge/stages.json judge/prompt.md /out/tests/judge/
-RUN find /out/tests -type d -exec chmod 0755 {} + \
- && find /out/tests -type f -exec chmod 0644 {} + \
- && chmod 0755 /out/tests/test.sh \
- && find /out/tests -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
+COPY --chown=1000:1000 test.sh test_output.py judge.toml reward.toml cheat-checks.json /tests/
+COPY --chown=1000:1000 .gate/judge.toml .gate/zero.toml /tests/.gate/
+COPY --chown=1000:1000 .veto/veto.toml /tests/.veto/
+COPY --chown=1000:1000 judge/stages.json judge/prompt.md /tests/judge/
+RUN find /tests -type d -exec chmod 0755 {} + \
+ && find /tests -type f -exec chmod 0644 {} + \
+ && chmod 0755 /tests/test.sh \
+ && find /tests -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 
 # runtime: the separate verifier. The stage 1 pipeline and its recorded State A answers live under
 # /opt/grader, readable by the grading process alone; /tests holds the sealed declarations. The
@@ -110,7 +110,7 @@ RUN --mount=type=bind,from=fetch,source=/home/agent/fetch/out,target=/mnt/fetch 
  && find /opt/grader -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} + \
  && find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /mnt -o -path /etc/hosts -o -path /etc/hostname -o -path /etc/resolv.conf \) -prune -o -newermt "@${SOURCE_DATE_EPOCH}" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 # The sealed declarations, owned by the grading account.
-COPY --from=tree --chown=1001:1001 /out/tests /tests
+COPY --from=tree --chown=1001:1001 /tests /tests
 ENV PATH=/opt/grader/venv/bin:/opt/python/bin:/usr/local/bin:/usr/bin:/usr/sbin:/bin \
     PYTHONDONTWRITEBYTECODE=1
 LABEL org.opencontainers.image.title="argus-flask-to-fastapi verifier" \
