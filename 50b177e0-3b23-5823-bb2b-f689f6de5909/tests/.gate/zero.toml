@@ -1,6 +1,12 @@
-# The zero route of the judged gate. tests/test.sh copies /tests here and replaces its
-# reward.toml with this file, then writes one programmatic criterion that scores 0 and
-# names the gate that failed.
+# GENERATED SECTION. DO NOT HAND-EDIT.
+# Derived from solution/grounding.yaml by solution/recompute.py.
+#
+# The reward table of the gate's zero route, taken when the gate in tests/.gate does not
+# pass in full. `reward` is all-pass over every input, so the gate's own zero takes it to 0;
+# `compiled` is tests/reward.toml's table with the gate's input at weight 0, so it still
+# reports the score the run would have had. Trinity's judge_gate validator fixes this shape.
+# S0014 moved the route itself: stage 2 scores each gate outside the verifier, so stage 3
+# applies this shape in tests/combine.py and tests/test.sh carries no gate block.
 
 [[reward]]
 name = "reward"
@@ -9,7 +15,11 @@ aggregation = "all-pass"
 [[reward]]
 name = "compiled"
 aggregation = "weighted-mean"
-weights = { test_output = 4, judge = 1, judged_gate = 0 }
+
+[reward.weights]
+test_output = 4
+judge = 1
+trinity_gate = 0
 
 [scoring.test_output]
 aggregation = "weighted-mean"

@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - patch.rs
  *
@@ -91,35 +91,35 @@ pub(crate) const PATCH_OP_NONE: patch_op = 6;
 #[inline]
 pub(crate) unsafe fn patch_op_get(op: *mut yyjson_val) -> patch_op {
     unsafe {
-        let str_ = (*op).uni.str_ as *const c_void;
+        let str = (*op).uni.str as *const c_void;
         match unsafe_yyjson_get_len(op as *mut c_void) {
             3 => {
-                if ffi::memcmp(str_, c"add".as_ptr() as *const c_void, 3) == 0 {
+                if ffi::memcmp(str, c"add".as_ptr() as *const c_void, 3) == 0 {
                     return PATCH_OP_ADD;
                 }
                 PATCH_OP_NONE
             }
             4 => {
-                if ffi::memcmp(str_, c"move".as_ptr() as *const c_void, 4) == 0 {
+                if ffi::memcmp(str, c"move".as_ptr() as *const c_void, 4) == 0 {
                     return PATCH_OP_MOVE;
                 }
-                if ffi::memcmp(str_, c"copy".as_ptr() as *const c_void, 4) == 0 {
+                if ffi::memcmp(str, c"copy".as_ptr() as *const c_void, 4) == 0 {
                     return PATCH_OP_COPY;
                 }
-                if ffi::memcmp(str_, c"test".as_ptr() as *const c_void, 4) == 0 {
+                if ffi::memcmp(str, c"test".as_ptr() as *const c_void, 4) == 0 {
                     return PATCH_OP_TEST;
                 }
                 PATCH_OP_NONE
             }
             6 => {
-                if ffi::memcmp(str_, c"remove".as_ptr() as *const c_void, 6) == 0
+                if ffi::memcmp(str, c"remove".as_ptr() as *const c_void, 6) == 0
                 {
                     return PATCH_OP_REMOVE;
                 }
                 PATCH_OP_NONE
             }
             7 => {
-                if ffi::memcmp(str_, c"replace".as_ptr() as *const c_void, 7)
+                if ffi::memcmp(str, c"replace".as_ptr() as *const c_void, 7)
                     == 0
                 {
                     return PATCH_OP_REPLACE;
@@ -330,7 +330,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                     if path_len == 0 {
                         root = val;
                     } else if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -342,7 +342,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                 /* remove(path) */
                 PATCH_OP_REMOVE => {
                     if yyjson_mut_ptr_removex(
-                        root, (*path).uni.str_ as *mut u8, path_len,
+                        root, (*path).uni.str as *mut u8, path_len,
                         null_mut(), &raw mut (*err).ptr).is_null()
                     {
                         patch_set_err(err, iter.idx,
@@ -356,7 +356,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                     if path_len == 0 {
                         root = val;
                     } else if yyjson_mut_ptr_replacex(
-                        root, (*path).uni.str_ as *mut u8, path_len, val,
+                        root, (*path).uni.str as *mut u8, path_len, val,
                         null_mut(), &raw mut (*err).ptr).is_null()
                     {
                         patch_set_err(err, iter.idx,
@@ -371,7 +371,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                         break 'move_op;
                     }
                     val = yyjson_mut_ptr_removex(
-                        root, (*from).uni.str_ as *mut u8, from_len,
+                        root, (*from).uni.str as *mut u8, from_len,
                         null_mut(), &raw mut (*err).ptr);
                     if val.is_null() {
                         patch_set_err(err, iter.idx,
@@ -384,7 +384,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                         break 'move_op;
                     }
                     if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -396,7 +396,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                 /* val = get(from).copy, add(path, val) */
                 PATCH_OP_COPY => 'copy_op: {
                     val = yyjson_mut_ptr_getx(
-                        root, (*from).uni.str_ as *mut u8, from_len,
+                        root, (*from).uni.str as *mut u8, from_len,
                         null_mut(), &raw mut (*err).ptr);
                     if val.is_null() {
                         patch_set_err(err, iter.idx,
@@ -417,7 +417,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                         return null_mut();
                     }
                     if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -429,7 +429,7 @@ pub unsafe extern "C" fn yyjson_patch(doc: *mut yyjson_mut_doc,
                 /* test = get(path), test.eq(val) */
                 PATCH_OP_TEST => {
                     test = yyjson_mut_ptr_getx(
-                        root, (*path).uni.str_ as *mut u8, path_len,
+                        root, (*path).uni.str as *mut u8, path_len,
                         null_mut(), &raw mut (*err).ptr);
                     if test.is_null() {
                         patch_set_err(err, iter.idx,
@@ -605,7 +605,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                     if path_len == 0 {
                         root = val;
                     } else if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -617,7 +617,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                 /* remove(path) */
                 PATCH_OP_REMOVE => {
                     if yyjson_mut_ptr_removex(
-                        root, (*path).uni.str_ as *mut u8, path_len,
+                        root, (*path).uni.str as *mut u8, path_len,
                         null_mut(), &raw mut (*err).ptr).is_null()
                     {
                         patch_set_err(err, iter.idx,
@@ -631,7 +631,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                     if path_len == 0 {
                         root = val;
                     } else if yyjson_mut_ptr_replacex(
-                        root, (*path).uni.str_ as *mut u8, path_len, val,
+                        root, (*path).uni.str as *mut u8, path_len, val,
                         null_mut(), &raw mut (*err).ptr).is_null()
                     {
                         patch_set_err(err, iter.idx,
@@ -646,7 +646,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                         break 'move_op;
                     }
                     val = yyjson_mut_ptr_removex(
-                        root, (*from).uni.str_ as *mut u8, from_len,
+                        root, (*from).uni.str as *mut u8, from_len,
                         null_mut(), &raw mut (*err).ptr);
                     if val.is_null() {
                         patch_set_err(err, iter.idx,
@@ -659,7 +659,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                         break 'move_op;
                     }
                     if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -671,7 +671,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                 /* val = get(from).copy, add(path, val) */
                 PATCH_OP_COPY => 'copy_op: {
                     val = yyjson_mut_ptr_getx(
-                        root, (*from).uni.str_ as *mut u8, from_len,
+                        root, (*from).uni.str as *mut u8, from_len,
                         null_mut(), &raw mut (*err).ptr);
                     if val.is_null() {
                         patch_set_err(err, iter.idx,
@@ -692,7 +692,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                         return null_mut();
                     }
                     if !yyjson_mut_ptr_addx(
-                        root, (*path).uni.str_ as *mut u8, path_len, val, doc,
+                        root, (*path).uni.str as *mut u8, path_len, val, doc,
                         false, null_mut(), &raw mut (*err).ptr)
                     {
                         patch_set_err(err, iter.idx,
@@ -704,7 +704,7 @@ pub unsafe extern "C" fn yyjson_mut_patch(doc: *mut yyjson_mut_doc,
                 /* test = get(path), test.eq(val) */
                 PATCH_OP_TEST => {
                     test = yyjson_mut_ptr_getx(
-                        root, (*path).uni.str_ as *mut u8, path_len,
+                        root, (*path).uni.str as *mut u8, path_len,
                         null_mut(), &raw mut (*err).ptr);
                     if test.is_null() {
                         patch_set_err(err, iter.idx,
@@ -774,7 +774,6 @@ pub unsafe extern "C" fn yyjson_merge_patch(doc: *mut yyjson_mut_doc,
                     size_of::<yyjson_val>());
         if !yyjson_is_obj(orig) {
             local_orig.tag = (*builder).tag;
-            local_orig.uni = (*builder).uni;
             orig = &raw mut local_orig;
         }
 
@@ -891,7 +890,6 @@ pub unsafe extern "C" fn yyjson_mut_merge_patch(doc: *mut yyjson_mut_doc,
                     size_of::<yyjson_mut_val>());
         if !yyjson_mut_is_obj(orig) {
             local_orig.tag = (*builder).tag;
-            local_orig.uni = (*builder).uni;
             orig = &raw mut local_orig;
         }
 

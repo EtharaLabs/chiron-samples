@@ -1,142 +1,124 @@
 #!/bin/bash
-# The first step runs the graded pipeline once, sweeps away anything the submission's
-# build left running, prints its verdicts as one JSON object on stdout, and decides
-# whether the judge packet is staged for the judged layer to read, as 3 parts at
-#   /logs/verifier/judge-packet-1.txt
-#   /logs/verifier/judge-packet-2.txt
-#   /logs/verifier/judge-packet-3.txt
-# which is 3 files because Reward Kit reads no judge input over 1 MiB and applies
-# that limit to each named file on its own. All of them are written or none is.
-# That JSON goes into the environment, the only channel the compiled criteria read:
-# every step that grades runs as uid 1000, so a file is writable by anything the
-# submission left alive, while an environment is fixed at `execve` and no process can
-# alter another's.
+# GENERATED SECTION. DO NOT HAND-EDIT.
+# Derived from solution/grounding.yaml by solution/recompute.py.
 #
-# This script is ENTERED AS ROOT, and runs nothing the submission wrote with that privilege.
-# A real agent creates new files through NamedTemporaryFile, which leaves them at mode
-# 0600, and Harbor's separate verifier copies the submission in with `docker compose
-# cp`, which preserves the numeric owner and the mode. uid 1000 then cannot read those
-# files at all: the graded pipeline's copytree fails with Errno 13, every compiled item
-# goes false, and a correct port scores 0 for a reason that has nothing to do with the
-# migration. So ownership and modes under /workspace/repo are normalised first, and the
-# order is the whole of the fix: chown and chmod need the privilege, so they have to
-# run BEFORE the drop, because uid 1000 cannot take ownership of a file afterwards and
-# would be left unable to read the very tree it has to grade. Normalising can never
-# help a submission, because it rewrites no content: it only removes modes and owners
-# from the set of things a verdict can depend on.
+# Entered as root. Root normalises the submission, takes /logs/verifier, and runs the graded
+# pipeline once as uid 1000 under `env -i` with no inherited host credentials. The pipeline's
+# stdout is the sole verdict payload. Root captures it under /run after the stager exits.
+# Root then lifts the packet parts into files uid 1000 cannot write. It reads each
+# as uid 1000, so a link in the stager's directory grants no extra access.
 #
-# Everything after that is handed to uid 1000 with setpriv, because the sweep and the
-# staging design both assume the grader is NOT root. Root shares no uid with the
-# submission's build, so the write-ordering argument the stager rests on, and the
-# foreign-process check that argument depends on, would both be reasoning about the
-# wrong user. The one step left at root is the compiled veto route below, which runs no
-# submitted code and reads no file the submission can reach: its criteria score the
-# verdicts the stager published into the environment, and a fired veto has to end this
-# script, which a child shell's `exit` could not.
+# S0014, two-stage judge format (trinity.judge-stages/v3). The model-judged criteria and the
+# six gates are scored in stage 2, outside this verifier, so this script holds no provider
+# route and the grader image ships no grader bytes to any registry. Stage 1 is this script:
+# it grades the compiled criteria, writes /logs/verifier/judge-request.json as
+# trinity.judge-request/v1 ahead of the veto block, and calls no judge. The write comes
+# first because a fired veto ends the script and nothing has graded the compiled criteria at
+# that point, so /opt/verifier/request.py grades them itself in a scratch copy of
+# /tests with no judge TOMLs, no .gate and no .veto (ADR 0336). The gate route is dropped:
+# stage 2 judges each gate, and stage 3 runs tests/combine.sh on the declared runtime.
 #
-# The judged layer reads the staged packet as FILES, which the environment cannot
-# protect: a process the submission detached can re-create any part after the stager
-# unlinked it, in the window before the judge opens it. So the judged input is gated
-# here, on the signals that re-creation cannot forge. The gate opens only when the
-# stager reports it actually staged all 3 parts AND its own verdict says the sweep
-# converged AND a fresh check finds nothing foreign alive now.
+# S0013, a root verifier kept. The probes showed that a non-root verifier cannot keep the
+# ptrace loader observer and the compile recorder out of the submission's reach, so
+# [verifier] user stays root and the root-only frame under /run and the setpriv drop to uid
+# 1000 below stay exactly as they are. The evidence is the probe tree at
+# runs/forge-elhaan-daud-ethara-ai-20261125t080937z-19f1d7/build/adr0436-9d3c1081/checker-source-ecb72e47/steering/s0013-probe/
+# under this run's own private store, which a comment here may not spell in full.
 #
-# There are five routes, and they are asked in this order.
+# S0002, every zero names the control or the step that produced it. This script writes no
+# reward bytes of its own: Reward Kit writes /logs/verifier/reward.json and names every zero
+# in /logs/verifier/reward-details.json. A zero this script is the producer of is routed
+# through /opt/verifier/zero-route, which carries the code as a weight-0 criterion name.
+# The closed code set is verifier-entry-failed, request-write-failed, veto-fired, gate-failed, compiled-zero;
+# /opt/verifier/zero-codes.json carries it with the step each code names.
 #
-#   environment  the stager found no execution boundary on this host, or its JSON cannot be
-#                read. The build was refused rather than run, so no verdict describes the
-#                port, and /tests/.zero below scores the run zero and names that reason.
-#   veto route   the compiled veto route. It grades the compiled items
-#                alone in a scratch copy, with no judge, and when one of the
-#                24 stage I/II items tests/.veto/veto.toml declares is false it scores a
-#                zero table where every compiled and judged item keeps its identifier and
-#                weight and scores zero, and a criterion of weight 0 names each failed item.
-#   zero         the stager says zero for another reason: no shipped library, or a judge
-#                packet that could not carry the submission's collected source to its last
-#                line -- in which case the stager staged no part at all and its reason names
-#                the files that did not fit in the 2400000 bytes the 3 parts hold.
-#                /tests/.zero carries every compiled item and every judged item at its real
-#                identifier and weight, returns zero for all of them, and calls no judge. The
-#                reason reaches the criteria as the stager's `route_reason` in this JSON.
-#   gate route   all 3 packet parts were staged, the sweep converged, and nothing
-#                foreign is alive.
-#
-#                The block below runs as uid 1000 through the same grade wrapper as
-#                everything else. It grades
-#                /tests/.gate first; a gate that scores 1 goes on to /tests with the
-#                judged layer, and a gate that does not is scored against
-#                /tests/.gate/zero.toml, whose `reward` is an all-pass over a gate input
-#                the template registers at zero.
-#   zero again   the packet was not staged in full, or the tree did not go quiet. The gate
-#                cannot be read on a packet the submission may have rewritten, so the run
-#                fails closed to the zero route and the zero criteria name that reason,
-#                which reaches them through VERIFIER_ZERO_REASON.
-#
-# The outer table splits `test_output` and `judge` 4 to 1 on every route that pays
-# anything, and on the zero route as well, so a zeroed run is reported at the shape it
-# would have been paid at rather than as a bare number. The veto route keeps its template's
-# own table: every item under one input, at its own weight.
-#
-# This script contributes no reward bytes of its own, overrides no judge or model, and
-# prints nothing from the environment. The stager always exits 0: a stager that failed
-# the run would turn a fail-closed outcome into no outcome at all.
+# S0004, owner-only output trees. umask 077 and mode 0700 everywhere below, with one
+# documented exception noted at the line that takes it.
 set -euo pipefail
+umask 077
 
-mkdir -p /logs/verifier
-# Fail closed: the reward stays 0 unless Reward Kit scores the run. Harbor reads reward.json before
-# reward.txt, so on exit Reward Kit's reward.json is kept as reward-keys.json and its "reward"
-# value becomes the single reward in reward.txt.
-rm -f /logs/verifier/reward.json
-echo 0 > /logs/verifier/reward.txt
-finish() {
-  python3 - <<'PY'
-import json
-from pathlib import Path
+# Establish the trusted reward destination before running the submission or any checker.
+chown 0:0 /logs/verifier
+# S0004 exception: Harbor fixes this directory, and uid 1000 must traverse it to write the
+# stager tree it owns below. Only root can create an entry in it, and the files root writes
+# in it stay at 0600 under the umask above.
+chmod 0755 /logs/verifier
 
-logs = Path("/logs/verifier")
-if (logs / "reward.json").is_file():
-    kept = (logs / "reward.json").rename(logs / "reward-keys.json")
-    reward = float(json.loads(kept.read_text(encoding="utf-8"))["reward"])
-    (logs / "reward.txt").write_text(f"{reward}\n", encoding="utf-8")
-else:
-    (logs / "reward.txt").write_text("0\n", encoding="utf-8")
-PY
+# /logs/verifier is root's, so nothing uid 1000 runs can plant a reward file there for a
+# route that ends without writing one to leave in place. Clearing happens before the zero
+# of record is routed, so no window leaves a zero reward without its reason beside it.
+rm -f -- /logs/verifier/reward.json
+rm -rf -- /logs/verifier/reward-details.json /logs/verifier/ctrf.json /logs/verifier/judge-request.json /logs/verifier/packet /logs/verifier/stager
+
+# S0002: Reward Kit, not this script, writes every reward byte. The routed zero below is the
+# zero of record from here on, so a run this script never finishes still carries its code in
+# /logs/verifier/reward-details.json, which Reward Kit rewrites only when it scores again.
+route_reward_zero() {
+  trap - EXIT
+  rewardkit "/opt/verifier/zero-route/$1" > /dev/null
 }
-trap finish EXIT
+route_reward_zero verifier-entry-failed
+trap 'code=$?; if [ "$code" -ne 0 ]; then route_reward_zero verifier-entry-failed; fi; exit "$code"' EXIT
+install -d -o 0 -g 0 -m 0700 -- /run/chiron-verifier
+rm -f -- /run/chiron-verifier/observed.json
 
-# Normalise while the privilege to do it still exists. See above: after the drop this
-# is impossible, so doing it in this order is what keeps the graded read working.
+# Root's own Python reads no user site-packages, and root's home is not uid 1000's.
+export PYTHONNOUSERSITE=1
+export HOME=/root
+
+grader_env=(HOME=/home/verifier VERIFIER_LOG_DIR=/logs/verifier/stager PYTHONNOUSERSITE=1)
+for name in PATH VERIFIER_ROOT VERIFIER_SCRATCH CARGO_NET_OFFLINE LC_ALL LANG TZ SOURCE_DATE_EPOCH; do
+  grader_env+=("$name=${!name}")
+done
+as_grader() {
+  env -i "${grader_env[@]}" setpriv --reuid 1000 --regid 1000 --clear-groups -- "$@"
+}
+
+# A real agent's editor leaves new files at mode 0600, and Harbor's separate verifier copies
+# the tree in with its numeric owner and mode, which uid 1000 then cannot read. Normalising
+# rewrites no content, so it only removes owners and modes from what a verdict depends on,
+# and it needs the privilege, so it runs here.
 chown -R 1000:1000 /workspace/repo
 chmod -R u+rwX /workspace/repo
 
-# From here on every step that runs or reads the submission runs as uid 1000. The veto
-# route does neither, and stays at root (see above).
-grade() { setpriv --reuid 1000 --regid 1000 --clear-groups -- "$@"; }
+# S0004: the stager gets one directory, owner-only and owned by the uid that writes it;
+# the packet directory root lifts into is owner-only and root's.
+mkdir -m 0700 -- /logs/verifier/packet /logs/verifier/stager
+chown 1000:1000 -- /logs/verifier/stager
 
-VERIFIER_GRADED_VERDICTS="$(grade python3 /opt/verifier/stage_note.py /workspace/repo)"
-export VERIFIER_GRADED_VERDICTS
+verdict_frame="$(as_grader python3 /opt/verifier/stage_note.py /workspace/repo)"
+( umask 077; set -o noclobber; printf '%s' "$verdict_frame" > /run/chiron-verifier/observed.json )
+unset verdict_frame
 
-# The environment, asked first: on a host that offers no execution boundary the stager
-# refused the build rather than run it, so no verdict describes the port and the veto
-# route would only name items that were never measured. The stager decided it; this step
-# only reads that decision, and fails closed to the zero route if it cannot.
-if grade python3 - <<"ENVIRONMENT"
-import json, os, sys
-try:
-    v = json.loads(os.environ["VERIFIER_GRADED_VERDICTS"])
-    refused = v.get("boundary_available") is not True
-except BaseException:
-    refused = True
-sys.exit(0 if refused else 1)
-ENVIRONMENT
-then
-    grade rewardkit /tests/.zero --workspace /workspace/repo --output /logs/verifier/reward.json
-    exit 0
-fi
+for part in part-1.rs part-2.rs part-3.rs; do
+  as_grader head -c 1000000 -- "/logs/verifier/stager/packet/$part" > "/logs/verifier/packet/$part" \
+    || rm -f -- "/logs/verifier/packet/$part"
+done
+report_recorded="$(date -u +%s%3N)" || report_recorded=
+python3 - "$report_recorded" /run/chiron-verifier/observed.json > /logs/verifier/ctrf.json \
+  <<'TRINITY_CTRF' || rm -f -- /logs/verifier/ctrf.json
+import json
+import sys
+from pathlib import Path
 
-# The compiled veto route, below, at root (see above). It reads the
-# compiled veto from /tests/.veto/veto.toml and writes nothing outside its own mktemp
-# directory and, when a veto fires, the default /logs/verifier/reward.json.
+sys.path.insert(0, "/opt/verifier")
+from stage_note import ctrf
+
+recorded = int(sys.argv[1])
+observation = json.loads(Path(sys.argv[2]).read_bytes())
+if not isinstance(observation, dict) or recorded <= 0:
+    raise SystemExit(2)
+print(json.dumps(ctrf(observation, recorded_ms=recorded), sort_keys=True))
+TRINITY_CTRF
+
+# S0014: write /logs/verifier/judge-request.json (trinity.judge-request/v1) here, ahead of
+# the veto block below, because a fired veto ends this script. The writer grades the
+# compiled criteria itself in a scratch copy of /tests with no judge TOMLs, no .gate and no
+# .veto, so nothing on this path can reach a judge. S0002: a failure to write it is the
+# request-write-failed step, and the zero it routes names that code.
+python3 /opt/verifier/request.py || { route_reward_zero request-write-failed; exit 1; }
+
+# trinity veto route begin (build item 8, #643): keep every line byte-identical to the template
 veto_scratch="$(mktemp -d)" || exit 1
 mkdir "$veto_scratch/compiled" || exit 1
 cp -R /tests/. "$veto_scratch/compiled/" || exit 1
@@ -144,7 +126,7 @@ rm -rf "$veto_scratch/compiled/.gate" "$veto_scratch/compiled/.veto" || exit 1
 find "$veto_scratch/compiled" -name '*.toml' -exec rm -f {} + || exit 1
 rewardkit "$veto_scratch/compiled" --output "$veto_scratch/reward.json" || exit 1
 veto_status=0
-VETO_SCRATCH="$veto_scratch" python3 - <<'VETO_ROUTE' || veto_status=$?
+TRINITY_VETO_SCRATCH="$veto_scratch" python3 - <<'TRINITY_VETO' || veto_status=$?
 import json
 import os
 import sys
@@ -152,7 +134,7 @@ import tomllib
 from pathlib import Path
 
 TESTS = Path("/tests")
-SCRATCH = Path(os.environ["VETO_SCRATCH"])
+SCRATCH = Path(os.environ["TRINITY_VETO_SCRATCH"])
 
 
 def load(path):
@@ -202,110 +184,50 @@ route.mkdir()
 (route / "zeroed.py").write_text(
     "import json\n\nimport rewardkit as rk\n\n\n"
     '@rk.criterion(description="zeroed by the veto: {item}")\n'
-    "def zeroed_item(workspace, item: str) -> float:\n    return 0.0\n\n\n"
+    "def trinity_zeroed(workspace, item: str) -> float:\n    return 0.0\n\n\n"
     f"for name, weight in json.loads({json.dumps(rows)!r}):\n"
-    "    rk.zeroed_item(name, name=name, weight=weight)\n",
+    "    rk.trinity_zeroed(name, name=name, weight=weight)\n",
     encoding="utf-8",
 )
-(route / "vetoed.py").write_text(
+(route / "trinity_veto.py").write_text(
     "import rewardkit as rk\n\n\n"
     '@rk.criterion(description="veto failed: {items}")\n'
-    "def vetoed(workspace, items: str) -> float:\n    return 0.0\n\n\n"
-    f'rk.vetoed({", ".join(failed)!r}, name="vetoed", weight=0)\n',
+    "def trinity_veto(workspace, items: str) -> float:\n    return 0.0\n\n\n"
+    f'rk.trinity_veto({", ".join(failed)!r}, name="trinity_veto", weight=0)\n',
     encoding="utf-8",
 )
 (route / "reward.toml").write_text(
     "".join(
         f'[[reward]]\nname = "{name}"\naggregation = "weighted-mean"\n'
-        "weights = { zeroed = 1, vetoed = 0 }\n"
+        "weights = { zeroed = 1, trinity_veto = 0 }\n"
         for name in names
     ),
     encoding="utf-8",
 )
 sys.exit(10)
-VETO_ROUTE
+TRINITY_VETO
 if [ "$veto_status" -eq 10 ]; then
   rewardkit "$veto_scratch/route"
   exit $?
 elif [ "$veto_status" -ne 0 ]; then
   exit 1
 fi
+# trinity veto route end
 
-# The zero route, asked next because it answers a different question from the judged
-# gate below: not whether the packet may be read, but whether anything may be credited at
-# all. The stager decided it from what it measured; this step only reads that
-# decision, and fails closed to the zero route if it cannot.
-if grade python3 - <<"ZERO"
-import json, os, sys
-try:
-    v = json.loads(os.environ["VERIFIER_GRADED_VERDICTS"])
-    gated = v.get("route") == "zero"
-except BaseException:
-    gated = True
-sys.exit(0 if gated else 1)
-ZERO
-then
-    grade rewardkit /tests/.zero --workspace /workspace/repo --output /logs/verifier/reward.json
-    exit 0
-fi
+# S0014: the veto did not fire, so stage 1 publishes the compiled layer. The judged
+# criteria and the gates are scored in stage 2 and stage 3 pays the combined reward, so
+# the only gradeable dimension here is test_output. Reward Kit writes both
+# /logs/verifier/reward.json and the reward-details.json beside it from this route, which
+# is why this script still writes no reward bytes of its own (S0002). Phase verify item
+# 7h.2 reads every compiled criterion out of those details.
+stage1_scratch="$(mktemp -d)"
+mkdir -- "$stage1_scratch/compiled"
+cp -R /tests/. "$stage1_scratch/compiled/"
+rm -rf -- "$stage1_scratch/compiled/.gate" "$stage1_scratch/compiled/.veto"
+find "$stage1_scratch/compiled" -name '*.toml' -exec rm -f -- {} +
+cp -- /opt/verifier/stage1-route/reward.toml "$stage1_scratch/compiled/reward.toml"
+# The zero of record stays in place until Reward Kit has replaced it, so a failure here
+# still leaves a zero that names the entry step rather than an unscored reward.
+rewardkit "$stage1_scratch/compiled"
+rm -rf -- "$stage1_scratch"
 
-# The gate: all 3 packet parts were staged, the verdict converged, and nothing
-# foreign is alive now.
-if grade python3 - <<"GATE"
-import json, os, sys
-sys.path.insert(0, "/opt/verifier")
-import stage_note
-v = json.loads(os.environ["VERIFIER_GRADED_VERDICTS"])
-staged = bool(v.get("judged", {}).get("staged"))
-converged = bool(v.get("judged", {}).get("sweep_converged"))
-quiet = not stage_note.foreign(stage_note.ancestry(os.getpid()))
-sys.exit(0 if (staged and converged and quiet) else 1)
-GATE
-then
-# The judged-gate route. It takes the reward table it needs from
-# /tests/.gate and writes nothing outside its own mktemp directory and the default
-# /logs/verifier/reward.json, which uid 1000 owns.
-grade bash -s <<'GATE_ROUTE'
-gate_scratch="$(mktemp -d)"
-rewardkit /tests/.gate --output "$gate_scratch/reward.json"
-if grep -Eq '"reward": 1(\.0+)?,?$' "$gate_scratch/reward.json"; then
-  rewardkit /tests
-else
-  export GATE_VERDICT="$gate_scratch/reward-details.json"
-  gate_route="$gate_scratch/route"
-  mkdir "$gate_route"
-  cp -R /tests/. "$gate_route/"
-  cp /tests/.gate/zero.toml "$gate_route/reward.toml"
-  cat > "$gate_route/judged_gate.py" <<'GATE_CRITERION'
-import json
-import os
-
-import rewardkit as rk
-
-with open(os.environ["GATE_VERDICT"], encoding="utf-8") as handle:
-    VERDICT = json.load(handle)
-FAILED = [
-    str(row.get("id") or row.get("name"))
-    for detail in VERDICT.values()
-    for row in detail.get("criteria", [])
-    if row.get("value", 0) <= 0
-]
-
-
-@rk.criterion(description="gate failed: {gates}")
-def judged_gate(workspace, gates: str) -> float:
-    return 0.0
-
-
-rk.judged_gate(", ".join(FAILED) or "unattributed", name="judged_gate")
-GATE_CRITERION
-  rewardkit "$gate_route"
-fi
-GATE_ROUTE
-else
-    # Fail closed. The packet is the judged layer's whole input and the gate's as well, so
-    # a packet that was never staged, or a tree that would not go quiet around it, leaves
-    # nothing a judge could be asked about honestly.
-    export VERIFIER_ZERO_REASON="the judge packet was not staged, or the tree did not go quiet after the sweep, so the judged gate could not be read on a packet the submission cannot have rewritten"
-    grade rewardkit /tests/.zero --workspace /workspace/repo --output /logs/verifier/reward.json
-fi

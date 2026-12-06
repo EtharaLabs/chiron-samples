@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - write_num.rs
  *
@@ -14,9 +14,9 @@
  * cross-module interface `write_num`, whose signature is fixed by
  * CONVENTIONS.md and must not change.
  *
- * Only the `!YYJSON_DISABLE_FAST_FP_CONV` branch of the number writer is
- * ported (the `FP_WRITER` side of the `#if` at yyjson.c:7375); the snprintf
- * fallback at 8289 is not part of the default build.
+ * Both sides of the number writer's `#if` at yyjson.c:7375 are ported: the
+ * `FP_WRITER` branch for the default build and, under the
+ * `disable_fast_fp_conv` feature, the snprintf fallback at 8294.
  *
  * The C macros `has_flg` / `has_allow` (yyjson.c:7193-7194) capture the
  * caller's `flg`, so they are expanded by hand at every use site as
@@ -32,7 +32,7 @@ use crate::types::{
     YYJSON_WRITE_FP_TO_FLOAT, YYJSON_WRITE_INF_AND_NAN_AS_NULL, yyjson_val,
     yyjson_write_flag,
 };
-use crate::util::{
+use crate::utils::{
     F32_BITS, F32_EXP_BIAS, F32_EXP_BITS, F32_EXP_MASK, F32_SIG_BITS,
     F32_SIG_MASK, F64_BITS, F64_EXP_BIAS, F64_EXP_BITS, F64_EXP_MASK,
     F64_SIG_BITS, F64_SIG_MASK, byte_copy_2, byte_copy_4, byte_copy_8,
@@ -105,24 +105,27 @@ pub(crate) unsafe fn write_u32_len_1_to_8(val: u32, mut buf: *mut u8)
     -> *mut u8 {
     unsafe {
         let dt = digit_table.as_ptr();
+        /* After a leading zero `buf` steps back one byte, which may point before the
+         * buffer, where `add` and `sub` may not point; wrapping arithmetic may, and every
+         * byte written still lies inside the buffer. */
         if val < 100 {
             /* 1-2 digits: aa */
             let lz: u32 = (val < 10) as u32; /* leading zero: 0 or 1 */
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((val * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            buf.add(2)
+            buf = buf.wrapping_sub(lz as usize);
+            buf.wrapping_add(2)
         } else if val < 10000 {
             /* 3-4 digits: aabb */
             let aa: u32 = (val.wrapping_mul(5243)) >> 19; /* val / 100 */
             let bb: u32 = val.wrapping_sub(aa.wrapping_mul(100)); /* val % 100 */
             let lz: u32 = (aa < 10) as u32;
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((aa * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            byte_copy_2(buf.add(2) as *mut c_void,
+            buf = buf.wrapping_sub(lz as usize);
+            byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                         dt.add((bb * 2) as usize) as *const c_void);
-            buf.add(4)
+            buf.wrapping_add(4)
         } else if val < 1000000 {
             /* 5-6 digits: aabbcc */
             let aa: u32 = (((val as u64) * 429497) >> 32) as u32; /* val / 10000 */
@@ -130,14 +133,14 @@ pub(crate) unsafe fn write_u32_len_1_to_8(val: u32, mut buf: *mut u8)
             let bb: u32 = (bbcc.wrapping_mul(5243)) >> 19; /* bbcc / 100 */
             let cc: u32 = bbcc.wrapping_sub(bb.wrapping_mul(100)); /* bbcc % 100 */
             let lz: u32 = (aa < 10) as u32;
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((aa * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            byte_copy_2(buf.add(2) as *mut c_void,
+            buf = buf.wrapping_sub(lz as usize);
+            byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                         dt.add((bb * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(4) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(4) as *mut c_void,
                         dt.add((cc * 2) as usize) as *const c_void);
-            buf.add(6)
+            buf.wrapping_add(6)
         } else {
             /* 7-8 digits: aabbccdd */
             let aabb: u32 = (((val as u64) * 109951163) >> 40) as u32;
@@ -147,16 +150,16 @@ pub(crate) unsafe fn write_u32_len_1_to_8(val: u32, mut buf: *mut u8)
             let bb: u32 = aabb.wrapping_sub(aa.wrapping_mul(100));
             let dd: u32 = ccdd.wrapping_sub(cc.wrapping_mul(100));
             let lz: u32 = (aa < 10) as u32;
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((aa * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            byte_copy_2(buf.add(2) as *mut c_void,
+            buf = buf.wrapping_sub(lz as usize);
+            byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                         dt.add((bb * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(4) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(4) as *mut c_void,
                         dt.add((cc * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(6) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(6) as *mut c_void,
                         dt.add((dd * 2) as usize) as *const c_void);
-            buf.add(8)
+            buf.wrapping_add(8)
         }
     }
 }
@@ -167,6 +170,7 @@ pub(crate) unsafe fn write_u32_len_5_to_8(val: u32, mut buf: *mut u8)
     -> *mut u8 {
     unsafe {
         let dt = digit_table.as_ptr();
+        /* Wrapping arithmetic, as in write_u32_len_1_to_8. */
         if val < 1000000 {
             /* 5-6 digits: aabbcc */
             let aa: u32 = (((val as u64) * 429497) >> 32) as u32;
@@ -174,14 +178,14 @@ pub(crate) unsafe fn write_u32_len_5_to_8(val: u32, mut buf: *mut u8)
             let bb: u32 = (bbcc.wrapping_mul(5243)) >> 19;
             let cc: u32 = bbcc.wrapping_sub(bb.wrapping_mul(100));
             let lz: u32 = (aa < 10) as u32;
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((aa * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            byte_copy_2(buf.add(2) as *mut c_void,
+            buf = buf.wrapping_sub(lz as usize);
+            byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                         dt.add((bb * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(4) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(4) as *mut c_void,
                         dt.add((cc * 2) as usize) as *const c_void);
-            buf.add(6)
+            buf.wrapping_add(6)
         } else {
             /* 7-8 digits: aabbccdd */
             let aabb: u32 = (((val as u64) * 109951163) >> 40) as u32;
@@ -191,16 +195,16 @@ pub(crate) unsafe fn write_u32_len_5_to_8(val: u32, mut buf: *mut u8)
             let bb: u32 = aabb.wrapping_sub(aa.wrapping_mul(100));
             let dd: u32 = ccdd.wrapping_sub(cc.wrapping_mul(100));
             let lz: u32 = (aa < 10) as u32;
-            byte_copy_2(buf.add(0) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                         dt.add((aa * 2 + lz) as usize) as *const c_void);
-            buf = buf.sub(lz as usize);
-            byte_copy_2(buf.add(2) as *mut c_void,
+            buf = buf.wrapping_sub(lz as usize);
+            byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                         dt.add((bb * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(4) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(4) as *mut c_void,
                         dt.add((cc * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(6) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(6) as *mut c_void,
                         dt.add((dd * 2) as usize) as *const c_void);
-            buf.add(8)
+            buf.wrapping_add(8)
         }
     }
 }
@@ -332,34 +336,35 @@ pub(crate) unsafe fn write_u32_len_7_to_9_trim(val: u32, mut buf: *mut u8)
         let bb: u32 = abb.wrapping_sub(a.wrapping_mul(100)); /* abb % 100 */
         let cc: u32 = abbcc.wrapping_sub(abb.wrapping_mul(100)); /* abbcc % 100 */
         let dt = digit_table.as_ptr();
+        /* Wrapping arithmetic, as in write_u32_len_1_to_8. */
 
         /* write abbcc */
-        *buf.add(0) = (a as u8).wrapping_add(b'0');
-        buf = buf.add((a > 0) as usize);
+        *buf.wrapping_add(0) = (a as u8).wrapping_add(b'0');
+        buf = buf.wrapping_add((a > 0) as usize);
         lz = bb < 10 && a == 0;
-        byte_copy_2(buf.add(0) as *mut c_void,
+        byte_copy_2(buf.wrapping_add(0) as *mut c_void,
                     dt.add((bb * 2 + lz as u32) as usize) as *const c_void);
-        buf = buf.sub(lz as usize);
-        byte_copy_2(buf.add(2) as *mut c_void,
+        buf = buf.wrapping_sub(lz as usize);
+        byte_copy_2(buf.wrapping_add(2) as *mut c_void,
                     dt.add((cc * 2) as usize) as *const c_void);
 
         if ddee != 0 {
             let dd: u32 = (ddee.wrapping_mul(5243)) >> 19; /* ddee / 100 */
             let ee: u32 = ddee.wrapping_sub(dd.wrapping_mul(100)); /* ddee % 100 */
-            byte_copy_2(buf.add(4) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(4) as *mut c_void,
                         dt.add((dd * 2) as usize) as *const c_void);
-            byte_copy_2(buf.add(6) as *mut c_void,
+            byte_copy_2(buf.wrapping_add(6) as *mut c_void,
                         dt.add((ee * 2) as usize) as *const c_void);
             tz1 = *dec_trailing_zero_table.as_ptr().add(dd as usize) as u32;
             tz2 = *dec_trailing_zero_table.as_ptr().add(ee as usize) as u32;
             tz = if ee != 0 { tz2 } else { tz1.wrapping_add(2) };
-            buf = buf.add(8u32.wrapping_sub(tz) as usize);
+            buf = buf.wrapping_add(8u32.wrapping_sub(tz) as usize);
             buf
         } else {
             tz1 = *dec_trailing_zero_table.as_ptr().add(bb as usize) as u32;
             tz2 = *dec_trailing_zero_table.as_ptr().add(cc as usize) as u32;
             tz = if cc != 0 { tz2 } else { tz1.wrapping_add(tz2) };
-            buf = buf.add(4u32.wrapping_sub(tz) as usize);
+            buf = buf.wrapping_add(4u32.wrapping_sub(tz) as usize);
             buf
         }
     }
@@ -941,6 +946,7 @@ pub(crate) unsafe fn write_inf_or_nan(mut buf: *mut u8, flg: yyjson_write_flag,
  yyjson.c:7892
  Write a float number (requires 40 bytes buffer).
  */
+#[cfg(not(feature = "disable_fast_fp_conv"))]
 #[inline(never)]
 pub(crate) unsafe fn write_f32_raw(mut buf: *mut u8, raw_f64: u64,
                                    flg: yyjson_write_flag) -> *mut u8 {
@@ -1089,6 +1095,7 @@ pub(crate) unsafe fn write_f32_raw(mut buf: *mut u8, raw_f64: u64,
  yyjson.c:7996
  Write a double number (requires 40 bytes buffer).
  */
+#[cfg(not(feature = "disable_fast_fp_conv"))]
 #[inline(never)]
 pub(crate) unsafe fn write_f64_raw(mut buf: *mut u8, raw: u64,
                                    flg: yyjson_write_flag) -> *mut u8 {
@@ -1232,6 +1239,7 @@ pub(crate) unsafe fn write_f64_raw(mut buf: *mut u8, raw: u64,
  yyjson.c:8109
  Write a double number using fixed-point notation (requires 40 bytes buffer).
  */
+#[cfg(not(feature = "disable_fast_fp_conv"))]
 #[inline(never)]
 pub(crate) unsafe fn write_f64_raw_fixed(mut buf: *mut u8, raw: u64,
                                          flg: yyjson_write_flag, prec: u32)
@@ -1408,6 +1416,143 @@ pub(crate) unsafe fn write_f64_raw_fixed(mut buf: *mut u8, raw: u64,
 }
 
 /*==============================================================================
+ * MARK: - Number Writer through libc (yyjson.c:8294-8411)
+ *
+ * The functions YYJSON_DISABLE_FAST_FP_CONV builds in place of the three
+ * above, with the same interfaces: snprintf() writes the digits, and
+ * `write_fp_reformat` turns its output into JSON.
+ *============================================================================*/
+
+/** yyjson.c:8305 */
+#[cfg(feature = "disable_fast_fp_conv")]
+#[inline(never)]
+unsafe fn write_fp_reformat(buf: *mut u8, len: ffi::c_int, flg: yyjson_write_flag,
+                            fixed: bool) -> *mut u8 {
+    unsafe {
+        let mut cur: *mut u8 = buf;
+        if len < 1 {
+            return core::ptr::null_mut();
+        }
+        cur = cur.add((*cur == b'-') as usize);
+        if !crate::utils::char_is_digit(*cur) {
+            /* nan, inf, or bad output */
+            /* has_flg(INF_AND_NAN_AS_NULL) */
+            if has_wflag(flg, YYJSON_WRITE_INF_AND_NAN_AS_NULL, false) {
+                byte_copy_4(buf as *mut c_void, c"null".as_ptr() as *const c_void);
+                return buf.add(4);
+            } else if has_wflag(flg, YYJSON_WRITE_ALLOW_INF_AND_NAN, true) {
+                /* has_allow(INF_AND_NAN) */
+                if *cur == b'i' {
+                    byte_copy_8(cur as *mut c_void,
+                                b"Infinity".as_ptr() as *const c_void);
+                    return cur.add(8);
+                } else if *cur == b'n' {
+                    byte_copy_4(buf as *mut c_void, c"NaN".as_ptr() as *const c_void);
+                    return buf.add(3);
+                }
+            }
+            return core::ptr::null_mut();
+        }
+        /* finite number; snprintf() may have written the locale's ',' */
+        let mut end: *mut u8 = buf.add(len as usize);
+        let mut dot: *mut u8 = core::ptr::null_mut();
+        let mut exp: *mut u8 = core::ptr::null_mut();
+        while cur < end {
+            match *cur {
+                b',' => {
+                    *cur = b'.';
+                    dot = cur;
+                }
+                b'.' => dot = cur,
+                b'e' => exp = cur,
+                _ => {}
+            }
+            cur = cur.add(1);
+        }
+        if fixed {
+            /* remove trailing zeros */
+            while *end.sub(1) == b'0' {
+                end = end.sub(1);
+            }
+            end = end.add((*end.sub(1) == b'.') as usize);
+        } else if dot.is_null() && exp.is_null() {
+            /* add decimal point, e.g. 123 -> 123.0 */
+            byte_copy_2(end as *mut c_void, b".0".as_ptr() as *const c_void);
+            end = end.add(2);
+        } else if !exp.is_null() {
+            cur = exp.add(1);
+            /* remove positive sign in the exponent part */
+            if *cur == b'+' {
+                ffi::memmove(cur as *mut c_void, cur.add(1) as *const c_void,
+                             (end.offset_from(cur) as usize) - 1);
+                end = end.sub(1);
+            }
+            cur = cur.add((*cur == b'-') as usize);
+            /* remove leading zeros in the exponent part */
+            if *cur == b'0' {
+                let hdr: *mut u8 = cur;
+                cur = cur.add(1);
+                while *cur == b'0' {
+                    cur = cur.add(1);
+                }
+                ffi::memmove(hdr as *mut c_void, cur as *const c_void,
+                             end.offset_from(cur) as usize);
+                end = end.sub(cur.offset_from(hdr) as usize);
+            }
+        }
+        end
+    }
+}
+
+/** yyjson.c:8370  Write a double number (requires 40 bytes buffer). The
+    precision is DBL_DECIMAL_DIG, which is crate::utils::F64_DEC_DIG on this target. */
+#[cfg(feature = "disable_fast_fp_conv")]
+#[inline(never)]
+pub(crate) unsafe fn write_f64_raw(buf: *mut u8, raw: u64,
+                                   flg: yyjson_write_flag) -> *mut u8 {
+    unsafe {
+        let val: f64 = f64_from_bits(raw);
+        let len: ffi::c_int = ffi::snprintf(buf as *mut c_char, crate::utils::FP_BUF_LEN,
+                                       c"%.*g".as_ptr(), crate::utils::F64_DEC_DIG as ffi::c_int, val);
+        write_fp_reformat(buf, len, flg, false)
+    }
+}
+
+/** yyjson.c:8381  Write a float number (requires 40 bytes buffer). The
+    precision is FLT_DECIMAL_DIG, which is crate::utils::F32_DEC_DIG on this target. */
+#[cfg(feature = "disable_fast_fp_conv")]
+#[inline(never)]
+pub(crate) unsafe fn write_f32_raw(buf: *mut u8, raw: u64,
+                                   flg: yyjson_write_flag) -> *mut u8 {
+    unsafe {
+        let val: f64 = f64_to_f32(f64_from_bits(raw)) as f64;
+        let len: ffi::c_int = ffi::snprintf(buf as *mut c_char, crate::utils::FP_BUF_LEN,
+                                       c"%.*g".as_ptr(), crate::utils::F32_DEC_DIG as ffi::c_int, val);
+        write_fp_reformat(buf, len, flg, false)
+    }
+}
+
+/** yyjson.c:8393  Write a double number in fixed-point notation (requires 40
+    bytes buffer); outside (-1e21, 1e21) it is written as `write_f64_raw`
+    writes it. */
+#[cfg(feature = "disable_fast_fp_conv")]
+#[inline(never)]
+pub(crate) unsafe fn write_f64_raw_fixed(buf: *mut u8, raw: u64,
+                                         flg: yyjson_write_flag, prec: u32)
+    -> *mut u8 {
+    unsafe {
+        let val: f64 = f64_from_bits(raw);
+        if -1e21 < val && val < 1e21 {
+            let len: ffi::c_int = ffi::snprintf(buf as *mut c_char, crate::utils::FP_BUF_LEN,
+                                           c"%.*f".as_ptr(), prec as ffi::c_int, val);
+            write_fp_reformat(buf, len, flg, true)
+        } else {
+            write_f64_raw(buf, raw, flg)
+        }
+    }
+}
+
+/*==============================================================================
  * MARK: - Cross-module interface owned by write_num.rs
  * (CONVENTIONS.md "Cross-module interfaces")
  *============================================================================*/
@@ -1419,14 +1564,14 @@ pub(crate) unsafe fn write_num(cur: *mut u8, val: *mut yyjson_val,
                                flg: yyjson_write_flag) -> *mut u8 {
     unsafe {
         if ((*val).tag & YYJSON_SUBTYPE_REAL as u64) == 0 {
-            let pos: u64 = (*val).uni.u64_;
+            let pos: u64 = (*val).uni.u64;
             let neg: u64 = (!pos).wrapping_add(1);
             let sign: usize = ((((*val).tag & YYJSON_SUBTYPE_SINT as u64) > 0)
                 & ((pos as i64) < 0)) as usize;
             *cur = b'-';
             write_u64(if sign != 0 { neg } else { pos }, cur.add(sign))
         } else {
-            let raw: u64 = (*val).uni.u64_;
+            let raw: u64 = (*val).uni.u64;
             let val_fmt: u32 = ((*val).tag >> 32) as u32;
             let all_fmt: u32 = flg;
             let fmt: u32 = val_fmt | all_fmt;
@@ -1458,6 +1603,7 @@ pub(crate) unsafe fn write_num(cur: *mut u8, val: *mut yyjson_val,
 
 /// `char *yyjson_write_number(const yyjson_val *val, char *buf)`
 /// yyjson.c:8447
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_write_number(val: *const yyjson_val,
                                              buf: *mut c_char)
@@ -1469,12 +1615,12 @@ pub unsafe extern "C" fn yyjson_write_number(val: *const yyjson_val,
         let mut buf = buf;
         match ((*val).tag & YYJSON_TAG_MASK as u64) as u8 {
             t if t == YYJSON_TYPE_NUM | YYJSON_SUBTYPE_UINT => {
-                buf = write_u64((*val).uni.u64_, buf as *mut u8) as *mut c_char;
+                buf = write_u64((*val).uni.u64, buf as *mut u8) as *mut c_char;
                 *buf = 0;
                 buf
             }
             t if t == YYJSON_TYPE_NUM | YYJSON_SUBTYPE_SINT => {
-                let pos: u64 = (*val).uni.u64_;
+                let pos: u64 = (*val).uni.u64;
                 let neg: u64 = (!pos).wrapping_add(1);
                 let sign: usize = ((pos as i64) < 0) as usize;
                 *buf = b'-' as c_char;
@@ -1484,7 +1630,7 @@ pub unsafe extern "C" fn yyjson_write_number(val: *const yyjson_val,
                 buf
             }
             t if t == YYJSON_TYPE_NUM | YYJSON_SUBTYPE_REAL => {
-                let raw: u64 = (*val).uni.u64_;
+                let raw: u64 = (*val).uni.u64;
                 let fmt: u32 = ((*val).tag >> 32) as u32;
                 let flg: u32 = YYJSON_WRITE_ALLOW_INF_AND_NAN;
                 if (fmt >> (32 - YYJSON_WRITE_FP_FLAG_BITS)) == 0 {

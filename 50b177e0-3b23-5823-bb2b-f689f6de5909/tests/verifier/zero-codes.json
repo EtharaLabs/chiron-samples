@@ -1,0 +1,30 @@
+{
+  "codes": [
+    {
+      "code": "verifier-entry-failed",
+      "reason": "the entry script exited nonzero, so no criterion was graded",
+      "step": "tests/test.sh before Reward Kit scored anything"
+    },
+    {
+      "code": "request-write-failed",
+      "reason": "judge-request.json could not be written, so stage 2 has nothing to score",
+      "step": "the judge-request writer in tests/test.sh"
+    },
+    {
+      "code": "veto-fired",
+      "reason": "a declared veto set fired; reward-details.json also names every failed item",
+      "step": "the veto block of tests/test.sh"
+    },
+    {
+      "code": "gate-failed",
+      "reason": "a gate in tests/.gate/judge.toml scored 0; the stage-2 scores name it",
+      "step": "stage 3, tests/combine.sh, over the stage-2 scores"
+    },
+    {
+      "code": "compiled-zero",
+      "reason": "every compiled criterion scored 0; reward-details.json names each of them",
+      "step": "Reward Kit over the /tests tree"
+    }
+  ],
+  "schema": "forge.zero-codes/v1"
+}

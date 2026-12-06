@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - Public types, flags, codes and constants (from yyjson.h)
  *
@@ -22,10 +22,6 @@ use crate::ffi::{FILE, c_char, c_void};
 /*==============================================================================
  * MARK: - Private type aliases (yyjson.c:531-561)
  *============================================================================*/
-
-/** Type aliases for primitive types. */
-pub(crate) type f32_ = f32;
-pub(crate) type f64_ = f64;
 
 /* yyjson.c's `f32 f64 i8 u8 i16 u16 i32 u32 i64 u64 usize` map onto the Rust
    primitives of the same name, so no alias is needed for them. `i128`/`u128`
@@ -110,6 +106,19 @@ pub(crate) const YYJSON_PADDING_SIZE: usize = 4;
  * MARK: - Allocator (yyjson.h:669-678)
  *============================================================================*/
 
+/** The three callback types of `yyjson_alc`, named so that the helpers that
+    call them (alloc.rs) can take the callback the C expression reads. */
+pub(crate) type yyjson_alc_malloc =
+    Option<unsafe extern "C" fn(ctx: *mut c_void, size: usize)
+        -> *mut c_void>;
+pub(crate) type yyjson_alc_realloc =
+    Option<unsafe extern "C" fn(ctx: *mut c_void,
+                                ptr: *mut c_void,
+                                old_size: usize,
+                                size: usize) -> *mut c_void>;
+pub(crate) type yyjson_alc_free =
+    Option<unsafe extern "C" fn(ctx: *mut c_void, ptr: *mut c_void)>;
+
 /**
  A memory allocator.
 
@@ -121,15 +130,11 @@ pub(crate) const YYJSON_PADDING_SIZE: usize = 4;
 #[derive(Copy, Clone)]
 pub(crate) struct yyjson_alc {
     /** Same as libc's malloc(size), should not be NULL. */
-    pub malloc: Option<unsafe extern "C" fn(ctx: *mut c_void, size: usize)
-        -> *mut c_void>,
+    pub malloc: yyjson_alc_malloc,
     /** Same as libc's realloc(ptr, size), should not be NULL. */
-    pub realloc: Option<unsafe extern "C" fn(ctx: *mut c_void,
-                                             ptr: *mut c_void,
-                                             old_size: usize,
-                                             size: usize) -> *mut c_void>,
+    pub realloc: yyjson_alc_realloc,
     /** Same as libc's free(ptr), should not be NULL. */
-    pub free: Option<unsafe extern "C" fn(ctx: *mut c_void, ptr: *mut c_void)>,
+    pub free: yyjson_alc_free,
     /** A context for malloc/realloc/free, can be NULL. */
     pub ctx: *mut c_void,
 }
@@ -318,10 +323,10 @@ pub(crate) struct yyjson_write_err {
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub(crate) union yyjson_val_uni {
-    pub u64_: u64,
-    pub i64_: i64,
-    pub f64_: f64,
-    pub str_: *const c_char,
+    pub u64: u64,
+    pub i64: i64,
+    pub f64: f64,
+    pub str: *const c_char,
     pub ptr: *mut c_void,
     pub ofs: usize,
 }

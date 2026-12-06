@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - incr.rs
  *
@@ -14,10 +14,8 @@
  * that `sizeof(*state)` - the size handed to `alc.malloc` in
  * `yyjson_incr_new` - is already correct.
  *
- * `YYJSON_READER_DEPTH_LIMIT` is 0 in this build, so the conditional
- * `ctn_depth` member, the `save_incr_depth()` macro body, the depth checks in
- * `arr_begin` / `obj_begin` and the `fail_depth` label are absent, exactly as
- * in the C translation unit.
+ * The `ctn_depth` member is conditional on `YYJSON_READER_DEPTH_LIMIT` in C,
+ * and is a zero- or one-element array here for the same reason.
  *
  * The `goto` state machine of `yyjson_incr_read` becomes an explicit
  * state-constant dispatch loop. `unexpected_end`, `return_err`,
@@ -27,6 +25,7 @@
  * the function body by the trailing `#undef`s.
  *============================================================================*/
 
+use crate::alloc::{alc_free, alc_malloc, alc_realloc};
 use crate::ffi::{c_char, c_void};
 use crate::read_num::read_num;
 use crate::reader::{
@@ -45,7 +44,7 @@ use crate::types::{
     YYJSON_TYPE_OBJ, yyjson_alc, yyjson_doc, yyjson_read_err,
     yyjson_read_flag, yyjson_val,
 };
-use crate::util::{
+use crate::utils::{
     INCR_NUM_MAX_LEN, MSG_ARR_END, MSG_CHAR, MSG_CHAR_F, MSG_CHAR_N,
     MSG_CHAR_T, MSG_COMMA, MSG_ERR_BOM, MSG_ERR_UTF16, MSG_ERR_UTF32,
     MSG_GARBAGE, MSG_MALLOC, MSG_NOT_END, MSG_OBJ_END, MSG_OBJ_KEY,
@@ -92,7 +91,10 @@ pub struct yyjson_incr_state {
     pub alc_len: usize,
     /** the number of elements in current container */
     pub ctn_len: usize,
-    /* `usize ctn_depth;` only when YYJSON_READER_DEPTH_LIMIT != 0 */
+    /** current array/object depth, kept across calls: one element when
+        YYJSON_READER_DEPTH_LIMIT is set and none otherwise, so the struct
+        is exactly as large as the C one under either setting */
+    pub ctn_depth: [usize; (crate::utils::YYJSON_READER_DEPTH_LIMIT != 0) as usize],
     /** the head of allocated values */
     pub val_hdr: *mut yyjson_val,
     /** the end of allocated values */
@@ -110,8 +112,10 @@ pub struct yyjson_incr_state {
 }
 
 /* The size reaches `alc.malloc`, so it is pinned here and checked against the
-   C `sizeof(struct yyjson_incr_state)` by the foundation smoke test. */
-const _: () = assert!(core::mem::size_of::<yyjson_incr_state>() == 160);
+   C `sizeof(struct yyjson_incr_state)` by the foundation smoke test. Every
+   member after `ctn_len` moves by the size of `ctn_depth`, as in C. */
+const DEPTH: usize = core::mem::size_of::<[usize; (crate::utils::YYJSON_READER_DEPTH_LIMIT != 0) as usize]>();
+const _: () = assert!(core::mem::size_of::<yyjson_incr_state>() == 160 + DEPTH);
 const _: () = assert!(core::mem::align_of::<yyjson_incr_state>() == 8);
 const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, label) == 0);
 const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, alc) == 8);
@@ -122,13 +126,69 @@ const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, buf_len) == 64);
 const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, hdr_len) == 72);
 const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, alc_len) == 80);
 const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, ctn_len) == 88);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val_hdr) == 96);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val_end) == 104);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val) == 112);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, ctn) == 120);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, str_con) == 128);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, raw_ptr) == 144);
-const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, raw_end) == 152);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val_hdr) == 96 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val_end) == 104 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, val) == 112 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, ctn) == 120 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, str_con) == 128 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, raw_ptr) == 144 + DEPTH);
+const _: () = assert!(core::mem::offset_of!(yyjson_incr_state, raw_end) == 152 + DEPTH);
+
+/*==============================================================================
+ * MARK: - The bytes at the end of one call's input
+ *============================================================================*/
+
+/// The byte at `end` and the `YYJSON_PADDING_SIZE - 1` bytes after it, for
+/// one `yyjson_incr_read` call.
+///
+/// With `YYJSON_READ_INSITU` the buffer is the caller's own, and a caller may
+/// fill it a chunk at a time, so the byte at `end` and the bytes after it may
+/// not be written yet. The C code reads `*end` into `saved_end`, and the
+/// reader's 2-, 3- and 4-byte loads (`byte_match_2`, `byte_match_4`,
+/// `byte_load_2`/`3`/`4`) reach up to three bytes past `end`; in Rust a typed
+/// read of a byte that was never written is undefined behaviour.
+///
+/// So the call copies these bytes out untyped, as `MaybeUninit<u8>`, and
+/// writes zeros over them, which gives the incremental read the same zero
+/// padding after `end` that the single-call reader has and makes every byte a
+/// load can reach initialized. When the call returns, the saved bytes are
+/// copied back untyped. The byte at `end` is put back only where the C code
+/// restores `saved_end` (more data needed); on every other return it keeps
+/// the terminator, as in the C code. Every reader decision stops at the zero
+/// at `end`, so no result depends on the bytes after it, and after every call
+/// the buffer holds the bytes the C code leaves there. The window lies in
+/// `hdr[..buf_len + YYJSON_PADDING_SIZE]`, which `yyjson_incr_new` requires.
+struct EndBytes {
+    end: *mut u8,
+    saved: [core::mem::MaybeUninit<u8>; YYJSON_PADDING_SIZE],
+    restore_end: bool,
+}
+
+impl EndBytes {
+    #[inline(always)]
+    unsafe fn take(end: *mut u8) -> EndBytes {
+        unsafe {
+            let mut saved = [core::mem::MaybeUninit::<u8>::uninit(); YYJSON_PADDING_SIZE];
+            core::ptr::copy_nonoverlapping(end as *const core::mem::MaybeUninit<u8>,
+                                           saved.as_mut_ptr(), YYJSON_PADDING_SIZE);
+            core::ptr::write_bytes(end, 0, YYJSON_PADDING_SIZE);
+            EndBytes { end, saved, restore_end: false }
+        }
+    }
+}
+
+impl Drop for EndBytes {
+    #[inline(always)]
+    fn drop(&mut self) {
+        let from: usize = if self.restore_end { 0 } else { 1 };
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                self.saved.as_ptr().add(from),
+                (self.end as *mut core::mem::MaybeUninit<u8>).add(from),
+                YYJSON_PADDING_SIZE - from);
+        }
+    }
+}
 
 /*==============================================================================
  * MARK: - States of the `yyjson_incr_read` goto machine (yyjson.c:6780-7126)
@@ -160,6 +220,7 @@ const I_DOC_END: u32 = 16;
 ///                                     yyjson_read_flag flg,
 ///                                     const yyjson_alc *alc)`
 /// yyjson.c:6585
+#[cfg(not(any(feature = "disable_reader", feature = "disable_incr_reader")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_incr_new(buf: *mut c_char, buf_len: usize,
                                          mut flg: yyjson_read_flag,
@@ -184,7 +245,7 @@ pub unsafe extern "C" fn yyjson_incr_new(buf: *mut c_char, buf_len: usize,
         if buf_len >= USIZE_MAX - YYJSON_PADDING_SIZE {
             return core::ptr::null_mut();
         }
-        state = (alc.malloc.unwrap_unchecked())(
+        state = alc_malloc(alc.malloc,
             alc.ctx, core::mem::size_of::<yyjson_incr_state>())
             as *mut yyjson_incr_state;
         if state.is_null() {
@@ -201,15 +262,18 @@ pub unsafe extern "C" fn yyjson_incr_new(buf: *mut c_char, buf_len: usize,
         if has_rflag(flg, YYJSON_READ_INSITU, false) {
             (*state).hdr = buf as *mut u8;
         } else {
-            (*state).hdr = (alc.malloc.unwrap_unchecked())(
+            (*state).hdr = alc_malloc(alc.malloc,
                 alc.ctx, buf_len.wrapping_add(YYJSON_PADDING_SIZE))
                 as *mut u8;
             if (*state).hdr.is_null() {
-                (alc.free.unwrap_unchecked())(alc.ctx, state as *mut c_void);
+                alc_free(alc.free, alc.ctx, state as *mut c_void);
                 return core::ptr::null_mut();
             }
-            core::ptr::copy_nonoverlapping(buf as *const u8, (*state).hdr,
-                                           buf_len);
+            /* `memcpy`, as `ptr::copy`: the allocator may hand out memory
+               that overlaps the caller's buffer (a pool allocator carved out
+               of it), and the bytes written are the same when it does not. */
+            core::ptr::copy(buf as *const u8, (*state).hdr,
+                            buf_len);
         }
         core::ptr::write_bytes((*state).hdr.add(buf_len), 0,
                                YYJSON_PADDING_SIZE);
@@ -222,6 +286,7 @@ pub unsafe extern "C" fn yyjson_incr_new(buf: *mut c_char, buf_len: usize,
 
 /// `void yyjson_incr_free(yyjson_incr_state *state)`
 /// yyjson.c:6623
+#[cfg(not(any(feature = "disable_reader", feature = "disable_incr_reader")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_incr_free(state: *mut yyjson_incr_state) {
     unsafe {
@@ -231,17 +296,17 @@ pub unsafe extern "C" fn yyjson_incr_free(state: *mut yyjson_incr_state) {
                                        as *mut u8,
                                    0, core::mem::size_of::<yyjson_alc>());
             if !(*state).val_hdr.is_null() {
-                (alc.free.unwrap_unchecked())(alc.ctx,
-                                              (*state).val_hdr
-                                                  as *mut c_void);
+                alc_free(alc.free, alc.ctx,
+                         (*state).val_hdr
+                         as *mut c_void);
             }
             if !(*state).hdr.is_null()
                 && ((*state).flg & YYJSON_READ_INSITU) == 0
             {
-                (alc.free.unwrap_unchecked())(alc.ctx,
-                                              (*state).hdr as *mut c_void);
+                alc_free(alc.free, alc.ctx,
+                         (*state).hdr as *mut c_void);
             }
-            (alc.free.unwrap_unchecked())(alc.ctx, state as *mut c_void);
+            alc_free(alc.free, alc.ctx, state as *mut c_void);
         }
     }
 }
@@ -249,6 +314,7 @@ pub unsafe extern "C" fn yyjson_incr_free(state: *mut yyjson_incr_state) {
 /// `yyjson_doc *yyjson_incr_read(yyjson_incr_state *state, size_t len,
 ///                               yyjson_read_err *err)`
 /// yyjson.c:6637
+#[cfg(not(any(feature = "disable_reader", feature = "disable_incr_reader")))]
 #[unsafe(no_mangle)]
 #[allow(unused_assignments)]
 pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
@@ -265,6 +331,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
         let mut alc_len: usize; /* value count allocated */
         let alc_max: usize; /* maximum value count for allocator */
         let mut ctn_len: usize; /* elements in current container */
+        let mut ctn_depth: usize; /* current array/object depth */
         let mut val_hdr: *mut yyjson_val; /* head of allocated values */
         let mut val_end: *mut yyjson_val; /* end of allocated values */
         let mut val_tmp: *mut yyjson_val; /* temporary pointer for realloc */
@@ -286,7 +353,6 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
         let mut raw_ptr: *mut u8 = core::ptr::null_mut();
         let pre: *mut *mut u8 = &raw mut raw_ptr;
         let mut con: *mut *mut u8 = core::ptr::null_mut();
-        let mut saved_end: u8 = b'\0'; /* saved end char */
 
         /* yyjson.c:6639  return_err_inv_param(_msg) */
         macro_rules! return_err_inv_param {
@@ -323,6 +389,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
         flg = (*state).flg;
         alc = (*state).alc;
         ctn_len = (*state).ctn_len;
+        ctn_depth = (*state).ctn_depth.first().copied().unwrap_or(0);
         hdr_len = (*state).hdr_len;
         alc_len = (*state).alc_len;
         val = (*state).val;
@@ -334,9 +401,9 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
         alc_max = USIZE_MAX / core::mem::size_of::<yyjson_val>();
 
         /* insert null terminator to make us stop at the specified end, even
-           if the data contains more valid JSON */
-        saved_end = *end;
-        *end = b'\0';
+           if the data contains more valid JSON; the bytes after it up to the
+           padding width are zeroed too, see `EndBytes` */
+        let mut end_bytes: EndBytes = EndBytes::take(end);
 
         /* yyjson.c:7140  unexpected_end: */
         macro_rules! goto_unexpected_end {
@@ -356,7 +423,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 (*state).ctn = ctn;
                 (*state).alc_len = alc_len;
                 /* restore the end where we've inserted a null terminator */
-                *end = saved_end;
+                end_bytes.restore_end = true;
                 return core::ptr::null_mut();
             }};
         }
@@ -382,8 +449,22 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 val = val.add(1);
                 if val >= val_end {
                     let alc_old: usize = alc_len;
-                    alc_len = alc_len.wrapping_add(alc_len / 2);
-                    val_tmp = (alc.realloc.unwrap_unchecked())(
+                    /* Taken before the realloc, as in the reader: the old block is gone after. */
+                    let val_ofs: usize = val.offset_from(val_hdr) as usize;
+                    let ctn_ofs: usize = ctn.offset_from(val_hdr) as usize;
+                    let state_val_ofs: usize = (*state).val.offset_from(val_hdr) as usize;
+                    /* yyjson.c:6662  the `alc_len >= alc_max` guard, kept for
+                       every `usize` width, so that neither size below wraps */
+                    match alc_len.checked_add(alc_len / 2) {
+                        Some(n) if n < alc_max => alc_len = n,
+                        _ => {
+                            /* fail_alloc */
+                            return_err!(cur,
+                                        YYJSON_READ_ERROR_MEMORY_ALLOCATION,
+                                        MSG_MALLOC);
+                        }
+                    }
+                    val_tmp = alc_realloc(alc.realloc,
                         alc.ctx, val_hdr as *mut c_void,
                         alc_old.wrapping_mul(
                             core::mem::size_of::<yyjson_val>()),
@@ -396,27 +477,29 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                                     YYJSON_READ_ERROR_MEMORY_ALLOCATION,
                                     MSG_MALLOC);
                     }
-                    val = val_tmp.add(val.offset_from(val_hdr) as usize);
-                    ctn = val_tmp.add(ctn.offset_from(val_hdr) as usize);
-                    (*state).val = val_tmp
-                        .add((*state).val.offset_from(val_hdr) as usize);
+                    val = val_tmp.add(val_ofs);
+                    ctn = val_tmp.add(ctn_ofs);
+                    (*state).val = val_tmp.add(state_val_ofs);
                     val_hdr = val_tmp;
                     (*state).val_hdr = val_hdr;
-                    val_end = val_tmp.add(alc_len - 2);
+                    /* `val_tmp + (alc_len - 2)` in size_t, with the
+                       `alc_len` the state carries. */
+                    val_end = val_tmp.wrapping_add(alc_len.wrapping_sub(2));
                     (*state).val_end = val_end;
                 }
             }};
         }
 
-        /* yyjson.c:6682  save_incr_state(_label)
-           `save_incr_depth()` is a no-op because YYJSON_READER_DEPTH_LIMIT
-           is 0. */
+        /* yyjson.c:6682  save_incr_state(_label), with save_incr_depth(). */
         macro_rules! save_incr_state {
             ($label:expr) => {{
                 (*state).label = $label;
                 (*state).cur = cur;
                 (*state).val = val;
                 (*state).ctn_len = ctn_len;
+                if let Some(saved) = (*state).ctn_depth.first_mut() {
+                    *saved = ctn_depth;
+                }
                 (*state).hdr_len = hdr_len;
                 (*state).raw_ptr = *pre;
                 if cur >= end {
@@ -429,7 +512,8 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
         macro_rules! check_maybe_truncated_number {
             () => {{
                 if cur >= end {
-                    if cur > (*state).cur.add(INCR_NUM_MAX_LEN) {
+                    /* As addresses, as in is_truncated_str: the bound may lie past the buffer. */
+                    if cur as usize > ((*state).cur as usize).wrapping_add(INCR_NUM_MAX_LEN) {
                         msg = c"number too long".as_ptr() as *const c_char;
                         /* fail_number */
                         return_err!(cur, YYJSON_READ_ERROR_INVALID_NUMBER,
@@ -494,7 +578,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                         } else {
                             alc_len = hdr_len + 1; /* single value */
                         }
-                        val_hdr = (alc.malloc.unwrap_unchecked())(
+                        val_hdr = alc_malloc(alc.malloc,
                             alc.ctx,
                             alc_len.wrapping_mul(
                                 core::mem::size_of::<yyjson_val>()))
@@ -599,6 +683,13 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 }
 
                 I_ARR_BEGIN => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_add(1);
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* save current container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -637,7 +728,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if char_is_num(*cur) {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_num(&mut cur, pre, flg, val, &mut msg) {
                             lbl = I_ARR_VAL_MAYBE_END;
                             continue 'fsm;
@@ -647,7 +738,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b'"' {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_str_con(&mut cur, end, flg, val, &mut msg,
                                         con) {
                             lbl = I_ARR_VAL_END;
@@ -658,7 +749,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b't' {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_true(&mut cur, val) {
                             lbl = I_ARR_VAL_END;
                             continue 'fsm;
@@ -668,7 +759,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b'f' {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_false(&mut cur, val) {
                             lbl = I_ARR_VAL_END;
                             continue 'fsm;
@@ -678,7 +769,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b'n' {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_null(&mut cur, val) {
                             lbl = I_ARR_VAL_END;
                             continue 'fsm;
@@ -754,6 +845,9 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 }
 
                 I_ARR_END => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* get parent container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;
@@ -783,6 +877,13 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 }
 
                 I_OBJ_BEGIN => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_add(1);
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* push container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -807,7 +908,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 I_OBJ_KEY_CONTINUE => {
                     if *cur == b'"' {
                         val_incr!();
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_str_con(&mut cur, end, flg, val, &mut msg,
                                         con) {
                             lbl = I_OBJ_KEY_END;
@@ -878,7 +979,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 I_OBJ_VAL_CONTINUE => {
                     if *cur == b'"' {
                         val = val.add(1);
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_str_con(&mut cur, end, flg, val, &mut msg,
                                         con) {
                             lbl = I_OBJ_VAL_END;
@@ -889,7 +990,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if char_is_num(*cur) {
                         val = val.add(1);
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_num(&mut cur, pre, flg, val, &mut msg) {
                             lbl = I_OBJ_VAL_MAYBE_END;
                             continue 'fsm;
@@ -909,7 +1010,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b't' {
                         val = val.add(1);
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_true(&mut cur, val) {
                             lbl = I_OBJ_VAL_END;
                             continue 'fsm;
@@ -919,7 +1020,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b'f' {
                         val = val.add(1);
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_false(&mut cur, val) {
                             lbl = I_OBJ_VAL_END;
                             continue 'fsm;
@@ -929,7 +1030,7 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                     }
                     if *cur == b'n' {
                         val = val.add(1);
-                        ctn_len += 1;
+                        ctn_len = ctn_len.wrapping_add(1);
                         if read_null(&mut cur, val) {
                             lbl = I_OBJ_VAL_END;
                             continue 'fsm;
@@ -989,6 +1090,9 @@ pub unsafe extern "C" fn yyjson_incr_read(state: *mut yyjson_incr_state,
                 }
 
                 I_OBJ_END => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* pop container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;

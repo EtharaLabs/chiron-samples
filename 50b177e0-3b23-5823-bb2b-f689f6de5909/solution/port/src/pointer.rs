@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - pointer.rs
  *
@@ -41,7 +41,7 @@ use crate::hdr::{
     yyjson_mut_strn, yyjson_mut_strncpy, yyjson_ptr_ctx_remove,
     yyjson_ptr_ctx_replace,
 };
-use crate::util::{USIZE_MAX, USIZE_SAFE_DIG};
+use crate::utils::{USIZE_MAX, USIZE_SAFE_DIG};
 
 use core::mem::size_of;
 use core::ptr::null_mut;
@@ -182,10 +182,10 @@ pub(crate) unsafe fn ptr_token_eq(key: *mut c_void, token: *mut u8,
             return false;
         }
         if esc == 0 {
-            ffi::memcmp((*val).uni.str_ as *const c_void,
+            ffi::memcmp((*val).uni.str as *const c_void,
                         token as *const c_void, len) == 0
         } else {
-            let mut str_: *mut u8 = (*val).uni.str_ as *mut u8;
+            let mut str: *mut u8 = (*val).uni.str as *mut u8;
             let mut token = token;
             let mut len = len;
             /* C: `for (; len-- > 0; token++, str++)` - post-decrement. */
@@ -193,16 +193,16 @@ pub(crate) unsafe fn ptr_token_eq(key: *mut c_void, token: *mut u8,
                 len = len.wrapping_sub(1);
                 if *token == b'~' {
                     token = token.add(1);
-                    if *str_ != (if *token == b'0' { b'~' } else { b'/' }) {
+                    if *str != (if *token == b'0' { b'~' } else { b'/' }) {
                         return false;
                     }
                 } else {
-                    if *str_ != *token {
+                    if *str != *token {
                         return false;
                     }
                 }
                 token = token.add(1);
-                str_ = str_.add(1);
+                str = str.add(1);
             }
             true
         }
@@ -276,8 +276,6 @@ pub(crate) unsafe fn ptr_mut_arr_get(arr: *mut yyjson_mut_val, token: *mut u8,
                                      pre: *mut *mut yyjson_mut_val,
                                      last: *mut bool) -> *mut yyjson_mut_val {
     unsafe {
-        /* last (tail) */
-        let mut val = (*arr).uni.ptr as *mut yyjson_mut_val;
         let num = unsafe_yyjson_get_len(arr as *mut c_void);
         let mut idx: usize = 0;
         if !last.is_null() {
@@ -294,6 +292,9 @@ pub(crate) unsafe fn ptr_mut_arr_get(arr: *mut yyjson_mut_val, token: *mut u8,
             }
             return null_mut();
         }
+        /* last (tail); read past the length check: an empty array's payload is never
+           written */
+        let mut val = (*arr).uni.ptr as *mut yyjson_mut_val;
         if !ptr_token_to_idx(token, len, &raw mut idx) {
             return null_mut();
         }
@@ -325,7 +326,6 @@ pub(crate) unsafe fn ptr_mut_obj_get(obj: *mut yyjson_mut_val, token: *mut u8,
                                      pre: *mut *mut yyjson_mut_val)
     -> *mut yyjson_mut_val {
     unsafe {
-        let mut pre_key = (*obj).uni.ptr as *mut yyjson_mut_val;
         let mut key: *mut yyjson_mut_val;
         let mut num = unsafe_yyjson_get_len(obj as *mut c_void);
         if !pre.is_null() {
@@ -334,6 +334,8 @@ pub(crate) unsafe fn ptr_mut_obj_get(obj: *mut yyjson_mut_val, token: *mut u8,
         if num == 0 {
             return null_mut();
         }
+        /* Read past the length check: an empty object's payload is never written. */
+        let mut pre_key = (*obj).uni.ptr as *mut yyjson_mut_val;
         while num > 0 {
             key = (*(*pre_key).next).next;
             if ptr_token_eq(key as *mut c_void, token, len, esc) {
@@ -365,7 +367,7 @@ pub(crate) unsafe fn ptr_new_key(token: *mut u8, len: usize, esc: usize,
             let end: *mut u8 = src.add(len).add(esc);
             let mut dst: *mut c_char =
                 unsafe_yyjson_mut_str_alc(doc, len.wrapping_add(esc));
-            let str_: *mut c_char = dst;
+            let str: *mut c_char = dst;
             if dst.is_null() {
                 return null_mut();
             }
@@ -380,7 +382,7 @@ pub(crate) unsafe fn ptr_new_key(token: *mut u8, len: usize, esc: usize,
                 dst = dst.add(1);
             }
             *dst = 0;
-            yyjson_mut_strn(doc, str_ as *mut u8, len)
+            yyjson_mut_strn(doc, str as *mut u8, len)
         }
     }
 }
@@ -411,19 +413,19 @@ pub unsafe extern "C" fn unsafe_yyjson_ptr_getx(val: *const yyjson_val,
 
         loop {
             let token: *mut u8;
-            let type_: yyjson_type;
-            let token_ = ptr_next_token(&raw mut ptr, end,
+            let typ: yyjson_type;
+            let tok = ptr_next_token(&raw mut ptr, end,
                                         &raw mut tok_len, &raw mut esc);
-            if token_.is_null() {
+            if tok.is_null() {
                 ptr_set_err(err, YYJSON_PTR_ERR_SYNTAX,
                             ptr.offset_from(hdr) as usize, MSG_PTR_SYNTAX);
                 return null_mut();
             }
-            token = token_;
-            type_ = unsafe_yyjson_get_type(val as *mut c_void);
-            if type_ == YYJSON_TYPE_OBJ {
+            token = tok;
+            typ = unsafe_yyjson_get_type(val as *mut c_void);
+            if typ == YYJSON_TYPE_OBJ {
                 val = ptr_obj_get(val, token, tok_len, esc);
-            } else if type_ == YYJSON_TYPE_ARR {
+            } else if typ == YYJSON_TYPE_ARR {
                 val = ptr_arr_get(val, token, tok_len, esc);
             } else {
                 val = null_mut();
@@ -468,29 +470,29 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_ptr_getx(
         loop {
             let token: *mut u8;
             let ctn: *mut yyjson_mut_val;
-            let type_: yyjson_type;
-            let token_ = ptr_next_token(&raw mut ptr, end,
+            let typ: yyjson_type;
+            let tok = ptr_next_token(&raw mut ptr, end,
                                         &raw mut tok_len, &raw mut esc);
-            if token_.is_null() {
+            if tok.is_null() {
                 ptr_set_err(err, YYJSON_PTR_ERR_SYNTAX,
                             ptr.offset_from(hdr) as usize, MSG_PTR_SYNTAX);
                 return null_mut();
             }
-            token = token_;
+            token = tok;
             ctn = val;
-            type_ = unsafe_yyjson_get_type(val as *mut c_void);
-            if type_ == YYJSON_TYPE_OBJ {
+            typ = unsafe_yyjson_get_type(val as *mut c_void);
+            if typ == YYJSON_TYPE_OBJ {
                 val = ptr_mut_obj_get(val, token, tok_len, esc,
                                       &raw mut pre);
-            } else if type_ == YYJSON_TYPE_ARR {
+            } else if typ == YYJSON_TYPE_ARR {
                 val = ptr_mut_arr_get(val, token, tok_len, esc,
                                       &raw mut pre, &raw mut idx_is_last);
             } else {
                 val = null_mut();
             }
             if !ctx.is_null() && ptr == end {
-                if type_ == YYJSON_TYPE_OBJ
-                    || (type_ == YYJSON_TYPE_ARR
+                if typ == YYJSON_TYPE_OBJ
+                    || (typ == YYJSON_TYPE_ARR
                         && (!val.is_null() || idx_is_last))
                 {
                     (*ctx).ctn = ctn;
@@ -549,14 +551,14 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_ptr_putx(
 
         /* skip exist parent nodes */
         loop {
-            let token_ = ptr_next_token(&raw mut ptr, end,
+            let tok = ptr_next_token(&raw mut ptr, end,
                                         &raw mut token_len, &raw mut esc);
-            if token_.is_null() {
+            if tok.is_null() {
                 ptr_set_err(err, YYJSON_PTR_ERR_SYNTAX,
                             ptr.offset_from(hdr) as usize, MSG_PTR_SYNTAX);
                 return false;
             }
-            token = token_;
+            token = tok;
             ctn = val;
             ctn_type = unsafe_yyjson_get_type(ctn as *mut c_void);
             if ctn_type == YYJSON_TYPE_OBJ {
@@ -611,14 +613,14 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_ptr_putx(
                 ctn = val;
                 val = null_mut();
                 ctn_type = YYJSON_TYPE_OBJ;
-                let token_ = ptr_next_token(&raw mut ptr, end,
+                let tok = ptr_next_token(&raw mut ptr, end,
                                             &raw mut token_len, &raw mut esc);
-                if token_.is_null() {
+                if tok.is_null() {
                     ptr_set_err(err, YYJSON_PTR_ERR_SYNTAX,
                                 ptr.offset_from(hdr) as usize, MSG_PTR_SYNTAX);
                     return false;
                 }
-                token = token_;
+                token = tok;
             }
 
             /* container is object, create parent nodes */
@@ -649,14 +651,14 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_ptr_putx(
                 /* move to next token */
                 ctn = val;
                 val = null_mut();
-                let token_ = ptr_next_token(&raw mut ptr, end,
+                let tok = ptr_next_token(&raw mut ptr, end,
                                             &raw mut token_len, &raw mut esc);
-                if token_.is_null() {
+                if tok.is_null() {
                     ptr_set_err(err, YYJSON_PTR_ERR_SYNTAX,
                                 ptr.offset_from(hdr) as usize, MSG_PTR_SYNTAX);
                     return false;
                 }
-                token = token_;
+                token = tok;
             }
         }
 

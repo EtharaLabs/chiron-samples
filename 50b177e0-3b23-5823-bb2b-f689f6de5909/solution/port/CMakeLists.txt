@@ -1,9 +1,9 @@
-# CANARY-BEGIN
-# CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-# CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-# CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-# CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-# CANARY-END
+# FORGE-CANARY-BEGIN
+# FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+# FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+# FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+# FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+# FORGE-CANARY-END
 # Copyright (C) 2019 Yaoyuan <ibireme@gmail.com>.
 # Released under the MIT License:
 # https://github.com/ibireme/yyjson/blob/master/LICENSE
@@ -37,37 +37,55 @@ option(YYJSON_INSTALL "Generate installation target" ON)
 
 # ------------------------------------------------------------------------------
 # Compilation options, see yyjson.h for more explanation
-#
-# The Rust implementation provides the default configuration only. Each option
-# below is still declared, so a consumer's cache entries and scripts keep
-# working, but a non-default value is refused rather than silently ignored.
-set(YYJSON_FEATURE_OPTIONS
-    YYJSON_DISABLE_READER
-    YYJSON_DISABLE_WRITER
-    YYJSON_DISABLE_INCR_READER
-    YYJSON_DISABLE_FILE
-    YYJSON_DISABLE_UTILS
-    YYJSON_DISABLE_FAST_FP_CONV
-    YYJSON_DISABLE_NON_STANDARD
-    YYJSON_DISABLE_UTF8_VALIDATION
-    YYJSON_DISABLE_UNALIGNED_MEMORY_ACCESS
-    YYJSON_FREESTANDING)
-foreach(opt IN LISTS YYJSON_FEATURE_OPTIONS)
-    option(${opt} "Not supported by this implementation" OFF)
-    if(${opt})
-        message(FATAL_ERROR
-                "${opt} is not supported by this implementation of yyjson")
-    endif()
-endforeach()
+option(YYJSON_DISABLE_READER "Disable JSON reader" OFF)
+option(YYJSON_DISABLE_WRITER "Disable JSON writer" OFF)
+option(YYJSON_DISABLE_INCR_READER "Disable incremental reader" OFF)
+option(YYJSON_DISABLE_FILE "Disable file/fp read and write APIs" OFF)
+option(YYJSON_DISABLE_UTILS "Disable JSON Pointer, JSON Patch, JSON Merge Patch" OFF)
+option(YYJSON_DISABLE_FAST_FP_CONV "Disable custom floating-point number conversion" OFF)
+option(YYJSON_DISABLE_NON_STANDARD "Disable non-standard JSON support" OFF)
+option(YYJSON_DISABLE_UTF8_VALIDATION "Disable UTF-8 validation" OFF)
+option(YYJSON_DISABLE_UNALIGNED_MEMORY_ACCESS "Disable unaligned memory access explicit" OFF)
+option(YYJSON_FREESTANDING "Build without libc (freestanding)" OFF)
+option(YYJSON_READER_DEPTH_LIMIT "Set a depth limit for reading nested objects/arrays, 0 for unlimited" 0)
+option(YYJSON_WRITER_DEPTH_LIMIT "Set a depth limit for writing nested objects/arrays, 0 for unlimited" 0)
 
-set(YYJSON_READER_DEPTH_LIMIT "" CACHE STRING "Not supported, leave empty")
-set(YYJSON_WRITER_DEPTH_LIMIT "" CACHE STRING "Not supported, leave empty")
-foreach(lim YYJSON_READER_DEPTH_LIMIT YYJSON_WRITER_DEPTH_LIMIT)
-    if(${lim})
-        message(FATAL_ERROR
-                "${lim} is not supported by this implementation of yyjson")
+# Each switch selects the cargo feature of the same name (lower case, without the
+# `yyjson_` prefix), and each depth limit reaches the crate through the environment
+# cargo builds it in. Consumers receive the same definitions the C build gave them.
+set(YYJSON_CARGO_FEATURES "")
+set(YYJSON_PUBLIC_DEFINITIONS "")
+foreach(opt
+        YYJSON_DISABLE_READER
+        YYJSON_DISABLE_WRITER
+        YYJSON_DISABLE_INCR_READER
+        YYJSON_DISABLE_FILE
+        YYJSON_DISABLE_UTILS
+        YYJSON_DISABLE_FAST_FP_CONV
+        YYJSON_DISABLE_NON_STANDARD
+        YYJSON_DISABLE_UTF8_VALIDATION
+        YYJSON_DISABLE_UNALIGNED_MEMORY_ACCESS
+        YYJSON_FREESTANDING)
+    if(${opt})
+        string(TOLOWER "${opt}" feature)
+        string(REGEX REPLACE "^yyjson_" "" feature "${feature}")
+        list(APPEND YYJSON_CARGO_FEATURES "${feature}")
+        list(APPEND YYJSON_PUBLIC_DEFINITIONS "${opt}")
     endif()
 endforeach()
+foreach(lim YYJSON_READER_DEPTH_LIMIT YYJSON_WRITER_DEPTH_LIMIT)
+    if(${lim} GREATER 0)
+        set(${lim}_VALUE "${${lim}}")
+        list(APPEND YYJSON_PUBLIC_DEFINITIONS "${lim}=${${lim}}")
+    else()
+        set(${lim}_VALUE 0)
+    endif()
+endforeach()
+set(YYJSON_CARGO_FEATURE_ARGS "")
+if(YYJSON_CARGO_FEATURES)
+    string(REPLACE ";" "," YYJSON_CARGO_FEATURE_LIST "${YYJSON_CARGO_FEATURES}")
+    set(YYJSON_CARGO_FEATURE_ARGS --features "${YYJSON_CARGO_FEATURE_LIST}")
+endif()
 
 
 
@@ -94,7 +112,10 @@ add_custom_command(
             "CARGO_TARGET_DIR=${YYJSON_CARGO_DIR}"
             "CARGO_HOME=${YYJSON_CARGO_DIR}/home"
             "CARGO_NET_OFFLINE=true"
+            "YYJSON_READER_DEPTH_LIMIT=${YYJSON_READER_DEPTH_LIMIT_VALUE}"
+            "YYJSON_WRITER_DEPTH_LIMIT=${YYJSON_WRITER_DEPTH_LIMIT_VALUE}"
             "${YYJSON_CARGO_EXECUTABLE}" build --release --offline --locked
+            ${YYJSON_CARGO_FEATURE_ARGS}
             --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml"
     DEPENDS ${YYJSON_RUST_SOURCES}
             "${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml"

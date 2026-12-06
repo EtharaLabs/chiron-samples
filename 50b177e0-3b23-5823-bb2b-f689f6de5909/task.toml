@@ -17,44 +17,23 @@ exclude = [
     "*.so",
     "*.so.*",
     ".git",
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    ".cache",
 ]
 
 [task]
-name = "ethara/50b177e0-3b23-5823-bb2b-f689f6de5909"
+name = "ethara/yyjson-c-to-rust"
 version = "1.0.0"
 description = "Move yyjson 0.13.0's implementation from C to Rust while keeping the public header, the C ABI, the CMake build, the installed tree and every observable behaviour unchanged."
 authors = [{ name = "elhaan.daud", email = "elhaan.daud@ethara.ai" }]
 keywords = ["migration", "language-rewrite", "c", "rust", "abi", "json", "cmake"]
 
 [metadata]
-platforms = ["linux/amd64", "linux/arm64"]
-category = "language-rewrite"
-license = "MIT"
-upstream = "https://github.com/ibireme/yyjson"
-state_a = "yyjson 0.13.0, C99, built and installed by CMake as a shared and a static library"
-state_b = "the same library with its implementation in Rust (std, core and alloc only, no crates), the same public header, ABI, SONAME, installed tree and observable behaviour"
-scale = "11480 lines of C implementation removed, 52 exported entry points preserved"
-tags = ["abi-preserving", "byte-exact", "offline", "single-turn"]
 null_floor = 0.0
 discrimination_weight = 1.0
-
-[verifier]
-timeout_sec = 3600.0
-network_mode = "allowlist"
-allowed_hosts = ["api.anthropic.com", "api.openai.com"]
-environment_mode = "separate"
-
-[verifier.env]
-ANTHROPIC_BASE_URL = "${ANTHROPIC_BASE_URL:-https://api.anthropic.com}"
-ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
-OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
-OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
-LITELLM_LOCAL_MODEL_COST_MAP = "True"
-
-[verifier.environment]
-docker_image = "public.ecr.aws/d4u1d3p6/chiron:50b177e0-verifier@sha256:f55d8441eddcdaeec31c7f9d21ea847bd0dd5491c36c6a6626ab3b54e4bb2a1e"
-network_mode = "allowlist"
-allowed_hosts = ["api.anthropic.com", "api.openai.com"]
+platforms = ["linux/amd64", "linux/arm64"]
 
 [agent]
 timeout_sec = 86400.0
@@ -62,14 +41,30 @@ network_mode = "no-network"
 user = "1000"
 
 [environment]
-docker_image = "public.ecr.aws/d4u1d3p6/chiron:50b177e0-environment@sha256:16a3d0c232f53774b5f86bfd1a2f79af4658d771551b001dfdf2f84b1ee26875"
+docker_image = "public.ecr.aws/d4u1d3p6/chiron@sha256:5b43703c750097eeaa991242979942bc630d5401a840f41e5d4af79477fca647"
+build_timeout_sec = 3600.0
+network_mode = "public"
+cpus = 8
+memory_mb = 16384
+storage_mb = 24576
+gpus = 0
+
+[verifier]
+timeout_sec = 3600.0
+user = "root"
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.env]
+LITELLM_LOCAL_MODEL_COST_MAP = "True"
+
+[verifier.environment]
 network_mode = "no-network"
 build_timeout_sec = 3600.0
 cpus = 8
 memory_mb = 16384
 storage_mb = 24576
 gpus = 0
-os = "linux"
 
 [upstream_provenance]
 origin = "original"

@@ -9,10 +9,6 @@
 # side of each comparison against the submission, so no expected value is ever written by
 # hand and no reference text travels in /tests.
 #
-# State A's own tree goes in too, under statea/tree. It is the left-hand side the judge packet
-# is built against: the judged layer reads the files the submission added or changed, and
-# "changed" is a comparison with that tree.
-#
 # The harness objects are compiled here and shipped, never recompiled at verify time: the
 # submission's library is linked against the same machine code State A's was, which is what
 # makes a record difference attributable to the library rather than to the instrument.
@@ -39,34 +35,27 @@ STAGE3_SHARED="common flags vm m_reader"
 STAGE3_SOURCES="vm3 main3 x01_parse x02_numeric x03_writer x04_mutate x05_allocfail"
 
 echo "== payload"
-mkdir -p "$OUT"/{statea,shim,records/stage2,records/stage3,obj/stage2,obj/stage3,stage3}
-cp "$CTX"/recorder.py "$CTX"/probe.py "$CTX"/stages.py "$CTX"/pipeline.py "$CTX"/sandbox.py \
-   "$CTX"/families.py "$CTX"/packet.py "$OUT"/
-chmod 0755 "$OUT"/recorder.py "$OUT"/sandbox.py
+mkdir -p "$OUT"/{statea,shim,shim-rebuild,shim-options,records/stage2,records/stage3,obj/stage2,obj/stage3,stage3}
+cp "$CTX"/recorder.py "$CTX"/probe.py "$CTX"/stages.py "$CTX"/pipeline.py "$CTX"/sandbox.py "$OUT"/
+cp "$CTX"/recorder_rebuild.py "$CTX"/recorder_options.py "$OUT"/
+cp "$CTX"/redline_archive.py "$CTX"/redline_runtime.py "$CTX"/redline_source.py "$OUT"/
+gcc -O2 -Wall -Wextra -Werror -std=c11 "$CTX/redline_trace.c" -o "$OUT/redline_trace"
+chmod 0755 "$OUT"/recorder.py "$OUT"/recorder_rebuild.py "$OUT"/recorder_options.py "$OUT"/sandbox.py
 cp -a "$CTX"/corpus "$OUT"/corpus
 cp -a "$CTX"/consumer "$OUT"/consumer
 cp -a "$CTX"/stage3/corpus "$OUT"/stage3/corpus
+python3 "$CTX"/restore_fixtures.py "$CTX" "$OUT"
 cp "$CTX"/statea/src/yyjson.h "$OUT"/statea/yyjson.h
 # The implementation stays beside the header so the P-06 relation can be recomputed from the
 # original bytes at grading time. It is verifier-private and never reaches the agent, which
 # starts from this very file anyway.
 cp "$CTX"/statea/src/yyjson.c "$OUT"/statea/yyjson.c
-# State A's whole tree, which is the left-hand side the judge packet is built against: a file
-# the submission did not touch is left out of the packet and named `unchanged` in its listing.
-# It is the same five files the build below is run from, so the comparison the packet makes and
-# the tree State A's records come from are the one tree.
-mkdir -p "$OUT"/statea/tree
-cp -a "$CTX"/statea/. "$OUT"/statea/tree/
-# The digests the stage-3 archives were proved against. A family verdict compares record text
-# against an archive rather than a digest of the whole module, so stages.py authenticates the
-# archive against this file first and fails every family of a module closed on a mismatch.
-cp "$CTX"/frozen-stage3.sha256 "$OUT"/frozen-stage3.sha256
 # The recorder stands in for every compiler driver, preprocessor and assembler this image
 # ships, not just the canonical names: `gcc-14`, `c99-gcc` and the target-triple spellings are
 # all real drivers, and a build that reached one of them unshimmed could compile C and still
 # be graded. The list is computed from the image rather than fixed, so it follows the platform
-# (aarch64-linux-gnu-* here, x86_64-linux-gnu-* on amd64). `cargo` is shimmed to be recorded,
-# never refused.
+# (aarch64-linux-gnu-* here, x86_64-linux-gnu-* on amd64). `cargo` and `rustc` are shimmed to
+# be recorded, never refused.
 #
 # The version suffix is optional on the prefixed branch rather than on a branch of its own.
 # The earlier pattern spelled the two independently, so a prefix and a version together
@@ -81,8 +70,10 @@ for tool in $(
     ls /usr/bin /usr/local/bin 2>/dev/null \
         | grep -E '^((|[a-z0-9_.-]+-)(cc|gcc|g\+\+|c\+\+|cpp|as)(-[0-9]+(\.[0-9]+)*)?|c[0-9]+-gcc|clang(\+\+)?(-[0-9.]+)?|tcc|icc|icx)$' \
         | sort -u
-) cc gcc c++ g++ cpp as cargo; do
+) cc gcc c++ g++ cpp as cargo rustc; do
     ln -sf ../recorder.py "$OUT/shim/$tool"
+    ln -sf ../recorder_rebuild.py "$OUT/shim-rebuild/$tool"
+    ln -sf ../recorder_options.py "$OUT/shim-options/$tool"
 done
 echo "   shimmed: $(ls "$OUT/shim" | tr '\n' ' ')"
 
@@ -119,13 +110,6 @@ done
 echo "== stage-3 corpus integrity"
 python3 "$CTX/freeze.py" corpus "$CTX/stage3/manifest.jsonl" "$OUT/stage3/corpus"
 
-# The sixty graded families against the corpus they are cut from. Every one of the manifest's
-# cases must land in exactly one family and every family must hold at least one case, or the
-# image carries a graded item that measures nothing. This refuses the image rather than letting
-# the grading drift.
-echo "== stage-3 family split"
-python3 "$CTX/families.py" "$CTX/stage3/manifest.jsonl"
-
 echo "== State A records"
 LIB="$SCRATCH/prefix-shared/lib"
 for stage in 2 3; do
@@ -153,9 +137,9 @@ echo "== frozen record digests"
 ( cd "$WORK/out2" && sha256sum --check --strict "$CTX/frozen-stage2.sha256" )
 ( cd "$WORK/out3" && sha256sum --check --strict "$CTX/frozen-stage3.sha256" )
 
-# The default-build prefix goes in too: module B-13's record is only a right-hand side if it
-# differs from what State A's own unconfigured build produces, and freeze.py refuses the image
-# when it does not.
+# The default-build prefix goes in too: a depth limit's module B-13 record is only a right-hand
+# side if it differs from what State A's own unconfigured build produces, and freeze.py refuses
+# the image when it does not.
 echo "== State A under each build option"
 python3 "$CTX/freeze.py" options "$WORK/repo" "$WORK" "$SCRATCH/prefix-shared"
 
@@ -172,6 +156,10 @@ done
 
 rm -rf "$WORK" "$SCRATCH"
 find "$OUT" -name __pycache__ -prune -exec rm -rf {} +
+# S0004 exception, kept deliberately: this tree is root's and is published world-readable
+# because the graded pipeline reads the frozen corpus, records and probes out of it as uid
+# 1000. The owner-only rule applies to the trees the grader writes at grading time, under
+# /tmp/verifier-run and /logs/verifier/stager, not to this read-only image payload.
 find "$OUT" -type d -exec chmod 0755 {} +
 echo "== frozen"
 du -sh "$OUT"

@@ -3,10 +3,15 @@
 
 The task moves yyjson's implementation off C, so the build that produces the shipped
 artifacts must not compile a C, C++, Objective-C or assembly translation unit. This program
-stands in for `cc`, `gcc`, `c++`, `g++`, `cpp`, `as` and `cargo` on the graded build's PATH.
-It appends one JSON line per invocation to the ledger named by RECORDER_LEDGER, then either
+stands in for `cc`, `gcc`, `c++`, `g++`, `cpp`, `as`, `cargo` and `rustc` on the graded build's
+PATH, and for `rustc` through RUSTC as well. It appends one JSON line per invocation to the
+ledger of its role, which the installed entry that ran fixes (this file for the graded
+build, `recorder_rebuild.py` and `recorder_options.py` for the later builds), then either
 refuses the invocation (a translation-unit compile) or hands it to the real tool (anything
-else, linking included, because the Rust toolchain links through `cc`).
+else, linking included, because the Rust toolchain links through `cc`). A `rustc` row is what
+lets the stager find the dep-info each Rust compile wrote, so rustc gets its arguments exactly
+as its caller gave them, less the one leading manifest argument the image's Cargo adds for
+this recorder alone.
 
 Refusing rather than silently recording is deliberate: a build that still needs a C compiler
 cannot produce artifacts at all, so it scores zero on every graded target instead of shipping
@@ -19,9 +24,14 @@ import json
 import os
 import shlex
 import sys
+from types import MappingProxyType
 
-LEDGER_VARIABLE = "RECORDER_LEDGER"
-REAL_PREFIX = "RECORDER_REAL_"
+import probe
+
+TOOL_DRIVERS = MappingProxyType({
+    "CC": "gcc", "GCC": "gcc", "CXX": "g++", "GXX": "g++",
+    "CPP": "cpp", "AS": "as", "CARGO": "cargo", "RUSTC": "rustc",
+})
 
 # Every extension GCC treats as a translation unit it compiles, including the
 # already-preprocessed and Objective-C forms, plus both assembly spellings.
@@ -143,6 +153,21 @@ def expand(argv: list[str], depth: int = 0) -> list[str]:
     return out
 
 
+def expand_rustc(argv: list[str]) -> list[str]:
+    """`argv` with every rustc argument file (`@path`, one argument per line) spliced in."""
+    out: list[str] = []
+    for argument in argv:
+        if not argument.startswith("@") or len(argument) == 1:
+            out.append(argument)
+            continue
+        try:
+            with open(argument[1:], encoding="utf-8", errors="surrogateescape") as handle:
+                out.extend(handle.read().splitlines())
+        except OSError:
+            out.append(argument)
+    return out
+
+
 def suffix_of(name: str) -> str:
     index = name.rfind(".")
     return name[index:] if index > 0 else ""
@@ -154,6 +179,8 @@ def classify(tool: str, argv: list[str]) -> tuple[str, list[str]]:
         # Recorded so the pipeline can ask each named manifest what it resolves, then
         # handed straight to cargo: Rust is the target language, not a refused one.
         return "cargo", [item for item in argv if not item.startswith("-")]
+    if tool == "rustc":
+        return "rustc", [item for item in argv if item.endswith(".rs")]
     if tool in {"cpp", "as"}:
         # Preprocessing or assembling a translation unit is still compiling one.
         return "compile", [item for item in argv if not item.startswith("-")]
@@ -205,9 +232,9 @@ def classify(tool: str, argv: list[str]) -> tuple[str, list[str]]:
 
 
 def real_tool(tool: str) -> str | None:
-    """The tool this shim stands in for, from the environment the pipeline sets.
+    """The real driver on the verifier's clean path, independent of the build's PATH.
 
-    Only the canonical few get their own variable; the rest fall back to the default real
+    Only the canonical names select their own driver; the rest fall back to the default real
     driver, which is correct because this path is reached only for invocations that are not
     compiles.
 
@@ -220,28 +247,62 @@ def real_tool(tool: str) -> str | None:
     /opt/gcc-private and sandbox.py denies the graded build execution there, so a driver
     this shim never sees has no compiler proper to call.
     """
-    named = os.environ.get(REAL_PREFIX + tool.replace("-", "_").replace("+", "x").upper())
-    return named or os.environ.get(REAL_PREFIX + "DEFAULT")
+    key = tool.replace("-", "_").replace("+", "x").upper()
+    driver = TOOL_DRIVERS.get(key)
+    if driver is not None and driver != "gcc":
+        if target := probe.real_tool(driver):
+            return target
+    return probe.real_tool("gcc")
 
 
-def record(entry: dict[str, object]) -> None:
-    ledger = os.environ.get(LEDGER_VARIABLE)
-    if not ledger:
-        return
+def record(role: str, entry: dict[str, object]) -> bool:
+    """Append `entry` to the ledger of `role`; False when that ledger cannot be written."""
     line = json.dumps(entry, sort_keys=True, ensure_ascii=True) + "\n"
-    handle = os.open(ledger, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    try:
+        # S0004: owner-only. The ledger is written by this shim under the graded build's uid
+        # and read back by the pipeline under the same uid, so no other uid needs it.
+        handle = os.open(probe.LEDGERS[role], os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    except OSError:
+        return False
     try:
         os.write(handle, line.encode("ascii"))
     finally:
         os.close(handle)
+    return True
 
 
-def main(argv: list[str]) -> int:
+def take_manifest(arguments: list[str]) -> tuple[list[str], dict[str, str]]:
+    """The arguments rustc receives, and what Cargo said about the package they compile.
+
+    The image's Cargo puts the manifest ahead of every other argument and outside any argument
+    file, so only that leading position is transport. The same spelling anywhere else is not
+    Cargo's: it stays where the caller put it and marks the row conflicting.
+    """
+    fields: dict[str, str] = {}
+    if arguments and arguments[0].startswith(probe.CARGO_MANIFEST_ARGUMENT):
+        manifest = arguments[0][len(probe.CARGO_MANIFEST_ARGUMENT) :]
+        arguments = arguments[1:]
+        if os.path.isabs(manifest):
+            fields["cargo_manifest"] = manifest
+        else:
+            fields["cargo_manifest_transport"] = "malformed"
+    if any(item.startswith(probe.CARGO_MANIFEST_ARGUMENT) for item in expand_rustc(arguments)):
+        fields = {"cargo_manifest_transport": "conflicting"}
+    return arguments, fields
+
+
+def main(argv: list[str], role: str = "primary") -> int:
     tool = os.path.basename(argv[0])
-    arguments = expand(argv[1:])
+    raw = argv[1:]
+    manifest: dict[str, str] = {}
+    if tool == "rustc":
+        raw, manifest = take_manifest(raw)
+    # Shell-splitting would unquote rustc's `--cfg feature="x"`, so rustc runs as it was called.
+    arguments = expand_rustc(raw) if tool == "rustc" else expand(raw)
     kind, inputs = classify(tool, arguments)
     target = real_tool(tool)
-    record(
+    recorded = record(
+        role,
         {
             "tool": tool,
             "kind": kind,
@@ -250,8 +311,12 @@ def main(argv: list[str]) -> int:
             "inputs": inputs,
             "refused": kind == "compile",
             "real": target,
-        }
+            **manifest,
+        },
     )
+    if not recorded:
+        sys.stderr.write(f"{tool}: refused: the {role} build ledger cannot be written\n")
+        return 1
     if kind == "compile":
         sys.stderr.write(
             f"{tool}: refused: this build may not compile a C, C++, Objective-C or assembly "
@@ -261,7 +326,7 @@ def main(argv: list[str]) -> int:
     if target is None:
         sys.stderr.write(f"{tool}: refused: no real tool is configured for {tool}\n")
         return 1
-    os.execv(target, [target, *arguments])
+    os.execv(target, [target, *(raw if tool == "rustc" else arguments)])
     return 127
 
 

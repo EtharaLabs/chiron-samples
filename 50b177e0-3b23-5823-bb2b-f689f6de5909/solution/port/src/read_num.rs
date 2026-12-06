@@ -1,16 +1,16 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - read_num.rs
  *
  * Owns yyjson.c 3251-3394 (`read_num_raw`, `return_raw`, `read_num_hex`) and
- * 3603-4695 (bigint, diy_fp, number reader; the fast floating-point path only,
- * since `YYJSON_DISABLE_FAST_FP_CONV` is 0, so the `read_num` at yyjson.c:3855
- * is the active definition and the strtod fallback at 4490 is not built).
+ * 3603-4695 (bigint, diy_fp and both number readers: the fast floating-point
+ * `read_num` at yyjson.c:3855 and, under the `disable_fast_fp_conv` feature
+ * that `YYJSON_DISABLE_FAST_FP_CONV` selects, the strtod one at 4490).
  *
  * No exported symbol belongs to this module. It owns one cross-module
  * interface, `read_num`, whose signature is fixed by CONVENTIONS.md and must
@@ -37,7 +37,7 @@ use crate::types::{
     YYJSON_TAG_BIT, YYJSON_TYPE_NUM, YYJSON_TYPE_RAW, yyjson_read_flag,
     yyjson_val,
 };
-use crate::util::{
+use crate::utils::{
     F64_BITS, F64_BITS_INF, F64_EXP_BIAS, F64_EXP_MASK, F64_MAX_BIN_EXP,
     F64_MAX_DEC_DIG, F64_MAX_DEC_EXP, F64_MIN_BIN_EXP, F64_MIN_DEC_EXP,
     F64_POW10_MAX_EXACT_EXP, F64_SIG_BITS, F64_SIG_FULL_BITS, F64_SIG_MASK,
@@ -76,7 +76,7 @@ pub(crate) unsafe fn read_num_raw(ptr: *mut *mut u8, pre: *mut *mut u8,
             () => {{
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
                 **pre = b'\0';
                 *pre = cur;
                 *end = cur;
@@ -232,7 +232,7 @@ pub(crate) unsafe fn read_num_hex(ptr: *mut *mut u8, pre: *mut *mut u8,
                 **pre = b'\0';
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
                 *pre = cur;
                 *end = cur;
                 return true;
@@ -240,7 +240,7 @@ pub(crate) unsafe fn read_num_hex(ptr: *mut *mut u8, pre: *mut *mut u8,
         }
 
         (*val).tag = YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
-        (*val).uni.u64_ = if sign { (!sig).wrapping_add(1) } else { sig };
+        (*val).uni.u64 = if sign { (!sig).wrapping_add(1) } else { sig };
         *end = cur.add(i as usize);
         true
     }
@@ -590,6 +590,7 @@ enum St {
 
  Called by reader.rs and incr.rs.
  */
+#[cfg(not(feature = "disable_fast_fp_conv"))]
 #[inline(never)]
 pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
                               flg: yyjson_read_flag, val: *mut yyjson_val,
@@ -624,7 +625,7 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
             () => {{
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
-                (*val).uni.u64_ = 0;
+                (*val).uni.u64 = 0;
                 *end = cur;
                 return true;
             }};
@@ -634,7 +635,7 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: u64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
-                (*val).uni.u64_ =
+                (*val).uni.u64 =
                     if sign { (!v).wrapping_add(1) } else { v };
                 *end = cur;
                 return true;
@@ -645,7 +646,7 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: f64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
-                (*val).uni.f64_ = if sign { -v } else { v };
+                (*val).uni.f64 = if sign { -v } else { v };
                 *end = cur;
                 return true;
             }};
@@ -655,7 +656,7 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: u64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
-                (*val).uni.u64_ = ((sign as u64) << 63) | v;
+                (*val).uni.u64 = ((sign as u64) << 63) | v;
                 *end = cur;
                 return true;
             }};
@@ -666,7 +667,7 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
                 **pre = b'\0';
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
                 *pre = cur;
                 *end = cur;
                 return true;
@@ -850,6 +851,265 @@ pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
 }
 
 /**
+ yyjson.c:4490
+ Read a JSON number with libc's strtod(): the reader YYJSON_DISABLE_FAST_FP_CONV
+ builds in place of the one above, with the same interface.
+ */
+#[cfg(feature = "disable_fast_fp_conv")]
+#[inline(never)]
+pub(crate) unsafe fn read_num(ptr: *mut *mut u8, pre: *mut *mut u8,
+                              flg: yyjson_read_flag, val: *mut yyjson_val,
+                              msg: *mut *const c_char) -> bool {
+    unsafe {
+        let mut sig: u64;
+        let mut num: u64;
+        let hdr: *mut u8 = *ptr;
+        let mut cur: *mut u8 = *ptr;
+        let end: *mut *mut u8 = ptr;
+        let mut dot: *mut u8 = core::ptr::null_mut();
+        let mut f64_end: *mut c_char = core::ptr::null_mut();
+        let sign: bool;
+
+        macro_rules! return_err {
+            ($pos:expr, $m:expr) => {{
+                *msg = $m.as_ptr() as *const c_char;
+                *end = $pos;
+                return false;
+            }};
+        }
+        macro_rules! return_0 {
+            () => {{
+                (*val).tag =
+                    YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
+                (*val).uni.u64 = 0;
+                *end = cur;
+                return true;
+            }};
+        }
+        macro_rules! return_i64 {
+            ($v:expr) => {{
+                let v: u64 = $v;
+                (*val).tag =
+                    YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
+                (*val).uni.u64 =
+                    if sign { (!v).wrapping_add(1) } else { v };
+                *end = cur;
+                return true;
+            }};
+        }
+        macro_rules! return_f64 {
+            ($v:expr) => {{
+                let v: f64 = $v;
+                (*val).tag =
+                    YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
+                (*val).uni.f64 = if sign { -v } else { v };
+                *end = cur;
+                return true;
+            }};
+        }
+        macro_rules! return_f64_bin {
+            ($v:expr) => {{
+                let v: u64 = $v;
+                (*val).tag =
+                    YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
+                (*val).uni.u64 = ((sign as u64) << 63) | v;
+                *end = cur;
+                return true;
+            }};
+        }
+        macro_rules! return_raw {
+            () => {{
+                **pre = b'\0';
+                (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
+                    | YYJSON_TYPE_RAW as u64;
+                (*val).uni.str = hdr as *const c_char;
+                *pre = cur;
+                *end = cur;
+                return true;
+            }};
+        }
+        macro_rules! return_inf {
+            () => {{
+                /* has_flg(BIGNUM_AS_RAW) */
+                if has_rflag(flg, YYJSON_READ_BIGNUM_AS_RAW, false) {
+                    return_raw!();
+                }
+                /* has_allow(INF_AND_NAN) */
+                if has_rflag(flg, YYJSON_READ_ALLOW_INF_AND_NAN, true) {
+                    return_f64_bin!(F64_BITS_INF);
+                }
+                return_err!(hdr, c"number is infinity when parsed as double");
+            }};
+        }
+
+        /* read number as raw string if has `YYJSON_READ_NUMBER_AS_RAW` flag */
+        if has_rflag(flg, YYJSON_READ_NUMBER_AS_RAW, false) {
+            return read_num_raw(ptr, pre, flg, val, msg);
+        }
+
+        sign = *hdr == b'-';
+        cur = cur.add(sign as usize);
+        sig = (*cur).wrapping_sub(b'0') as u64;
+
+        'read_double: {
+            /* read first digit, check leading zero */
+            while !char_is_digit(*cur) {
+                /* has_allow(EXT_NUMBER) */
+                if has_rflag(flg, YYJSON_READ_ALLOW_EXT_NUMBER, true) {
+                    if *cur == b'+' && cur == hdr {
+                        /* leading `+` sign */
+                        cur = cur.add(1);
+                        sig = (*cur).wrapping_sub(b'0') as u64;
+                        continue;
+                    }
+                    if *cur == b'.' && crate::utils::char_is_num(*cur.add(1)) {
+                        /* no integer part, e.g. '.123' */
+                        break 'read_double;
+                    }
+                }
+                /* has_allow(INF_AND_NAN) */
+                if has_rflag(flg, YYJSON_READ_ALLOW_INF_AND_NAN, true)
+                    && read_inf_or_nan(ptr, pre, flg, val)
+                {
+                    return true;
+                }
+                return_err!(cur, c"no digit after sign");
+            }
+            if *cur == b'0' {
+                cur = cur.add(1);
+                if char_is_digit(*cur) {
+                    return_err!(cur.sub(1),
+                                c"number with leading zero is not allowed");
+                }
+                if !char_is_fp(*cur) {
+                    /* has_allow(EXT_NUMBER) */
+                    if has_rflag(flg, YYJSON_READ_ALLOW_EXT_NUMBER, true)
+                        && (*cur == b'x' || *cur == b'X')
+                    {
+                        /* hex integer */
+                        return read_num_hex(ptr, pre, flg, val, msg);
+                    }
+                    return_0!();
+                }
+                break 'read_double;
+            }
+
+            /* read continuous digits, up to 19 characters */
+            'intg_end: {
+                let mut i: usize = 1;
+                while i <= 18 {
+                    num = (*cur.add(i)).wrapping_sub(b'0') as u64;
+                    if num <= 9 {
+                        sig = num + sig * 10;
+                    } else {
+                        cur = cur.add(i);
+                        break 'intg_end;
+                    }
+                    i += 1;
+                }
+                /* here are 19 continuous digits, skip them */
+                cur = cur.add(19);
+                if char_is_digit(*cur) && !char_is_digit_or_fp(*cur.add(1)) {
+                    /* this number is an integer consisting of 20 digits */
+                    num = (*cur - b'0') as u64;
+                    if sig < U64_MAX / 10
+                        || (sig == U64_MAX / 10 && num <= U64_MAX % 10)
+                    {
+                        sig = num + sig * 10;
+                        cur = cur.add(1);
+                        if sign {
+                            /* has_flg(BIGNUM_AS_RAW) */
+                            if has_rflag(flg, YYJSON_READ_BIGNUM_AS_RAW, false) {
+                                return_raw!();
+                            }
+                            return_f64!(unsafe_yyjson_u64_to_f64(sig));
+                        }
+                        return_i64!(sig);
+                    }
+                }
+            }
+
+            /* intg_end: continuous digits ended */
+            if !char_is_digit_or_fp(*cur) {
+                /* this number is an integer consisting of 1 to 19 digits */
+                if sign && sig > (1u64 << 63) {
+                    /* has_flg(BIGNUM_AS_RAW) */
+                    if has_rflag(flg, YYJSON_READ_BIGNUM_AS_RAW, false) {
+                        return_raw!();
+                    }
+                    return_f64!(unsafe_yyjson_u64_to_f64(sig));
+                }
+                return_i64!(sig);
+            }
+        }
+
+        /* read_double: this number should be read as double */
+        while char_is_digit(*cur) {
+            cur = cur.add(1);
+        }
+        /* has_flg(BIGNUM_AS_RAW) */
+        if !char_is_fp(*cur) && has_rflag(flg, YYJSON_READ_BIGNUM_AS_RAW, false) {
+            return_raw!(); /* it's a large integer */
+        }
+        if *cur == b'.' {
+            /* skip fraction part */
+            dot = cur;
+            cur = cur.add(1);
+            if char_is_digit(*cur) {
+                cur = cur.add(1);
+                while char_is_digit(*cur) {
+                    cur = cur.add(1);
+                }
+            } else if !has_rflag(flg, YYJSON_READ_ALLOW_EXT_NUMBER, true) {
+                return_err!(cur, c"no digit after decimal point");
+            }
+        }
+        if char_is_exp(*cur) {
+            /* skip exponent part */
+            cur = cur.add(1 + char_is_sign(*cur.add(1)) as usize);
+            if !char_is_digit(*cur) {
+                return_err!(cur, c"no digit after exponent sign");
+            }
+            cur = cur.add(1);
+            while char_is_digit(*cur) {
+                cur = cur.add(1);
+            }
+        }
+
+        /* strtod()'s decimal point is the locale's, which is ',' in some, so
+           a parse that stops short is retried with ',' in the '.' position
+           (yyjson.c:4648-4673). */
+        (*val).uni.f64 = crate::ffi::strtod(hdr as *const c_char, &mut f64_end);
+        if f64_end as *mut u8 != cur {
+            let cut: bool = *cur == b',';
+            if cut {
+                *cur = b' ';
+            }
+            if !dot.is_null() {
+                *dot = b',';
+            }
+            (*val).uni.f64 =
+                crate::ffi::strtod(hdr as *const c_char, &mut f64_end);
+            if cut {
+                *cur = b',';
+            }
+            if !dot.is_null() {
+                *dot = b'.';
+            }
+            if f64_end as *mut u8 != cur {
+                return_err!(hdr, c"strtod() failed to parse the number");
+            }
+        }
+        if crate::utils::f64_is_inf((*val).uni.f64) {
+            return_inf!();
+        }
+        (*val).tag = YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
+        *end = cur;
+        true
+    }
+}
+
+/**
  The `digi_*` label graph of yyjson.c:4014-4484, driven by an explicit state
  machine. `read_num` enters it with the state matching the C `goto` it took;
  every local the labels read is passed in with its value at that point
@@ -890,7 +1150,7 @@ unsafe fn read_num_tail(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: u64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | (((sign as u8) << 3) as u64);
-                (*val).uni.u64_ =
+                (*val).uni.u64 =
                     if sign { (!v).wrapping_add(1) } else { v };
                 *end = cur;
                 return true;
@@ -901,7 +1161,7 @@ unsafe fn read_num_tail(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: f64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
-                (*val).uni.f64_ = if sign { -v } else { v };
+                (*val).uni.f64 = if sign { -v } else { v };
                 *end = cur;
                 return true;
             }};
@@ -911,7 +1171,7 @@ unsafe fn read_num_tail(ptr: *mut *mut u8, pre: *mut *mut u8,
                 let v: u64 = $v;
                 (*val).tag =
                     YYJSON_TYPE_NUM as u64 | YYJSON_SUBTYPE_REAL as u64;
-                (*val).uni.u64_ = ((sign as u64) << 63) | v;
+                (*val).uni.u64 = ((sign as u64) << 63) | v;
                 *end = cur;
                 return true;
             }};
@@ -921,7 +1181,7 @@ unsafe fn read_num_tail(ptr: *mut *mut u8, pre: *mut *mut u8,
                 **pre = b'\0';
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
                 *pre = cur;
                 *end = cur;
                 return true;

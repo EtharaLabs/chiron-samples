@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - value.rs
  *
@@ -23,7 +23,7 @@
 use crate::ffi::{self, c_char, c_void};
 use crate::types::*;
 
-use crate::alloc::YYJSON_DEFAULT_ALC;
+use crate::alloc::{YYJSON_DEFAULT_ALC, alc_free, alc_malloc};
 use crate::hdr::{
     unsafe_yyjson_get_first, unsafe_yyjson_get_len, unsafe_yyjson_get_next,
     unsafe_yyjson_get_str, unsafe_yyjson_get_subtype, unsafe_yyjson_get_type,
@@ -31,7 +31,7 @@ use crate::hdr::{
     yyjson_mut_obj_iter_getn, yyjson_mut_obj_iter_init, yyjson_obj_iter_getn,
     yyjson_obj_iter_init,
 };
-use crate::util::{
+use crate::utils::{
     is_utf8_bom, size_align_up, yyjson_max, yyjson_min,
     USIZE_MAX, YYJSON_MUT_DOC_STR_POOL_INIT_SIZE,
     YYJSON_MUT_DOC_STR_POOL_MAX_SIZE, YYJSON_MUT_DOC_VAL_POOL_INIT_SIZE,
@@ -54,7 +54,7 @@ pub(crate) unsafe fn unsafe_yyjson_str_pool_release(pool: *mut yyjson_str_pool,
         let mut next: *mut yyjson_str_chunk;
         while !chunk.is_null() {
             next = (*chunk).next;
-            ((*alc).free.unwrap_unchecked())((*alc).ctx, chunk as *mut c_void);
+            alc_free((*alc).free, (*alc).ctx, chunk as *mut c_void);
             chunk = next;
         }
     }
@@ -69,7 +69,7 @@ pub(crate) unsafe fn unsafe_yyjson_val_pool_release(pool: *mut yyjson_val_pool,
         let mut next: *mut yyjson_val_chunk;
         while !chunk.is_null() {
             next = (*chunk).next;
-            ((*alc).free.unwrap_unchecked())((*alc).ctx, chunk as *mut c_void);
+            alc_free((*alc).free, (*alc).ctx, chunk as *mut c_void);
             chunk = next;
         }
     }
@@ -100,7 +100,7 @@ pub unsafe extern "C" fn unsafe_yyjson_str_pool_grow(
         }
         size = len.wrapping_add(size_of::<yyjson_str_chunk>());
         size = yyjson_max((*pool).chunk_size, size);
-        chunk = ((*alc).malloc.unwrap_unchecked())((*alc).ctx, size)
+        chunk = alc_malloc((*alc).malloc, (*alc).ctx, size)
             as *mut yyjson_str_chunk;
         if chunk.is_null() {
             return false;
@@ -146,7 +146,7 @@ pub unsafe extern "C" fn unsafe_yyjson_val_pool_grow(
         }
         size = count.wrapping_add(1).wrapping_mul(size_of::<yyjson_mut_val>());
         size = yyjson_max((*pool).chunk_size, size);
-        chunk = ((*alc).malloc.unwrap_unchecked())((*alc).ctx, size)
+        chunk = alc_malloc((*alc).malloc, (*alc).ctx, size)
             as *mut yyjson_val_chunk;
         if chunk.is_null() {
             return false;
@@ -229,7 +229,7 @@ pub unsafe extern "C" fn yyjson_mut_doc_free(doc: *mut yyjson_mut_doc) {
                                            &raw mut alc);
             unsafe_yyjson_val_pool_release(&raw mut (*doc).val_pool,
                                            &raw mut alc);
-            (alc.free.unwrap_unchecked())(alc.ctx, doc as *mut c_void);
+            alc_free(alc.free, alc.ctx, doc as *mut c_void);
         }
     }
 }
@@ -248,7 +248,7 @@ pub unsafe extern "C" fn yyjson_mut_doc_new(alc: *const yyjson_alc)
         if alc.is_null() {
             alc = &raw const def;
         }
-        doc = ((*alc).malloc.unwrap_unchecked())(
+        doc = alc_malloc((*alc).malloc,
             (*alc).ctx, size_of::<yyjson_mut_doc>()) as *mut yyjson_mut_doc;
         if doc.is_null() {
             return null_mut();
@@ -367,18 +367,24 @@ pub unsafe extern "C" fn yyjson_val_mut_copy(doc: *mut yyjson_mut_doc,
         m_val = m_vals;
 
         while i_val < i_end {
-            let type_ = unsafe_yyjson_get_type(i_val as *mut c_void);
+            let typ = unsafe_yyjson_get_type(i_val as *mut c_void);
             (*m_val).tag = (*i_val).tag;
-            (*m_val).uni.u64_ = (*i_val).uni.u64_;
-            if type_ == YYJSON_TYPE_STR || type_ == YYJSON_TYPE_RAW {
-                let str_ = (*i_val).uni.str_;
+            if typ == YYJSON_TYPE_NULL || typ == YYJSON_TYPE_BOOL {
+                /* Null and booleans have no payload, and the reader never writes
+                 * one, so there is nothing to copy. */
+                (*m_val).uni.u64 = 0;
+            } else {
+                (*m_val).uni = (*i_val).uni;
+            }
+            if typ == YYJSON_TYPE_STR || typ == YYJSON_TYPE_RAW {
+                let str = (*i_val).uni.str;
                 let str_len = unsafe_yyjson_get_len(i_val as *mut c_void);
-                (*m_val).uni.str_ =
-                    unsafe_yyjson_mut_strncpy(m_doc, str_ as *mut u8, str_len);
-                if (*m_val).uni.str_.is_null() {
+                (*m_val).uni.str =
+                    unsafe_yyjson_mut_strncpy(m_doc, str as *mut u8, str_len);
+                if (*m_val).uni.str.is_null() {
                     return null_mut();
                 }
-            } else if type_ == YYJSON_TYPE_ARR {
+            } else if typ == YYJSON_TYPE_ARR {
                 let mut len = unsafe_yyjson_get_len(i_val as *mut c_void);
                 if len > 0 {
                     let mut ii_val: *mut yyjson_val = i_val.add(1);
@@ -398,7 +404,7 @@ pub unsafe extern "C" fn yyjson_val_mut_copy(doc: *mut yyjson_mut_doc,
                     (*mm_val).next = mm_ctn.add(1);
                     (*mm_ctn).uni.ptr = mm_val as *mut c_void;
                 }
-            } else if type_ == YYJSON_TYPE_OBJ {
+            } else if typ == YYJSON_TYPE_OBJ {
                 let mut len = unsafe_yyjson_get_len(i_val as *mut c_void);
                 if len > 0 {
                     let mut ii_key: *mut yyjson_val = i_val.add(1);
@@ -476,16 +482,20 @@ pub(crate) unsafe fn unsafe_yyjson_mut_val_mut_copy(
                 }
             }
             YYJSON_TYPE_RAW | YYJSON_TYPE_STR => {
-                let str_ = (*m_vals).uni.str_;
+                let str = (*m_vals).uni.str;
                 let str_len = unsafe_yyjson_get_len(m_vals as *mut c_void);
-                (*m_val).uni.str_ =
-                    unsafe_yyjson_mut_strncpy(m_doc, str_ as *mut u8, str_len);
-                if (*m_val).uni.str_.is_null() {
+                (*m_val).uni.str =
+                    unsafe_yyjson_mut_strncpy(m_doc, str as *mut u8, str_len);
+                if (*m_val).uni.str.is_null() {
                     return null_mut();
                 }
             }
-            _ => {
+            YYJSON_TYPE_NUM => {
                 (*m_val).uni = (*m_vals).uni;
+            }
+            _ => {
+                /* Null and booleans have no payload to copy. */
+                (*m_val).uni.u64 = 0;
             }
         }
         m_val
@@ -513,38 +523,59 @@ pub unsafe extern "C" fn yyjson_mut_val_mut_copy(doc: *mut yyjson_mut_doc,
  *============================================================================*/
 
 /** Count the number of values and the total length of the strings.
-    yyjson.c:2837 */
+    yyjson.c:2837. Values may share one string, so the string total can exceed what
+    memory holds; it is summed with overflow checks, where yyjson.c's unchecked sum
+    would size the string pool short. Returns false when the total overflows. */
 #[inline]
 pub(crate) unsafe fn yyjson_mut_stat(val: *mut yyjson_mut_val,
                                      val_sum: *mut usize,
-                                     str_sum: *mut usize) {
+                                     str_sum: *mut usize) -> bool {
     unsafe {
-        let type_ = unsafe_yyjson_get_type(val as *mut c_void);
+        let typ = unsafe_yyjson_get_type(val as *mut c_void);
         *val_sum = (*val_sum).wrapping_add(1);
-        if type_ == YYJSON_TYPE_ARR || type_ == YYJSON_TYPE_OBJ {
-            let mut child = (*val).uni.ptr as *mut yyjson_mut_val;
+        if typ == YYJSON_TYPE_ARR || typ == YYJSON_TYPE_OBJ {
             let mut len = unsafe_yyjson_get_len(val as *mut c_void);
+            /* An empty container's payload is never written (the header's
+               constructors set only the tag), so it is read only when there are
+               children; yyjson.c reads it first. */
+            let mut child = if len != 0 {
+                (*val).uni.ptr as *mut yyjson_mut_val
+            } else {
+                null_mut()
+            };
             let mut i: usize;
-            len = len.wrapping_shl((type_ == YYJSON_TYPE_OBJ) as u32);
+            len = len.wrapping_shl((typ == YYJSON_TYPE_OBJ) as u32);
             *val_sum = (*val_sum).wrapping_add(len);
             i = 0;
             while i < len {
                 let stype = unsafe_yyjson_get_type(child as *mut c_void);
                 if stype == YYJSON_TYPE_STR || stype == YYJSON_TYPE_RAW {
-                    *str_sum = (*str_sum).wrapping_add(
-                        unsafe_yyjson_get_len(child as *mut c_void)
-                            .wrapping_add(1));
+                    match (*str_sum)
+                        .checked_add(unsafe_yyjson_get_len(child as *mut c_void))
+                        .and_then(|sum| sum.checked_add(1))
+                    {
+                        Some(sum) => *str_sum = sum,
+                        None => return false,
+                    }
                 } else if stype == YYJSON_TYPE_ARR || stype == YYJSON_TYPE_OBJ {
-                    yyjson_mut_stat(child, val_sum, str_sum);
+                    if !yyjson_mut_stat(child, val_sum, str_sum) {
+                        return false;
+                    }
                     *val_sum = (*val_sum).wrapping_sub(1);
                 }
                 child = (*child).next;
                 i = i.wrapping_add(1);
             }
-        } else if type_ == YYJSON_TYPE_STR || type_ == YYJSON_TYPE_RAW {
-            *str_sum = (*str_sum).wrapping_add(
-                unsafe_yyjson_get_len(val as *mut c_void).wrapping_add(1));
+        } else if typ == YYJSON_TYPE_STR || typ == YYJSON_TYPE_RAW {
+            match (*str_sum)
+                .checked_add(unsafe_yyjson_get_len(val as *mut c_void))
+                .and_then(|sum| sum.checked_add(1))
+            {
+                Some(sum) => *str_sum = sum,
+                None => return false,
+            }
         }
+        true
     }
 }
 
@@ -556,13 +587,18 @@ pub(crate) unsafe fn yyjson_imut_copy(val_ptr: *mut *mut yyjson_val,
                                       mval: *mut yyjson_mut_val) -> usize {
     unsafe {
         let val: *mut yyjson_val = *val_ptr;
-        let type_ = unsafe_yyjson_get_type(mval as *mut c_void);
-        if type_ == YYJSON_TYPE_ARR || type_ == YYJSON_TYPE_OBJ {
-            let mut child = (*mval).uni.ptr as *mut yyjson_mut_val;
+        let typ = unsafe_yyjson_get_type(mval as *mut c_void);
+        if typ == YYJSON_TYPE_ARR || typ == YYJSON_TYPE_OBJ {
             let mut len = unsafe_yyjson_get_len(mval as *mut c_void);
+            /* Read only for a container with children, as in yyjson_mut_stat. */
+            let mut child = if len != 0 {
+                (*mval).uni.ptr as *mut yyjson_mut_val
+            } else {
+                null_mut()
+            };
             let mut i: usize;
             let mut val_sum: usize = 1;
-            if type_ == YYJSON_TYPE_OBJ {
+            if typ == YYJSON_TYPE_OBJ {
                 if len != 0 {
                     child = (*(*child).next).next;
                 }
@@ -583,20 +619,25 @@ pub(crate) unsafe fn yyjson_imut_copy(val_ptr: *mut *mut yyjson_val,
             (*val).tag = (*mval).tag;
             (*val).uni.ofs = val_sum.wrapping_mul(size_of::<yyjson_val>());
             val_sum
-        } else if type_ == YYJSON_TYPE_STR || type_ == YYJSON_TYPE_RAW {
+        } else if typ == YYJSON_TYPE_STR || typ == YYJSON_TYPE_RAW {
             let buf: *mut c_char = *buf_ptr;
             let len = unsafe_yyjson_get_len(mval as *mut c_void);
             ffi::memcpy(buf as *mut c_void,
-                        (*mval).uni.str_ as *const c_void, len);
+                        (*mval).uni.str as *const c_void, len);
             *buf.add(len) = 0;
             (*val).tag = (*mval).tag;
-            (*val).uni.str_ = buf;
+            (*val).uni.str = buf;
             *val_ptr = val.add(1);
             *buf_ptr = buf.add(len).add(1);
             1
         } else {
             (*val).tag = (*mval).tag;
-            (*val).uni = (*mval).uni;
+            if typ == YYJSON_TYPE_NUM {
+                (*val).uni = (*mval).uni;
+            } else {
+                /* Null and booleans have no payload to copy. */
+                (*val).uni.u64 = 0;
+            }
             *val_ptr = val.add(1);
             1
         }
@@ -631,7 +672,6 @@ pub unsafe extern "C" fn yyjson_mut_val_imut_copy(val: *const yyjson_mut_val,
         let mut val_num: usize = 0;
         let mut str_sum: usize = 0;
         let hdr_size: usize;
-        let buf_size: usize;
         let doc: *mut yyjson_doc;
         let mut val_hdr: *mut yyjson_val;
 
@@ -648,14 +688,20 @@ pub unsafe extern "C" fn yyjson_mut_val_imut_copy(val: *const yyjson_mut_val,
         }
 
         /* traverse the input value to get pool size */
-        yyjson_mut_stat(mval, &raw mut val_num, &raw mut str_sum);
+        if !yyjson_mut_stat(mval, &raw mut val_num, &raw mut str_sum) {
+            return null_mut();
+        }
 
         /* create doc and val pool */
         hdr_size = size_align_up(size_of::<yyjson_doc>(),
                                  size_of::<yyjson_val>());
-        buf_size = hdr_size
-            .wrapping_add(val_num.wrapping_mul(size_of::<yyjson_val>()));
-        doc = ((*alc).malloc.unwrap_unchecked())((*alc).ctx, buf_size)
+        let Some(buf_size) = val_num
+            .checked_mul(size_of::<yyjson_val>())
+            .and_then(|size| size.checked_add(hdr_size))
+        else {
+            return null_mut();
+        };
+        doc = alc_malloc((*alc).malloc, (*alc).ctx, buf_size)
             as *mut yyjson_doc;
         if doc.is_null() {
             return null_mut();
@@ -667,12 +713,11 @@ pub unsafe extern "C" fn yyjson_mut_val_imut_copy(val: *const yyjson_mut_val,
 
         /* create str pool */
         if str_sum > 0 {
-            str_hdr = ((*alc).malloc.unwrap_unchecked())((*alc).ctx, str_sum)
+            str_hdr = alc_malloc((*alc).malloc, (*alc).ctx, str_sum)
                 as *mut c_char;
             (*doc).str_pool = str_hdr;
             if str_hdr.is_null() {
-                ((*alc).free.unwrap_unchecked())((*alc).ctx,
-                                                 doc as *mut c_void);
+                alc_free((*alc).free, (*alc).ctx, doc as *mut c_void);
                 return null_mut();
             }
         }
@@ -699,13 +744,13 @@ pub(crate) unsafe fn unsafe_yyjson_num_equals(lhs: *mut c_void,
         let lt = unsafe_yyjson_get_subtype(lhs);
         let rt = unsafe_yyjson_get_subtype(rhs);
         if lt == rt {
-            return (*luni).u64_ == (*runi).u64_;
+            return (*luni).u64 == (*runi).u64;
         }
         if lt == YYJSON_SUBTYPE_SINT && rt == YYJSON_SUBTYPE_UINT {
-            return (*luni).i64_ >= 0 && (*luni).u64_ == (*runi).u64_;
+            return (*luni).i64 >= 0 && (*luni).u64 == (*runi).u64;
         }
         if lt == YYJSON_SUBTYPE_UINT && rt == YYJSON_SUBTYPE_SINT {
-            return (*runi).i64_ >= 0 && (*luni).u64_ == (*runi).u64_;
+            return (*runi).i64 >= 0 && (*luni).u64 == (*runi).u64;
         }
         false
     }
@@ -733,12 +778,21 @@ pub unsafe extern "C" fn unsafe_yyjson_equals(lhs: *const yyjson_val,
     unsafe {
         let mut lhs = lhs as *mut yyjson_val;
         let mut rhs = rhs as *mut yyjson_val;
-        let type_ = unsafe_yyjson_get_type(lhs as *mut c_void);
-        if type_ != unsafe_yyjson_get_type(rhs as *mut c_void) {
+        /* `yyjson_equals` (yyjson.h:5510) rejects a NULL operand before it
+           calls this function, and the recursion below walks a tree that a
+           caller may have built by hand; the same check here keeps a NULL
+           out of the tag read, which in a debug build is a panic. Both
+           operands are non-NULL on every input the header admits, so this
+           changes no result. */
+        if lhs.is_null() || rhs.is_null() {
+            return false;
+        }
+        let typ = unsafe_yyjson_get_type(lhs as *mut c_void);
+        if typ != unsafe_yyjson_get_type(rhs as *mut c_void) {
             return false;
         }
 
-        match type_ {
+        match typ {
             YYJSON_TYPE_OBJ => {
                 let mut len = unsafe_yyjson_get_len(lhs as *mut c_void);
                 if len != unsafe_yyjson_get_len(rhs as *mut c_void) {
@@ -754,7 +808,7 @@ pub unsafe extern "C" fn unsafe_yyjson_equals(lhs: *const yyjson_val,
                         len = len.wrapping_sub(1);
                         rhs = yyjson_obj_iter_getn(
                             &raw mut iter,
-                            (*lhs).uni.str_ as *mut u8,
+                            (*lhs).uni.str as *mut u8,
                             unsafe_yyjson_get_len(lhs as *mut c_void));
                         if rhs.is_null() {
                             return false;
@@ -816,12 +870,17 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_equals(lhs: *const yyjson_mut_val,
     unsafe {
         let mut lhs = lhs as *mut yyjson_mut_val;
         let mut rhs = rhs as *mut yyjson_mut_val;
-        let type_ = unsafe_yyjson_get_type(lhs as *mut c_void);
-        if type_ != unsafe_yyjson_get_type(rhs as *mut c_void) {
+        /* As in `unsafe_yyjson_equals`: `yyjson_mut_equals` (yyjson.h:6071)
+           rejects a NULL operand, and so does the recursion below. */
+        if lhs.is_null() || rhs.is_null() {
+            return false;
+        }
+        let typ = unsafe_yyjson_get_type(lhs as *mut c_void);
+        if typ != unsafe_yyjson_get_type(rhs as *mut c_void) {
             return false;
         }
 
-        match type_ {
+        match typ {
             YYJSON_TYPE_OBJ => {
                 let mut len = unsafe_yyjson_get_len(lhs as *mut c_void);
                 if len != unsafe_yyjson_get_len(rhs as *mut c_void) {
@@ -836,7 +895,7 @@ pub unsafe extern "C" fn unsafe_yyjson_mut_equals(lhs: *const yyjson_mut_val,
                         len = len.wrapping_sub(1);
                         rhs = yyjson_mut_obj_iter_getn(
                             &raw mut iter,
-                            (*lhs).uni.str_ as *mut u8,
+                            (*lhs).uni.str as *mut u8,
                             unsafe_yyjson_get_len(lhs as *mut c_void));
                         if rhs.is_null() {
                             return false;

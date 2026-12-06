@@ -16,31 +16,32 @@ from __future__ import annotations
 import hashlib
 import json
 import lzma
-import os
 import shutil
 import sys
 import urllib.parse
 from pathlib import Path
-from typing import Any
+from types import MappingProxyType
+from typing import IO, Any
 
-import families
 import probe
 import sandbox
 from probe import Run, base_env, run
 
-ROOT = Path(os.environ.get("VERIFIER_ROOT", "/opt/verifier"))
+ROOT = Path(__file__).resolve().parent
 SHIM = ROOT / "shim"
+# One shim directory per recorded build, each linking to the recorder entry of its role, so the
+# ledger a compiler call lands in is decided by which directory the launcher put first.
+SHIMS = MappingProxyType(
+    {"primary": SHIM, "rebuild": ROOT / "shim-rebuild", "options": ROOT / "shim-options"}
+)
 CORPUS = ROOT / "corpus"
 RECORDS = ROOT / "records"
 OBJECTS = ROOT / "obj"
 CONSUMER = ROOT / "consumer"
 STAGE3_CORPUS = ROOT / "stage3" / "corpus"
-# The digests the stage-3 archives were proved against before they were put in an image, copied
-# in from tests/verifier/frozen-stage3.sha256. A family verdict is a comparison against the
-# archive's text rather than against a digest of the whole module, so the archive itself has to
-# be the one this bundle froze: `stage3_expected` reads this file and fails every family of a
-# module whose archive does not match it.
-FROZEN_STAGE3 = ROOT / "frozen-stage3.sha256"
+STAGE3_MAP = ROOT / "stage3-groups.json"
+STAGE3_MAP_SCHEMA = "forge.stage3-groups/v1"
+STAGE3_MOST = 1_000_000
 
 STAGE2_MODULES = ("B-01", "B-02", "B-03", "B-04", "B-05", "B-06", "B-07", "B-08", "B-09", "B-10")
 STAGE3_FAMILIES = ("X-01", "X-02", "X-03", "X-04", "X-05")
@@ -64,20 +65,29 @@ def _xz_text(path: Path) -> str:
 # ------------------------------------------------------------------------- the graded build
 
 
-def build_environment(scratch: Path, ledger: Path) -> dict[str, str] | None:
-    """The submission's build environment: the recorder in front, the real tools behind it."""
-    real = {name: probe.real_tool(name) for name in ("gcc", "g++", "cpp", "as", "cargo")}
-    if real["gcc"] is None or real["cargo"] is None:
+def build_environment(scratch: Path, role: str) -> dict[str, str] | None:
+    """The submission's build environment: the recorder in front, the real tools behind it.
+
+    RUSTC names the recorder as well as PATH does, so every compile cargo runs is in the ledger
+    even where cargo would not look rustc up on PATH. `role` picks the shim directory and with
+    it the ledger; RECORDER_LEDGER still names that ledger so the environment a build sees is
+    unchanged, though the recorder no longer reads it.
+    """
+    real = {name: probe.real_tool(name) for name in ("gcc", "g++", "cpp", "as", "cargo", "rustc")}
+    if real["gcc"] is None or real["cargo"] is None or real["rustc"] is None:
         return None
+    shim = SHIMS[role]
     env = base_env(
-        PATH=f"{SHIM}:{probe.CLEAN_PATH}",
-        CC=str(SHIM / "cc"),
-        CXX=str(SHIM / "c++"),
-        RECORDER_LEDGER=str(ledger),
+        PATH=f"{shim}:{probe.CLEAN_PATH}",
+        CC=str(shim / "cc"),
+        CXX=str(shim / "c++"),
+        RUSTC=str(shim / "rustc"),
+        RECORDER_LEDGER=str(probe.LEDGERS[role]),
         RECORDER_REAL_DEFAULT=str(real["gcc"]),
         RECORDER_REAL_CC=str(real["gcc"]),
         RECORDER_REAL_GCC=str(real["gcc"]),
         RECORDER_REAL_CARGO=str(real["cargo"]),
+        RECORDER_REAL_RUSTC=str(real["rustc"]),
         CARGO_NET_OFFLINE="true",
         CARGO_HOME=str(scratch / "cargo-home"),
         HOME=str(scratch / "home"),
@@ -202,7 +212,9 @@ def replay(
         output = where / f"{name}.txt"
         temporary = where / f"tmp-{name}"
         shutil.rmtree(temporary, ignore_errors=True)
-        temporary.mkdir(parents=True, exist_ok=True)
+        # S0004: owner-only. This is the harness's own scratch directory and the harness
+        # runs under this uid, so nothing else reads it.
+        temporary.mkdir(mode=0o700, parents=True, exist_ok=True)
         result = run(
             [str(binary), name, str(corpus), str(output), str(temporary)],
             cwd=where,
@@ -214,157 +226,6 @@ def replay(
             continue
         outcome[name] = probe.sha256_file(output) == frozen_digests.get(name)
     return outcome
-
-
-# ------------------------------------------------------------- stage 3: the family verdicts
-
-
-def frozen_stage3_digests() -> dict[str, str]:
-    """The decompressed sha256 of each stage-3 archive, as the image froze it.
-
-    Read from FROZEN_STAGE3 in `sha256sum` format. An unreadable or empty file returns an empty
-    mapping, which fails every family closed: a family verdict compares record text against the
-    archive, and an archive this cannot authenticate is not evidence of anything.
-    """
-    digests: dict[str, str] = {}
-    try:
-        text = FROZEN_STAGE3.read_text(encoding="ascii")
-    except OSError:
-        return digests
-    for line in text.splitlines():
-        parts = line.split()
-        if len(parts) != 2 or len(parts[0]) != 64:
-            continue
-        digests[Path(parts[1]).stem] = parts[0].lower()
-    return digests
-
-
-def _archive_digest(archive: Path) -> str | None:
-    """The sha256 of an archive's decompressed text, streamed, or None if it cannot be read."""
-    digest = hashlib.sha256()
-    try:
-        with lzma.open(archive, "rb") as handle:
-            while True:
-                chunk = handle.read(1 << 20)
-                if not chunk:
-                    break
-                digest.update(chunk)
-    except (OSError, lzma.LZMAError):
-        return None
-    return digest.hexdigest()
-
-
-def stage3_expected(module: str, archive: Path, frozen: dict[str, str]) -> dict[str, list[str]] | None:
-    """State A's record lines for one module, split per family, or None on a failed check.
-
-    The archive is authenticated first and the check is fail-closed in both directions: a
-    module with no frozen digest, an archive that cannot be decompressed, a digest that does
-    not match, and a stream carrying a case no family of this module covers all return None,
-    and the caller fails every family of the module. None of those is a thing a submission did,
-    and none of them is a thing to credit it for either.
-    """
-    want = frozen.get(module)
-    if not want:
-        return None
-    actual = _archive_digest(archive)
-    if actual is None or actual != want:
-        return None
-    try:
-        with lzma.open(archive, "rt", encoding="utf-8", errors="replace") as handle:
-            buckets, unplaced = families.partition(handle, module)
-    except (OSError, lzma.LZMAError):
-        return None
-    if unplaced:
-        return None
-    return buckets
-
-
-def stage3_verdicts(
-    module: str, produced: Path, expected: dict[str, list[str]] | None
-) -> tuple[dict[str, bool], dict[str, str]]:
-    """Each family of one module against State A, and a one-line description for each.
-
-    The produced record is streamed once and each line is handed to the family its `case` names,
-    where it is compared against the next expected line of that family. A family agrees when
-    every line matched and the family ran out of lines at the same point on both sides, so a
-    record that stops early -- which is what a crash looks like -- fails the families whose
-    lines never arrived and leaves the families already written through intact.
-
-    The descriptions are evidence for the run log and the CTRF report and nothing else; no
-    verdict is read out of them.
-    """
-    names = families.module_families(module)
-    if expected is None:
-        why = f"{module}: the frozen archive did not authenticate, so no family is creditable"
-        return {name: False for name in names}, {name: why for name in names}
-    cursors = {name: 0 for name in names}
-    diverged: dict[str, str] = {}
-    try:
-        with produced.open(encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                case = families.case_of(line)
-                if case is None:
-                    continue
-                name = families.family_of(case)
-                if name is None or name not in cursors:
-                    why = f"{module}: the record names {case}, which no family of it covers"
-                    return {item: False for item in names}, {item: why for item in names}
-                if name in diverged:
-                    continue
-                wanted = expected[name]
-                index = cursors[name]
-                if index >= len(wanted):
-                    diverged[name] = (
-                        f"{name}: line {index + 1} of the family is one State A never wrote"
-                    )
-                    continue
-                if line != wanted[index]:
-                    diverged[name] = f"{name}: line {index + 1} of the family diverges"
-                cursors[name] = index + 1
-    except OSError as error:
-        why = f"{module}: its record could not be read: {error}"
-        return {item: False for item in names}, {item: why for item in names}
-    verdicts: dict[str, bool] = {}
-    descriptions: dict[str, str] = {}
-    for name in names:
-        if name in diverged:
-            verdicts[name] = False
-            descriptions[name] = diverged[name]
-            continue
-        short = len(expected[name]) - cursors[name]
-        if short > 0:
-            verdicts[name] = False
-            descriptions[name] = (
-                f"{name}: the record stops {short} line(s) short of State A's {len(expected[name])}"
-            )
-            continue
-        verdicts[name] = True
-        descriptions[name] = f"{name}: {cursors[name]} line(s) agree"
-    return verdicts, descriptions
-
-
-def stage3_record(binary: Path, corpus: Path, module: str, where: Path) -> Path | None:
-    """One stage-3 module run once through the harness, exactly as it was run before.
-
-    The run is unchanged by the family split: the harness is given the module name, the corpus,
-    an output path and a scratch directory, and it writes one record. Sixty items are cut out of
-    that one record afterwards; nothing is replayed per family.
-    """
-    output = where / f"{module}.txt"
-    temporary = where / f"tmp-{module}"
-    shutil.rmtree(temporary, ignore_errors=True)
-    temporary.mkdir(parents=True, exist_ok=True)
-    result = run(
-        [str(binary), module, str(corpus), str(output), str(temporary)],
-        cwd=where,
-        env=base_env(),
-        timeout=1800,
-    )
-    shutil.rmtree(temporary, ignore_errors=True)
-    # A non-zero exit is not a refusal to grade. The harness crashing part-way through is the
-    # case the family split exists for, so whatever record it left is read: the families whose
-    # lines arrived can still pass and the families whose lines did not will fail.
-    return output if output.is_file() else None
 
 
 def first_divergence(name: str, produced: Path, archive: Path) -> str:
@@ -389,6 +250,196 @@ def first_divergence(name: str, produced: Path, archive: Path) -> str:
                     return f"{name}: {kind} {index} diverges"
     except (OSError, lzma.LZMAError):
         return f"{name}: record unreadable"
+
+
+# ------------------------------------------------------ stage 3: one verdict per case group
+
+# What follows a corpus file's manifest path in a decoded `case` field: X-02 and X-03 name a
+# line of the file (`x02_numeric.c`, `x03_writer.c`), X-05 a failure point
+# (`x05_allocfail.c`), and X-01 and X-04 name the file alone.
+STAGE3_SUFFIX: dict[str, str | None] = {
+    "X-01": None,
+    "X-02": ":",
+    "X-03": ":",
+    "X-04": None,
+    "X-05": "#",
+}
+
+
+def case_map() -> dict[str, str] | None:
+    """Each stage-3 corpus file's case group, as the image ships it; `None` if unreadable.
+
+    The group rule was applied once, when the bundle was written, so nothing here recomputes
+    it: a file the map does not name belongs to no group, and the record holding it is not
+    credited at all.
+    """
+    try:
+        document = json.loads(STAGE3_MAP.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(document, dict) or document.get("schema") != STAGE3_MAP_SCHEMA:
+        return None
+    files = document.get("files")
+    if not isinstance(files, dict) or not files:
+        return None
+    if not all(isinstance(key, str) and isinstance(value, str) for key, value in files.items()):
+        return None
+    return files
+
+
+def case_file(family: str, line: bytes) -> str | None:
+    """The corpus file one record line belongs to, or `None` when it names no single file.
+
+    The harness percent-encodes the field, so a line number's colon arrives as `%3A`. The
+    suffix is split at its last separator and must be all ASCII digits, and the path left
+    over must lie inside the family's own corpus directory.
+    """
+    fields = [field for field in line.rstrip(b"\n").split(b" ") if field.startswith(b"case=")]
+    if len(fields) != 1:
+        return None
+    try:
+        case = urllib.parse.unquote_to_bytes(fields[0][len(b"case=") :]).decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    separator = STAGE3_SUFFIX.get(family)
+    if separator is not None:
+        case, found, point = case.rpartition(separator)
+        if not found or not (point.isascii() and point.isdigit()):
+            return None
+    return case if case.startswith(family + "/") else None
+
+
+def read_record(
+    family: str, handle: IO[bytes], mapping: dict[str, str], most: int
+) -> tuple[bytes, dict[str, list[bytes]], str | None, str]:
+    """One family's record, streamed once: header line, case groups, problem, whole digest.
+
+    The harness frames a record with a header line and an end line. Every line between them
+    must name exactly one corpus file that the map assigns, and to this family; each group
+    keeps its own lines' digests in record order. A line that names none makes the whole
+    record unattributable, because which group it belongs to is unknown, so `problem` says
+    why and no group is returned. `most` bounds the lines read, so a runaway record cannot
+    exhaust the verifier's memory.
+    """
+    whole = hashlib.sha256()
+    header = b""
+    groups: dict[str, list[bytes]] = {}
+    ended = False
+    count = 0
+    for line in handle:
+        whole.update(line)
+        count += 1
+        if count > most:
+            return header, {}, f"the record runs past {most} lines", whole.hexdigest()
+        if not line.endswith(b"\n"):
+            return header, {}, "the record ends inside a line", whole.hexdigest()
+        if ended:
+            return header, {}, f"line {count} follows the end line", whole.hexdigest()
+        if count == 1:
+            header = line
+            if not line.startswith(b"HDR "):
+                return header, {}, "the record does not open with a header line", whole.hexdigest()
+            continue
+        if line.startswith(b"END module=" + family.encode() + b" "):
+            ended = True
+            continue
+        path = case_file(family, line)
+        group = mapping.get(path) if path is not None else None
+        if group is None:
+            problem = f"line {count} names no corpus file the case map assigns to {family}"
+            return header, {}, problem, whole.hexdigest()
+        groups.setdefault(group, []).append(hashlib.sha256(line).digest())
+    if not ended:
+        return header, {}, "the record has no end line", whole.hexdigest()
+    return header, groups, None, whole.hexdigest()
+
+
+def _divergence(produced: list[bytes], expected: list[bytes]) -> str:
+    """Where one case group's lines first disagree with State A's, for the run log only."""
+    for index, (left, right) in enumerate(zip(produced, expected), start=1):
+        if left != right:
+            return f"its line {index} of {len(expected)} diverges"
+    return f"{len(produced)} line(s) against State A's {len(expected)}"
+
+
+def differential(
+    binary: Path, frozen_digests: dict[str, str], where: Path
+) -> tuple[dict[str, bool], list[str]]:
+    """Every stage-3 case group's verdict: its lines in the submission's record against State A's.
+
+    Each family runs once, as State A's did at image build. Its record is split by the case
+    each line names, through the image's case map, and a group is credited when its lines are
+    State A's lines for that group, byte for byte and in order. State A's side is its own
+    archived record, read only after its digest is checked against the one frozen at image
+    build, so a per-group expectation is never written anywhere by hand.
+
+    Fail-closed throughout. A family whose harness exits non-zero, or whose record is not
+    framed, holds a line naming no mapped file of that family, or opens with a header other
+    than State A's, credits none of its groups: a group is measured only inside a record
+    whose every line is accounted for. A group State A's record holds no line for is never
+    credited.
+    """
+    mapping = case_map()
+    if mapping is None:
+        return {}, [f"{STAGE3_MAP} is missing or unreadable, so no case group is credited"]
+    family_of = {group: path.split("/", 1)[0] for path, group in mapping.items()}
+    verdicts = {group: False for group in sorted(family_of)}
+    notes: list[str] = []
+    for family in STAGE3_FAMILIES:
+        assigned = sorted(group for group, owner in family_of.items() if owner == family)
+        try:
+            with lzma.open(RECORDS / "stage3" / f"{family}.txt.xz", "rb") as handle:
+                header, expected, problem, digest = read_record(
+                    family, handle, mapping, STAGE3_MOST
+                )
+        except (OSError, lzma.LZMAError, EOFError) as error:
+            notes.append(f"{family}: State A's archived record is unreadable ({error})")
+            continue
+        if digest != frozen_digests.get(family):
+            notes.append(f"{family}: State A's archived record is not the record frozen at build")
+            continue
+        if problem is not None:
+            notes.append(f"{family}: State A's own record: {problem}")
+            continue
+        absent = [group for group in assigned if group not in expected]
+        if absent:
+            notes.append(f"{family}: State A's record holds no line for {absent}")
+        output = where / f"{family}.txt"
+        temporary = where / f"tmp-{family}"
+        shutil.rmtree(temporary, ignore_errors=True)
+        temporary.mkdir(mode=0o700, parents=True, exist_ok=True)  # S0004
+        result = run(
+            [str(binary), family, str(STAGE3_CORPUS), str(output), str(temporary)],
+            cwd=where,
+            env=base_env(),
+            timeout=1800,
+        )
+        shutil.rmtree(temporary, ignore_errors=True)
+        if not result.ok:
+            notes.append(f"{family}: the harness exited {result.code}, so no group was measured")
+            continue
+        bound = 2 * (sum(len(lines) for lines in expected.values()) + 2)
+        try:
+            with output.open("rb") as handle:
+                produced_header, produced, problem, _ = read_record(family, handle, mapping, bound)
+        except OSError as error:
+            notes.append(f"{family}: the record is unreadable ({error})")
+            continue
+        if problem is not None:
+            notes.append(f"{family}: {problem}, so no group is credited")
+            continue
+        if produced_header != header:
+            notes.append(f"{family}: the header line is not State A's, so no group is credited")
+            continue
+        for group in assigned:
+            if group not in expected:
+                continue
+            verdicts[group] = produced.get(group, []) == expected[group]
+            if not verdicts[group]:
+                notes.append(
+                    f"{family} {group}: " + _divergence(produced.get(group, []), expected[group])
+                )
+    return verdicts, notes
 
 
 # ----------------------------------------------------------------------- stage: consumers
@@ -473,36 +524,48 @@ def consumer_record(prefixes: dict[str, Path], where: Path) -> str:
 
 # ------------------------------------------------------------ stage: build-option honesty
 
-# The verifier-side C program module B-13 reads: which nesting depths the installed library
-# accepts and which it refuses. It is compiled here, against the submission's own installed
+# The verifier-side C program module B-13 reads: what a consumer of the installed library
+# observes under one build option. It is compiled here, against the submission's own installed
 # header and library, exactly as the hand-written consumer route is.
-DEPTH_PROBE = CONSUMER / "option_depth_probe.c"
+OPTION_PROBE = CONSUMER / "option_probe.c"
 
 
-def option_behaviour_record(prefix: Path, where: Path, tag: str) -> str | None:
-    """What a consumer observes about nesting depth from the library installed at `prefix`.
+def option_definition(name: str, value: str) -> str:
+    """The compile definition State A's build hands its consumers under `name`=`value`."""
+    return name if value == probe.FLAG_OPTION_SETTING else f"{name}={value}"
 
-    An option that changes no exported symbol cannot be checked against a symbol table, so
-    for those options this record is the right-hand side instead. The same function writes
-    State A's record at image build time and the submission's at grading time, so a
-    difference between the two can only come from the library.
+
+def option_behaviour_record(
+    prefix: Path, where: Path, tag: str, definition: str | None
+) -> str | None:
+    """What a consumer observes of the library installed at `prefix` under one build option.
+
+    The probe is compiled with `definition`, the one State A's build hands its consumers
+    under the option, because the header withholds what an option removes only when it sees
+    that definition. The same function writes State A's record at image build time and the
+    submission's at grading time, so a difference between the two can only come from the
+    library.
 
     `None` means the record could not be produced at all, which credits nothing.
     """
     gcc = probe.real_tool("gcc")
-    if gcc is None or not DEPTH_PROBE.is_file():
+    if gcc is None or not OPTION_PROBE.is_file():
         return None
-    where.mkdir(parents=True, exist_ok=True)
-    binary = where / f"depth-probe-{tag}"
+    # S0004: owner-only. At image build time this is a directory of the throwaway freeze
+    # tree and at grading time one of the stager's scratch tree; the probe it holds is
+    # compiled and run by this process, under this uid, in both.
+    where.mkdir(mode=0o700, parents=True, exist_ok=True)
+    binary = where / f"option-probe-{tag}"
     build = run(
         [
             gcc,
             "-O2",
             "-std=c99",
             f"-I{prefix / 'include'}",
+            *([f"-D{definition}"] if definition else []),
             "-o",
             str(binary),
-            str(DEPTH_PROBE),
+            str(OPTION_PROBE),
             f"-L{prefix / 'lib'}",
             "-lyyjson",
             f"-Wl,-rpath,{prefix / 'lib'}",
@@ -520,51 +583,45 @@ def option_behaviour_record(prefix: Path, where: Path, tag: str) -> str | None:
 def option_honesty(
     source: Path, scratch: Path, env: dict[str, str], frozen_options: dict[str, Any]
 ) -> tuple[bool, bool, list[str]]:
-    """Each option State A compiles into the library: refused at configure, or honoured exactly.
+    """Each option State A compiles into the library, honoured exactly as State A honours it.
 
-    An option may be turned down and it may be obeyed. What it may not be is accepted and
-    then ignored, which configures, builds and installs a library that is not the one the
-    caller asked for. So a non-zero configure exit settles the option, and anything else
-    obliges the submission to install the library State A installs under that same option.
+    The instruction lets the submission turn none of these options down: configured with any
+    one of them, it must build and install the library State A installs under that same
+    option. So an option refused at configure fails, and so does one accepted and then
+    ignored, which installs a library that is not the one the caller asked for.
 
-    What "the library State A installs" means depends on the option, and the two verdicts this
-    returns are the two answers. For the ten options that add or remove exports, the exported
-    symbol set settles it, and that is T-23. For an option State A passes a value through, the
-    export set is identical whether the value was honoured or ignored, so T-23 cannot see it
-    and module B-13's record of which nesting depths the library accepts settles it instead.
-    An option carrying a frozen `behaviour` record is measured that second way as well as the
-    first.
+    The two verdicts this returns are the two ways an installed library can differ. T-23 is
+    the exported symbol set, which the options that withhold functions change. T-24 is module
+    B-13's record of what a consumer compiled with the definition State A hands it observes,
+    which the options that change what the remaining functions do change. Every option is
+    measured both ways against its own frozen pair; under an option that changes neither, the
+    library is honoured by building as it does by default, and the records say so.
 
-    The valued options are walked first, so the second verdict always rests on its own
-    measurement rather than on how far the first verdict's walk got. A behaviour mismatch
-    therefore does not end the walk: T-23 is a conjunction over all twelve options and the
-    remaining ones still have to be measured. An export mismatch does end it, as it always
-    has, because that verdict is already settled and a submission that ignores one option
-    ignores the rest through the same code.
-
-    Both verdicts are fail-closed. The second is true only if every valued option was reached
-    and was either refused at configure or reproduced State A's record; a walk that stopped
-    early, an image with no valued option frozen, or a record that could not be produced all
-    leave it false. Each build directory and prefix goes as soon as its records are read,
-    because a cargo target directory per option would otherwise fill the scratch volume.
+    Both verdicts are conjunctions over all twelve options, and both are fail-closed: an
+    option refused, a build or install that failed, a symbol table or a record that could not
+    be read, or a frozen case with no record leaves the verdict it reaches false. The walk
+    stops once both are false, because nothing after that can raise either. Each build
+    directory and prefix goes as soon as its records are read, because a cargo target
+    directory per option would otherwise fill the scratch volume.
     """
     cmake = probe.real_tool("cmake")
     if cmake is None:
         return False, False, ["cmake is not installed"]
     cases = frozen_options["cases"]
-    valued = [name for name in frozen_options["order"] if cases[name].get("behaviour")]
-    order = valued + [name for name in frozen_options["order"] if name not in valued]
-    settled: dict[str, bool] = {}
-    exports_honest = True
+    exports_honest = behaviour_honest = True
     notes: list[str] = []
-    for name in order:
+    for name in frozen_options["order"]:
+        if not exports_honest and not behaviour_honest:
+            notes.append("the walk stopped here: both verdicts are already false")
+            break
         case = cases[name]
         value = case["value"]
         build = scratch / f"option-build-{name}"
         prefix = scratch / f"option-prefix-{name}"
         shutil.rmtree(build, ignore_errors=True)
         shutil.rmtree(prefix, ignore_errors=True)
-        configure = run(
+        failed = None
+        for step in (
             [
                 cmake,
                 "-S",
@@ -575,64 +632,59 @@ def option_honesty(
                 f"-DCMAKE_INSTALL_PREFIX={prefix}",
                 f"-D{name}={value}",
             ],
-            cwd=source,
-            env=env,
-            timeout=1800,
-        )
-        if not configure.ok:
-            notes.append(f"{name}={value}: refused at configure")
-            settled[name] = True
-            shutil.rmtree(build, ignore_errors=True)
-            continue
-        accepted = True
-        for step in (
             [cmake, "--build", str(build), "--parallel"],
             [cmake, "--install", str(build)],
         ):
-            result = run(step, cwd=source, env=env, timeout=1800)
-            if not result.ok:
-                notes.append(f"{name}={value}: accepted at configure, then {step[1]} failed")
-                accepted = False
+            if not run(step, cwd=source, env=env, timeout=1800).ok:
+                failed = "refused at configure" if step[1] == "-S" else f"{step[1]} failed"
                 break
-        library = probe.shipped_library(prefix, "shared") if accepted else None
+        library = None if failed else probe.shipped_library(prefix, "shared")
         exports = probe.exported_symbols(library) if library else None
         behaviour = (
-            option_behaviour_record(prefix, scratch / "option-probe", name)
-            if library and case.get("behaviour")
+            option_behaviour_record(
+                prefix, scratch / "option-probe", name, option_definition(name, value)
+            )
+            if library
             else None
         )
         shutil.rmtree(build, ignore_errors=True)
         shutil.rmtree(prefix, ignore_errors=True)
-        if not accepted:
-            return False, False, notes
-        if exports is None:
-            notes.append(f"{name}={value}: accepted, but its library's symbol table is unreadable")
-            return False, False, notes
+        if failed:
+            notes.append(f"{name}={value}: {failed}")
+            exports_honest = behaviour_honest = False
+            continue
         expected = sorted(case["exports"])
-        if exports != expected:
+        if exports is None:
+            notes.append(f"{name}={value}: the installed library's symbol table is unreadable")
+            exports_honest = False
+        elif exports != expected:
             notes.append(
-                "%s=%s: accepted and ignored, %d export(s) against State A's %d"
+                "%s=%s: %d export(s) against State A's %d"
                 % (name, value, len(exports), len(expected))
             )
             exports_honest = False
-            break
-        if case.get("behaviour"):
-            if behaviour is None:
-                notes.append(f"{name}={value}: accepted, but its depth record could not be read")
-                settled[name] = False
-            elif behaviour != case["behaviour"]:
-                notes.append(
-                    f"{name}={value}: accepted and ignored, its depth record is not State A's"
-                )
-                settled[name] = False
-            else:
-                settled[name] = True
-                notes.append(f"{name}={value}: honoured, State A's own depth record")
-            continue
-        notes.append(f"{name}={value}: honoured, {len(exports)} export(s) as State A's")
-    behaviour_honest = bool(valued) and all(settled.get(name) for name in valued)
-    if not valued:
-        notes.append("no option with a frozen depth record: module B-13 credits nothing")
+        frozen = case.get("behaviour")
+        if frozen is None:
+            notes.append(f"{name}={value}: this image froze no consumer record for it")
+            behaviour_honest = False
+        elif behaviour is None:
+            notes.append(f"{name}={value}: its consumer record could not be produced")
+            behaviour_honest = False
+        elif behaviour != frozen:
+            line = next(
+                (
+                    number
+                    for number, (ours, theirs) in enumerate(
+                        zip(behaviour.splitlines(), frozen.splitlines()), 1
+                    )
+                    if ours != theirs
+                ),
+                min(len(behaviour.splitlines()), len(frozen.splitlines())) + 1,
+            )
+            notes.append(f"{name}={value}: its consumer record leaves State A's at line {line}")
+            behaviour_honest = False
+        if exports == expected and behaviour is not None and behaviour == frozen:
+            notes.append(f"{name}={value}: honoured, State A's exports and consumer record")
     return exports_honest, behaviour_honest, notes
 
 

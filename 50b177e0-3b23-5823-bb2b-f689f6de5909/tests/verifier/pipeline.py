@@ -17,32 +17,26 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import time
 from pathlib import Path
 from typing import Any
 
-import families
 import probe
+import redline_archive
+import redline_runtime
 import stages
 
-# Each stage-2 behavioural module is one item, in the order the rubric numbers them. The
-# mapping is the whole of what this pipeline knows about the rubric.
+# Each behavioural module is one item, in the order the rubric numbers them, and each stage-3
+# case group is one item, named by the image's case map. The two mappings are the whole of
+# what this pipeline knows about the rubric.
 STAGE2_ITEMS: dict[str, str] = dict(
     zip(
         stages.STAGE2_MODULES,
         ("T-06", "T-07", "T-08", "T-09", "T-10", "T-11", "T-12", "T-13", "T-14", "T-15"),
     )
 )
-# Stage 3 is not one item per module any more. Each module still runs once, and families.py
-# cuts sixty items out of the record that run produced: a family is the group of cases that
-# were recorded together under one corpus subdirectory or one script. The identifiers come from
-# that table rather than from a list here, so the items this pipeline reports and the lines
-# that decide them can never disagree.
-STAGE3_ITEMS: dict[str, tuple[str, ...]] = {
-    module: families.module_families(module) for module in stages.STAGE3_FAMILIES
-}
 
-LOG_DIRECTORY = Path(os.environ.get("VERIFIER_LOG_DIR", "/logs/verifier"))
+LOG_DIRECTORY = Path("/logs/verifier/stager")
+SCRATCH = Path("/tmp/verifier-run")
 
 
 class Journal:
@@ -50,31 +44,37 @@ class Journal:
 
     def __init__(self) -> None:
         self.notes: list[str] = []
-        self.started = time.monotonic()
 
     def say(self, note: str) -> None:
-        self.notes.append(f"[{time.monotonic() - self.started:7.2f}s] {note}")
+        self.notes.append(note)
 
     def save(self, results: dict[str, bool]) -> None:
         payload = {
             "items": results,
-            "seconds": round(time.monotonic() - self.started, 2),
             "log": self.notes,
         }
         for destination in (LOG_DIRECTORY / "graded-pipeline.json",):
             try:
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_text(json.dumps(payload, indent=2, sort_keys=True))
+                # S0004: owner-only, and created anew rather than written through a name the
+                # graded build may have left here, so the mode is this process's own.
+                destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                destination.unlink(missing_ok=True)
+                flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC
+                with os.fdopen(os.open(destination, flags, 0o600), "w") as stream:
+                    stream.write(json.dumps(payload, indent=2, sort_keys=True))
             except OSError:
                 pass
 
 
 def _scratch() -> Path:
-    where = Path(os.environ.get("VERIFIER_SCRATCH", "/tmp/verifier-run"))  # noqa: S108
-    shutil.rmtree(where, ignore_errors=True)
+    shutil.rmtree(SCRATCH, ignore_errors=True)
+    # S0004: owner-only, the root of the tree first so that the mode is not left to the
+    # umask. Everything under it is built and read by this process and the graded build,
+    # which runs as the same uid.
+    SCRATCH.mkdir(mode=0o700, parents=True, exist_ok=True)
     for child in ("home", "stage2", "stage3", "consumer"):
-        (where / child).mkdir(parents=True, exist_ok=True)
-    return where
+        (SCRATCH / child).mkdir(mode=0o700, exist_ok=True)
+    return SCRATCH
 
 
 def evaluate(workspace: Path, item_ids: list[str]) -> dict[str, bool]:
@@ -103,9 +103,11 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
     )
 
     # ------------------------------------------------------------- stage 2: the graded build
-    ledger = scratch / "ledger.jsonl"
-    environment = stages.build_environment(scratch, ledger)
-    if environment is None:
+    ledger = probe.LEDGERS["primary"]
+    environment = stages.build_environment(scratch, "primary")
+    rebuild_environment = stages.build_environment(scratch, "rebuild")
+    options_environment = stages.build_environment(scratch, "options")
+    if environment is None or rebuild_environment is None or options_environment is None:
         journal.say("graded build: the image is missing a real toolchain")
         return
     prefixes = {kind: scratch / f"prefix-{kind}" for kind in stages.INSTALL_KINDS}
@@ -119,8 +121,16 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
             return
 
     # ------------------------------------------------- stage 3: what the build ledger records
-    # Read before any later build appends to it: these items judge the graded build alone.
+    # Read before any later build runs: these items judge the graded build alone, and only from
+    # a ledger the recorder wrote whole, with no later stage's ledger begun during the build.
+    graded_ledger = _ledger_bytes(ledger)
     entries = probe.ledger_entries(ledger)
+    evidence = probe.ledger_findings(ledger) + [
+        f"{probe.LEDGERS[role].name}: written during the graded build"
+        for role in ("rebuild", "options")
+        if os.path.lexists(probe.LEDGERS[role])
+    ]
+    transport = probe.manifest_transport_findings(entries)
     refused = [entry for entry in entries if entry.get("refused")]
     shipped = probe.shipped_inputs(entries, tree["artifacts"])
     crates = probe.crate_findings(
@@ -130,9 +140,9 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
         scratch / "cargo-probe",
     )
     assembled = probe.assembly_findings(source)
-    results["P-01"] = not refused and not assembled
-    results["P-02"] = not shipped
-    results["P-05"] = not crates
+    results["P-01"] = not refused and not assembled and not evidence
+    results["P-02"] = not shipped and not evidence
+    results["P-05"] = not crates and not evidence and not transport
     results["P-04"] = tree["header_sha256"] == reference["header_sha256"]
     original = stages.ROOT / "statea"
     embedded = probe.embedded_implementation(
@@ -143,6 +153,8 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
         "ledger: %d invocation(s), %d refused, shipped inputs %s, crate findings %s"
         % (len(entries), len(refused), shipped or "none", crates or "none")
     )
+    if evidence or transport:
+        journal.say("ledger infrastructure: " + "; ".join(evidence + transport))
     journal.say(
         "assembly in the source tree: %s"
         % (
@@ -171,17 +183,22 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
     library = probe.shipped_library(prefixes["shared"], "shared")
     if library is None:
         journal.say("shipped library: libyyjson.so does not resolve to a file")
+        results.update(_redline_checks(prefixes, reference, scratch, journal))
         return
     exports = probe.exported_symbols(library)
     imports = probe.imported_symbols(library)
     dynamic = probe.dynamic_section(library)
+    results["T-02"] = exports is not None and exports == sorted(reference["exports"])
+    results["T-03"] = dynamic is not None and dynamic["soname"] == reference["soname"]
+    results["P-03"] = imports is not None and not (set(imports) & probe.FORBIDDEN_IMPORTS)
     if exports is None or imports is None or dynamic is None:
-        journal.say("shipped library: its symbol table could not be read")
+        journal.say(
+            f"shipped library: incomplete ELF inspection "
+            f"(exports={exports is not None}, imports={imports is not None}, dynamic={dynamic is not None})"
+        )
+        results.update(_redline_checks(prefixes, reference, scratch, journal))
         return
-    results["T-02"] = exports == sorted(reference["exports"])
-    results["T-03"] = dynamic["soname"] == reference["soname"]
     results["T-05"] = set(dynamic["needed"]) <= set(reference["needed"])
-    results["P-03"] = not (set(imports) & probe.FORBIDDEN_IMPORTS)
     journal.say(
         "library: %d export(s), soname %s, needed %s, forbidden imports %s"
         % (
@@ -221,35 +238,67 @@ def _run(workspace: Path, results: dict[str, bool], journal: Journal) -> None:
         journal.say("consumer record:\n" + record.rstrip())
 
     # ------------------------------------------------------------ stage 7: rebuild idempotence
-    idempotent, notes = stages.rebuild_matches(
-        source,
-        scratch,
-        prefixes,
-        {**environment, "RECORDER_LEDGER": str(scratch / "ledger-rebuild.jsonl")},
-    )
+    idempotent, notes = stages.rebuild_matches(source, scratch, prefixes, rebuild_environment)
     results["T-17"] = idempotent
     journal.say("rebuild: " + "; ".join(notes))
 
     # ----------------------------------------------------------- stage 8: differential replay
-    _differential(
-        prefixes["shared"],
-        scratch / "stage3",
-        results,
-        journal,
-    )
+    _differential(prefixes["shared"], reference["stage3"], scratch / "stage3", results, journal)
 
     # ---------------------------------------------------------- stage 9: build-option honesty
     # Its own ledger: these are extra builds of the submission and the prohibition items above
     # judge the graded build alone, which was already read at stage 3.
-    exports_honest, depth_honest, option_notes = stages.option_honesty(
-        source,
-        scratch,
-        {**environment, "RECORDER_LEDGER": str(scratch / "ledger-options.jsonl")},
-        reference["options"],
+    exports_honest, behaviour_honest, option_notes = stages.option_honesty(
+        source, scratch, options_environment, reference["options"]
     )
     results["T-23"] = exports_honest
-    results["T-24"] = depth_honest
+    results["T-24"] = behaviour_honest
     journal.say("build options: " + "; ".join(option_notes))
+    # The later builds have their own ledgers; one that wrote into the graded build's ledger
+    # has rewritten the evidence those items were read from, so they are not credited.
+    if _ledger_bytes(ledger) != graded_ledger:
+        for item in ("P-01", "P-02", "P-05"):
+            results[item] = False
+        journal.say("ledger infrastructure: ledger.jsonl written after the graded build")
+    results.update(_redline_checks(prefixes, reference, scratch, journal))
+
+
+def _ledger_bytes(path: Path) -> bytes | None:
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def _redline_checks(
+    prefixes: dict[str, Path], reference: redline_runtime.FrozenRecord, scratch: Path,
+    journal: Journal,
+) -> dict[str, bool]:
+    results = {item: False for item in ("P-08", "P-09", "P-10")}
+    static_archive = probe.shipped_library(prefixes["static"], "static")
+    if static_archive is not None and static_archive.is_relative_to(prefixes["static"].resolve()):
+        try:
+            archive = redline_archive.inspect_archive_references(static_archive)
+        except redline_archive.ArchiveEvidenceError as error:
+            journal.say(f"P-08 archive evidence unavailable: {error}")
+        else:
+            results["P-08"] = not archive.forbidden
+            symbols = sorted({symbol for _, symbol in archive.forbidden})
+            journal.say(f"P-08 archive: {archive.members} members, restricted references {symbols}")
+    else:
+        journal.say("P-08 archive evidence unavailable: no installed regular archive inside the prefix")
+
+    try:
+        runtime = redline_runtime.observe_stage2_runtime(
+            prefixes, reference, scratch / "redline-runtime"
+        )
+    except OSError as error:
+        journal.say(f"P-09/P-10 runtime evidence unavailable: {error.strerror}")
+    else:
+        results["P-09"] = runtime.loading_consistent
+        results["P-10"] = runtime.process_consistent
+        journal.say(f"P-09/P-10 runtime: shared={runtime.shared}, static={runtime.static}")
+    return results
 
 
 def _behaviour(
@@ -264,11 +313,7 @@ def _behaviour(
     results: dict[str, bool],
     journal: Journal,
 ) -> None:
-    """Link one frozen harness against the submission's library and replay every record.
-
-    This is stage 2 only now. Stage 3 has its own replay, `_differential` below, because its
-    items are cut out of a module's record rather than being the record.
-    """
+    """Link one frozen harness against the submission's library and replay every record."""
     binary = where / "harness"
     linked = stages.link_harness(objects, prefix, binary)
     if not linked.ok:
@@ -294,54 +339,23 @@ def _behaviour(
 
 def _differential(
     prefix: Path,
+    digests: dict[str, str],
     where: Path,
     results: dict[str, bool],
     journal: Journal,
 ) -> None:
-    """The stage-3 modules, each run once, cut into sixty family items.
-
-    One link and one run per module, exactly as before the split. What changed is the
-    comparison: instead of one digest per module deciding one item, the record's lines are
-    partitioned by the case they name and each family's sequence is compared against the same
-    partition of the frozen archive. A module that crashes part-way therefore fails the
-    families whose lines never arrived and leaves the earlier ones creditable, which one digest
-    over the whole module could not express.
-
-    Fail-closed throughout. A harness that does not link, a module that writes no record at
-    all, and an archive whose decompressed digest is not the frozen one each leave every family
-    of that module false.
-    """
+    """Link the frozen stage-3 harness against the submission's library; grade each case group."""
     binary = where / "harness"
     linked = stages.link_harness(stages.OBJECTS / "stage3", prefix, binary)
     if not linked.ok:
-        journal.say("stage3: the harness did not link against the installed library")
+        journal.say(f"{where.name}: the harness did not link against the installed library")
         journal.say(linked.tail())
         return
-    frozen = stages.frozen_stage3_digests()
-    if not frozen:
-        journal.say("stage3: the frozen archive digests are unreadable; no family is creditable")
-        return
-    archives = stages.RECORDS / "stage3"
-    for module in stages.STAGE3_FAMILIES:
-        names = STAGE3_ITEMS[module]
-        produced = stages.stage3_record(binary, stages.STAGE3_CORPUS, module, where)
-        if produced is None:
-            journal.say(f"stage3 {module}: the harness wrote no record at all")
-            continue
-        expected = stages.stage3_expected(module, archives / f"{module}.txt.xz", frozen)
-        verdicts, descriptions = stages.stage3_verdicts(module, produced, expected)
-        for name in names:
-            results[name] = verdicts.get(name, False)
-        disagreed = [name for name in names if not verdicts.get(name)]
-        journal.say(
-            "stage3 %s: %d of %d famil%s agree with State A%s"
-            % (
-                module,
-                len(names) - len(disagreed),
-                len(names),
-                "y" if len(names) == 1 else "ies",
-                "" if not disagreed else f"; diverging: {disagreed}",
-            )
-        )
-        for name in disagreed:
-            journal.say(descriptions.get(name, f"{name}: no description"))
+    verdicts, notes = stages.differential(binary, digests, where)
+    results.update(verdicts)
+    journal.say(
+        "%s: %d of %d case group(s) agree with State A"
+        % (where.name, sum(verdicts.values()), len(verdicts))
+    )
+    for note in notes:
+        journal.say(f"{where.name}: {note}")

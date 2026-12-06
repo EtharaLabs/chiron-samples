@@ -1,0 +1,20 @@
+# S0014: judge/ enters the context so the recipe can place the sealed packet under
+# /opt/verifier/judge for the stage-1 request writer. combine.sh and combine.py stay out of it on
+# purpose: stage 3 bind-mounts this bundle's own tests/ read-only, so the grader image needs
+# neither, and keeping them out means Reward Kit cannot import the scorer while it grades.
+*
+!verifier/
+!verifier/**
+!test.sh
+!test_output.py
+!reward.toml
+!judge.toml
+!cheat-checks.json
+!.veto/
+!.veto/veto.toml
+!.gate/
+!.gate/judge.toml
+!.gate/zero.toml
+!judge/
+!judge/stages.json
+!judge/prompt.md

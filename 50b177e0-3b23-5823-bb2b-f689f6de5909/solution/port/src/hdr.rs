@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - hdr.rs
  *
@@ -131,7 +131,7 @@ pub(crate) unsafe fn unsafe_yyjson_get_bool(val: *mut c_void) -> bool {
 /** yyjson.h:5191 */
 #[inline(always)]
 pub(crate) unsafe fn unsafe_yyjson_get_str(val: *mut c_void) -> *const c_char {
-    unsafe { (*(val as *mut yyjson_val)).uni.str_ }
+    unsafe { (*(val as *mut yyjson_val)).uni.str }
 }
 
 /** yyjson.h:5195 */
@@ -153,8 +153,9 @@ pub(crate) unsafe fn unsafe_yyjson_get_next(val: *mut yyjson_val)
     -> *mut yyjson_val {
     unsafe {
         let is_ctn = unsafe_yyjson_is_ctn(val as *mut c_void);
-        let ctn_ofs = (*val).uni.ofs;
-        let ofs = if is_ctn { ctn_ofs } else { size_of::<yyjson_val>() };
+        /* The header reads `uni.ofs` before testing the type; only a container's
+           payload is ever written, so it is read here only for a container. */
+        let ofs = if is_ctn { (*val).uni.ofs } else { size_of::<yyjson_val>() };
         let ptr = val as *mut u8;
         ptr.add(ofs) as *mut yyjson_val
     }
@@ -163,12 +164,12 @@ pub(crate) unsafe fn unsafe_yyjson_get_next(val: *mut yyjson_val)
 /** yyjson.h:5211 */
 #[inline(always)]
 pub(crate) unsafe fn unsafe_yyjson_equals_strn(val: *mut c_void,
-                                               str_: *mut u8,
+                                               str: *mut u8,
                                                len: usize) -> bool {
     unsafe {
         unsafe_yyjson_get_len(val) == len
-            && ffi::memcmp((*(val as *mut yyjson_val)).uni.str_ as *const c_void,
-                           str_ as *const c_void, len) == 0
+            && ffi::memcmp((*(val as *mut yyjson_val)).uni.str as *const c_void,
+                           str as *const c_void, len) == 0
     }
 }
 
@@ -186,12 +187,12 @@ pub(crate) unsafe fn unsafe_yyjson_set_len(val: *mut c_void, len: usize) {
 /** yyjson.h:5236 */
 #[inline(always)]
 pub(crate) unsafe fn unsafe_yyjson_set_tag(val: *mut c_void,
-                                           type_: yyjson_type,
+                                           typ: yyjson_type,
                                            subtype: yyjson_subtype,
                                            len: usize) {
     unsafe {
         let mut tag = (len as u64).wrapping_shl(YYJSON_TAG_BIT as u32);
-        tag |= (type_ | subtype) as u64;
+        tag |= (typ | subtype) as u64;
         (*(val as *mut yyjson_val)).tag = tag;
     }
 }
@@ -199,11 +200,11 @@ pub(crate) unsafe fn unsafe_yyjson_set_tag(val: *mut c_void,
 /** yyjson.h:5307 */
 #[inline(always)]
 pub(crate) unsafe fn unsafe_yyjson_set_strn(val: *mut c_void,
-                                            str_: *const c_char,
+                                            str: *const c_char,
                                             len: usize) {
     unsafe {
         unsafe_yyjson_set_tag(val, YYJSON_TYPE_STR, YYJSON_SUBTYPE_NONE, len);
-        (*(val as *mut yyjson_val)).uni.str_ = str_;
+        (*(val as *mut yyjson_val)).uni.str = str;
     }
 }
 
@@ -403,14 +404,14 @@ pub(crate) unsafe fn unsafe_yyjson_mut_str_alc(doc: *mut yyjson_mut_doc,
 /** yyjson.h:5897 */
 #[inline(always)]
 pub(crate) unsafe fn unsafe_yyjson_mut_strncpy(doc: *mut yyjson_mut_doc,
-                                               str_: *mut u8,
+                                               str: *mut u8,
                                                len: usize) -> *mut c_char {
     unsafe {
         let mem = unsafe_yyjson_mut_str_alc(doc, len);
         if mem.is_null() {
             return core::ptr::null_mut();
         }
-        ffi::memcpy(mem as *mut c_void, str_ as *const c_void, len);
+        ffi::memcpy(mem as *mut c_void, str as *const c_void, len);
         *mem.add(len) = 0;
         mem
     }
@@ -514,14 +515,14 @@ pub(crate) unsafe fn yyjson_mut_equals(lhs: *mut yyjson_mut_val,
 
 /** yyjson.h:6288 */
 #[inline(always)]
-pub(crate) unsafe fn yyjson_mut_strn(doc: *mut yyjson_mut_doc, str_: *mut u8,
+pub(crate) unsafe fn yyjson_mut_strn(doc: *mut yyjson_mut_doc, str: *mut u8,
                                      len: usize) -> *mut yyjson_mut_val {
     unsafe {
-        if !doc.is_null() && !str_.is_null() {
+        if !doc.is_null() && !str.is_null() {
             let val = unsafe_yyjson_mut_val(doc, 1);
             if !val.is_null() {
                 unsafe_yyjson_set_strn(val as *mut c_void,
-                                       str_ as *const c_char, len);
+                                       str as *const c_char, len);
                 return val;
             }
         }
@@ -532,13 +533,13 @@ pub(crate) unsafe fn yyjson_mut_strn(doc: *mut yyjson_mut_doc, str_: *mut u8,
 /** yyjson.h:6307 */
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_strncpy(doc: *mut yyjson_mut_doc,
-                                        str_: *mut u8,
+                                        str: *mut u8,
                                         len: usize) -> *mut yyjson_mut_val {
     unsafe {
-        if !doc.is_null() && !str_.is_null() {
+        if !doc.is_null() && !str.is_null() {
             let val = unsafe_yyjson_mut_val(doc, 1);
             if !val.is_null() {
-                let new_str = unsafe_yyjson_mut_strncpy(doc, str_, len);
+                let new_str = unsafe_yyjson_mut_strncpy(doc, str, len);
                 if new_str.is_null() {
                     return core::ptr::null_mut();
                 }
@@ -841,7 +842,7 @@ pub(crate) unsafe fn yyjson_mut_obj_put(obj: *mut yyjson_mut_val,
                 break;
             }
             if unsafe_yyjson_equals_strn(cur_key as *mut c_void,
-                                         (*key).uni.str_ as *mut u8, key_len) {
+                                         (*key).uni.str as *mut u8, key_len) {
                 if !replaced && !val.is_null() {
                     replaced = true;
                     (*val).next = (*(*cur_key).next).next;
@@ -883,6 +884,7 @@ unsafe fn yyjson_ptr_set_err(err: *mut yyjson_ptr_err, code: yyjson_ptr_code,
 }
 
 /** yyjson.h:7760 */
+#[cfg(not(feature = "disable_utils"))]
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_ptr_getx(val: *mut yyjson_mut_val,
                                          ptr: *mut u8, len: usize,
@@ -914,6 +916,7 @@ pub(crate) unsafe fn yyjson_mut_ptr_getx(val: *mut yyjson_mut_val,
 }
 
 /** yyjson.h:7858 */
+#[cfg(not(feature = "disable_utils"))]
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_ptr_addx(val: *mut yyjson_mut_val,
                                          ptr: *mut u8, len: usize,
@@ -951,6 +954,7 @@ pub(crate) unsafe fn yyjson_mut_ptr_addx(val: *mut yyjson_mut_val,
 }
 
 /** yyjson.h:8046 */
+#[cfg(not(feature = "disable_utils"))]
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_ptr_replacex(val: *mut yyjson_mut_val,
                                              ptr: *mut u8, len: usize,
@@ -985,6 +989,7 @@ pub(crate) unsafe fn yyjson_mut_ptr_replacex(val: *mut yyjson_mut_val,
 }
 
 /** yyjson.h:8119 */
+#[cfg(not(feature = "disable_utils"))]
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_ptr_removex(val: *mut yyjson_mut_val,
                                             ptr: *mut u8, len: usize,

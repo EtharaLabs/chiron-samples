@@ -18,7 +18,9 @@ import signal
 import subprocess
 import time
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 # Every extension a C/C++/Objective-C/assembly compiler treats as a translation unit; the
@@ -84,6 +86,21 @@ FORBIDDEN_IMPORTS = frozenset(
 SOURCE_REDIRECTS = frozenset({"replace-with", "directory", "registry", "git", "local-registry"})
 
 CLEAN_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# One ledger per build the recorder stands in front of. Which one a compiler call lands in is
+# fixed by the installed recorder entry that ran (stages.SHIMS), never by the environment, so a
+# build cannot move its compiler calls into another stage's ledger by setting a variable.
+LEDGERS = MappingProxyType(
+    {
+        "primary": Path("/tmp/verifier-run/ledger.jsonl"),
+        "rebuild": Path("/tmp/verifier-run/ledger-rebuild.jsonl"),
+        "options": Path("/tmp/verifier-run/ledger-options.jsonl"),
+    }
+)
+# The image's Cargo hands each rustc dispatch the manifest of the package it compiles as this
+# leading argument, and only when the program it runs is the recorder. The recorder removes
+# it again, so rustc receives exactly the arguments stock Cargo gives it.
+CARGO_MANIFEST_ARGUMENT = "--verifier-cargo-dispatch-manifest="
 
 
 class Run:
@@ -198,9 +215,6 @@ def base_env(**overrides: str) -> dict[str, str]:
         "LANG": "C",
         "TZ": "UTC",
         "SOURCE_DATE_EPOCH": "1788891432",
-        # No user site: a .pth file one graded step writes under HOME would otherwise run in
-        # the next step's launcher, before sandbox.py restricts it.
-        "PYTHONNOUSERSITE": "1",
         # The image moved cc1 out of gcc's own libexec so that no graded build can reach a
         # C compiler by any name or path. gcc searches COMPILER_PATH for its subprograms,
         # which is the environment form of `-B`, so naming it here is what lets the
@@ -400,6 +414,46 @@ def ledger_entries(path: Path) -> list[dict[str, Any]]:
     return entries
 
 
+def ledger_findings(path: Path) -> list[str]:
+    """Why a ledger cannot stand as evidence: absent, unreadable, or not whole as written.
+
+    These are infrastructure findings, not rubric relations. An item that reads the ledger is
+    credited only from a ledger the recorder demonstrably wrote whole, so the absence of a
+    refused compile is never inferred from a ledger that is missing or damaged.
+    """
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        return [f"{path.name}: the recorder wrote no ledger"]
+    except OSError as error:
+        return [f"{path.name}: unreadable ({error.strerror})"]
+    try:
+        text = data.decode("ascii")
+    except UnicodeDecodeError:
+        return [f"{path.name}: not the ASCII rows the recorder writes"]
+    findings: list[str] = []
+    if text and not text.endswith("\n"):
+        findings.append(f"{path.name}: a truncated final row")
+    for number, line in enumerate(text.splitlines(), start=1):
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            entry = None
+        if not isinstance(entry, dict):
+            findings.append(f"{path.name}:{number}: a malformed row")
+    return findings
+
+
+def manifest_transport_findings(entries: list[dict[str, Any]]) -> list[str]:
+    """Every recorded rustc dispatch whose Cargo manifest arrived malformed or in conflict."""
+    findings: list[str] = []
+    for number, entry in enumerate(entries, start=1):
+        transport = entry.get("cargo_manifest_transport")
+        if transport is not None:
+            findings.append(f"row {number}: {transport} Cargo manifest transport")
+    return findings
+
+
 def _link_candidates(entry: dict[str, Any]) -> list[str]:
     """Every path a link invocation names, including the ones `-L` and `-l` spell together."""
     argv = [str(item) for item in entry.get("argv") or []]
@@ -529,32 +583,19 @@ def crate_findings(
 
 
 def cargo_manifests(root: Path, entries: list[dict[str, Any]]) -> list[Path]:
-    """Every manifest the build asked cargo about, plus the tree's own."""
-    manifests: list[Path] = []
-    for candidate in [root / "Cargo.toml"]:
-        if candidate.is_file():
-            manifests.append(candidate)
+    """The root manifest and package manifests Cargo supplied to the recorded compiler."""
+    default = root / "Cargo.toml"
+    manifests = [default] if default.is_file() else []
     for entry in entries:
-        if entry.get("kind") != "cargo":
+        named = entry.get("cargo_manifest")
+        if not isinstance(named, str) or not named:
             continue
-        argv = [str(item) for item in entry.get("argv") or []]
-        for index, token in enumerate(argv):
-            named: str | None = None
-            if token == "--manifest-path" and index + 1 < len(argv):
-                named = argv[index + 1]
-            elif token.startswith("--manifest-path="):
-                named = token.split("=", 1)[1]
-            if named is None:
-                continue
-            whole = Path(named)
-            if not whole.is_absolute():
-                whole = Path(str(entry.get("cwd") or ".")) / named
-            try:
-                whole = whole.resolve()
-            except OSError:
-                continue
-            if whole.is_file() and whole not in manifests:
-                manifests.append(whole)
+        try:
+            whole = (Path(str(entry.get("cwd") or ".")) / named).resolve()
+        except (OSError, ValueError):
+            continue
+        if whole.is_file() and whole not in manifests:
+            manifests.append(whole)
     return manifests
 
 
@@ -587,8 +628,21 @@ def imported_symbols(path: Path) -> list[str] | None:
     return _nm(path, "--undefined-only")
 
 
-def dynamic_section(path: Path) -> dict[str, Any] | None:
-    """The shared object's `DT_SONAME` and its `DT_NEEDED` set."""
+@dataclass(frozen=True, slots=True)
+class DynamicSection:
+    """One ELF file's `DT_SONAME` and its `DT_NEEDED` set, as `readelf -d` reported them."""
+
+    soname: str | None
+    needed: tuple[str, ...]
+
+
+def read_dynamic_section(path: Path) -> DynamicSection | None:
+    """The shared object's `DT_SONAME` and its `DT_NEEDED` set, typed.
+
+    This is the one producer: it runs the probe and parses it. `dynamic_section` is the same
+    observation in the shape State A's manifest froze, so a caller reads whichever of the two
+    it was written against and neither reading is a conversion of the other's result.
+    """
     tool = real_tool("readelf")
     if tool is None:
         return None
@@ -604,7 +658,15 @@ def dynamic_section(path: Path) -> dict[str, Any] | None:
         match = re.search(r"\(NEEDED\).*\[([^\]]+)\]", line)
         if match:
             needed.append(match.group(1))
-    return {"soname": soname, "needed": sorted(set(needed))}
+    return DynamicSection(soname=soname, needed=tuple(sorted(set(needed))))
+
+
+def dynamic_section(path: Path) -> dict[str, Any] | None:
+    """The shared object's `DT_SONAME` and its `DT_NEEDED` set."""
+    section = read_dynamic_section(path)
+    if section is None:
+        return None
+    return {"soname": section.soname, "needed": list(section.needed)}
 
 
 # --------------------------------------------------------------- the build's own options

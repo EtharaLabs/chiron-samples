@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - alloc.rs
  *
@@ -21,8 +21,9 @@
  *============================================================================*/
 
 use crate::ffi::{self, c_void};
-use crate::types::{YYJSON_VERSION_HEX, yyjson_alc};
-use crate::util::{
+use crate::types::{YYJSON_VERSION_HEX, yyjson_alc, yyjson_alc_free,
+                   yyjson_alc_malloc, yyjson_alc_realloc};
+use crate::utils::{
     YYJSON_ALC_DYN_MIN_SIZE, mem_align_up, size_align_down, size_align_up,
 };
 
@@ -36,6 +37,58 @@ use core::mem::size_of;
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_version() -> u32 {
     YYJSON_VERSION_HEX
+}
+
+/*==============================================================================
+ * MARK: - Allocator Callback Calls (Private)
+ *
+ * The C code calls `alc->malloc(...)`, `alc->realloc(...)` and
+ * `alc->free(...)` directly. A caller may pass a `yyjson_alc` whose callbacks
+ * are NULL (a zeroed struct, or one filled in only partly); in C that is an
+ * indirect call through a null pointer, and in Rust `Option::unwrap_unchecked`
+ * on `None`, whose unsafe precondition the debug build checks and panics on.
+ *
+ * These three helpers call the callback when it is set, and otherwise behave
+ * as an allocation failure: `malloc`/`realloc` return NULL, which every call
+ * site already handles, and `free` does nothing. With an allocator whose
+ * callbacks are all set - every allocator the library itself installs, and
+ * every one the header documents - the two reads and the call are exactly the
+ * C's, so the behaviour is byte-identical.
+ *
+ * The callback and the context are passed as the two values the C expression
+ * reads, so no reference to the `yyjson_alc` object is formed: the callback
+ * may be an arbitrary C function that reaches that object itself.
+ *============================================================================*/
+
+/// `alc->malloc(alc->ctx, size)`, NULL when the callback is not set.
+#[inline(always)]
+pub(crate) unsafe fn alc_malloc(malloc: yyjson_alc_malloc, ctx: *mut c_void,
+                                size: usize) -> *mut c_void {
+    match malloc {
+        Some(f) => unsafe { f(ctx, size) },
+        None => core::ptr::null_mut(),
+    }
+}
+
+/// `alc->realloc(alc->ctx, ptr, old_size, size)`, NULL when not set.
+#[inline(always)]
+pub(crate) unsafe fn alc_realloc(realloc: yyjson_alc_realloc,
+                                 ctx: *mut c_void, ptr: *mut c_void,
+                                 old_size: usize, size: usize)
+    -> *mut c_void {
+    match realloc {
+        Some(f) => unsafe { f(ctx, ptr, old_size, size) },
+        None => core::ptr::null_mut(),
+    }
+}
+
+/// `alc->free(alc->ctx, ptr)`, a no-op when the callback is not set.
+#[inline(always)]
+pub(crate) unsafe fn alc_free(free: yyjson_alc_free, ctx: *mut c_void,
+                              ptr: *mut c_void) {
+    if let Some(f) = free {
+        unsafe { f(ctx, ptr) };
+    }
 }
 
 /*==============================================================================
@@ -71,9 +124,8 @@ pub(crate) const YYJSON_NULL_ALC: yyjson_alc = yyjson_alc {
 
 /*==============================================================================
  * MARK: - Default Memory Allocator (Private) (yyjson.c:2212-2246)
- * This is a simple libc memory allocator wrapper.
- * Neither YYJSON_CUSTOM_ALC nor YYJSON_FREESTANDING is set, so the libc
- * branch is the active one.
+ * This is a simple libc memory allocator wrapper. YYJSON_CUSTOM_ALC is never
+ * set; under YYJSON_FREESTANDING the default allocator is the null one.
  *============================================================================*/
 
 unsafe extern "C" fn default_malloc(_ctx: *mut c_void, size: usize)
@@ -92,7 +144,13 @@ unsafe extern "C" fn default_free(_ctx: *mut c_void, ptr: *mut c_void) {
 }
 
 /// `static const yyjson_alc YYJSON_DEFAULT_ALC = {
+///      null_malloc, null_realloc, null_free, NULL };` under YYJSON_FREESTANDING.
+#[cfg(feature = "freestanding")]
+pub(crate) const YYJSON_DEFAULT_ALC: yyjson_alc = YYJSON_NULL_ALC;
+
+/// `static const yyjson_alc YYJSON_DEFAULT_ALC = {
 ///      default_malloc, default_realloc, default_free, NULL };`
+#[cfg(not(feature = "freestanding"))]
 pub(crate) const YYJSON_DEFAULT_ALC: yyjson_alc = yyjson_alc {
     malloc: Some(default_malloc),
     realloc: Some(default_realloc),
@@ -133,12 +191,19 @@ const _: () = assert!(core::mem::offset_of!(pool_chunk, next) == 8);
 const _: () = assert!(core::mem::offset_of!(pool_ctx, size) == 0);
 const _: () = assert!(core::mem::offset_of!(pool_ctx, free_list) == 8);
 
-/** align up the input size to chunk size */
+/** align up the input size to chunk size; false if it overflows, on which
+    every caller returns NULL, as it does for a pool with no large enough
+    chunk (yyjson.c:2275, 2341) */
 #[inline(always)]
-unsafe fn pool_size_align(size: *mut usize) {
+unsafe fn pool_size_align(size: *mut usize) -> bool {
     unsafe {
-        *size = size_align_up(*size, size_of::<pool_chunk>())
+        let alc_size = size_align_up(*size, size_of::<pool_chunk>())
             .wrapping_add(size_of::<pool_chunk>());
+        if alc_size < *size {
+            return false; /* overflow */
+        }
+        *size = alc_size;
+        true
     }
 }
 
@@ -155,7 +220,9 @@ unsafe extern "C" fn pool_malloc(ctx_ptr: *mut c_void, size: usize)
             return core::ptr::null_mut();
         }
         let mut size = size;
-        pool_size_align(&raw mut size);
+        if !pool_size_align(&raw mut size) {
+            return core::ptr::null_mut();
+        }
 
         while !cur.is_null() {
             if (*cur).size < size {
@@ -238,8 +305,11 @@ unsafe extern "C" fn pool_realloc(ctx_ptr: *mut c_void, ptr: *mut c_void,
         }
         let mut old_size = old_size;
         let mut size = size;
-        pool_size_align(&raw mut old_size);
-        pool_size_align(&raw mut size);
+        if !pool_size_align(&raw mut old_size)
+            || !pool_size_align(&raw mut size)
+        {
+            return core::ptr::null_mut();
+        }
         if old_size == size {
             return ptr;
         }
@@ -428,7 +498,7 @@ unsafe extern "C" fn dyn_malloc(ctx_ptr: *mut c_void, size: usize)
 
         /* freelist is empty, create new chunk */
         if (*ctx).free_list.next.is_null() {
-            chunk = (def.malloc.unwrap_unchecked())(def.ctx, size)
+            chunk = alc_malloc(def.malloc, def.ctx, size)
                 as *mut dyn_chunk;
             if chunk.is_null() {
                 return core::ptr::null_mut();
@@ -451,7 +521,7 @@ unsafe extern "C" fn dyn_malloc(ctx_ptr: *mut c_void, size: usize)
             }
             if (*chunk).next.is_null() {
                 /* resize the largest chunk */
-                chunk = (def.realloc.unwrap_unchecked())(
+                chunk = alc_realloc(def.realloc,
                     def.ctx, chunk as *mut c_void, (*chunk).size, size)
                     as *mut dyn_chunk;
                 if chunk.is_null() {
@@ -485,8 +555,8 @@ unsafe extern "C" fn dyn_realloc(ctx_ptr: *mut c_void, ptr: *mut c_void,
         }
 
         dyn_chunk_list_remove(&raw mut (*ctx).used_list, chunk);
-        new_chunk = (def.realloc.unwrap_unchecked())(
-            def.ctx, chunk as *mut c_void, (*chunk).size, size)
+        new_chunk = alc_realloc(def.realloc,
+                    def.ctx, chunk as *mut c_void, (*chunk).size, size)
             as *mut dyn_chunk;
         if !new_chunk.is_null() {
             (*new_chunk).size = size;
@@ -531,7 +601,7 @@ pub unsafe extern "C" fn yyjson_alc_dyn_new() -> *mut yyjson_alc {
         let hdr_len = size_of::<yyjson_alc>() + size_of::<dyn_ctx>();
         let alc: *mut yyjson_alc;
         let ctx: *mut dyn_ctx;
-        alc = (def.malloc.unwrap_unchecked())(def.ctx, hdr_len)
+        alc = alc_malloc(def.malloc, def.ctx, hdr_len)
             as *mut yyjson_alc;
         if alc.is_null() {
             return core::ptr::null_mut();
@@ -561,15 +631,15 @@ pub unsafe extern "C" fn yyjson_alc_dyn_free(alc: *mut yyjson_alc) {
         chunk = (*ctx).free_list.next;
         while !chunk.is_null() {
             next = (*chunk).next;
-            (def.free.unwrap_unchecked())(def.ctx, chunk as *mut c_void);
+            alc_free(def.free, def.ctx, chunk as *mut c_void);
             chunk = next;
         }
         chunk = (*ctx).used_list.next;
         while !chunk.is_null() {
             next = (*chunk).next;
-            (def.free.unwrap_unchecked())(def.ctx, chunk as *mut c_void);
+            alc_free(def.free, def.ctx, chunk as *mut c_void);
             chunk = next;
         }
-        (def.free.unwrap_unchecked())(def.ctx, alc as *mut c_void);
+        alc_free(def.free, def.ctx, alc as *mut c_void);
     }
 }

@@ -1,0 +1,23 @@
+# GENERATED SECTION. DO NOT HAND-EDIT.
+# Derived from solution/grounding.yaml by solution/recompute.py.
+#
+# The reward table Reward Kit reads once the veto has not fired. Only the compiled layer
+# is gradeable in stage 1: the judged criteria and the gates are scored in stage 2, so the
+# `judge` input tests/reward.toml weights does not exist here and naming it would weight an
+# absent dimension. Both metrics tests/reward.toml declares stay present, so stage 1
+# reports the same two names, each carrying the weighted mean of the compiled criteria at
+# the weights tests/test_output.py registers. Stage 3 replaces both with the combined
+# reward once stage 2 has scored the judged half.
+
+[[reward]]
+name = "reward"
+aggregation = "weighted-mean"
+weights = { test_output = 1 }
+
+[[reward]]
+name = "compiled"
+aggregation = "weighted-mean"
+weights = { test_output = 1 }
+
+[scoring.test_output]
+aggregation = "weighted-mean"

@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - reader.rs
  *
@@ -28,6 +28,7 @@
  * reported are identical to the C.
  *============================================================================*/
 
+use crate::alloc::{alc_free, alc_malloc, alc_realloc};
 use crate::ffi::{self, FILE, c_char, c_long, c_void};
 use crate::read_num::read_num;
 use crate::types::{
@@ -51,7 +52,7 @@ use crate::types::{
     YYJSON_TYPE_OBJ, YYJSON_TYPE_RAW, YYJSON_TYPE_STR, yyjson_alc, yyjson_doc,
     yyjson_read_code, yyjson_read_err, yyjson_read_flag, yyjson_val,
 };
-use crate::util::{
+use crate::utils::{
     MSG_ARR_END, MSG_CHAR, MSG_CHAR_F, MSG_CHAR_N, MSG_CHAR_T, MSG_COMMA,
     MSG_COMMENT, MSG_ERR_BOM, MSG_ERR_UTF16, MSG_ERR_UTF32, MSG_ERR_UTF8,
     MSG_FREAD, MSG_GARBAGE, MSG_MALLOC, MSG_NOT_END, MSG_OBJ_END, MSG_OBJ_KEY,
@@ -88,7 +89,11 @@ pub(crate) unsafe fn read_true(ptr: *mut *mut u8, val: *mut yyjson_val)
     }
 }
 
-/** yyjson.c:3154  Read `false` literal, `*ptr[0]` should be `f`. */
+/** yyjson.c:3154  Read `false` literal, `*ptr[0]` should be `f`.
+
+ `*ptr` is a position the dispatch read as `f`, so it is before `eof`, and the
+ load below reads `ptr[1..5]`, at most `eof[0..4]`: the whole zero padding, and
+ no byte past it. */
 #[inline(always)]
 pub(crate) unsafe fn read_false(ptr: *mut *mut u8, val: *mut yyjson_val)
     -> bool {
@@ -135,7 +140,7 @@ pub(crate) unsafe fn read_inf(ptr: *mut *mut u8, pre: *mut *mut u8,
         {
             return false;
         }
-        cur = cur.add(crate::util::char_is_sign(*cur) as usize);
+        cur = cur.add(crate::utils::char_is_sign(*cur) as usize);
         if char_to_lower(*cur.add(0)) == b'i'
             && char_to_lower(*cur.add(1)) == b'n'
             && char_to_lower(*cur.add(2)) == b'f'
@@ -162,10 +167,10 @@ pub(crate) unsafe fn read_inf(ptr: *mut *mut u8, pre: *mut *mut u8,
                 *pre = cur;
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
             } else {
                 (*val).tag = (YYJSON_TYPE_NUM | YYJSON_SUBTYPE_REAL) as u64;
-                (*val).uni.u64_ = f64_bits_inf(sign);
+                (*val).uni.u64 = f64_bits_inf(sign);
             }
             return true;
         }
@@ -189,7 +194,7 @@ pub(crate) unsafe fn read_nan(ptr: *mut *mut u8, pre: *mut *mut u8,
         {
             return false;
         }
-        cur = cur.add(crate::util::char_is_sign(*cur) as usize);
+        cur = cur.add(crate::utils::char_is_sign(*cur) as usize);
         if char_to_lower(*cur.add(0)) == b'n'
             && char_to_lower(*cur.add(1)) == b'a'
             && char_to_lower(*cur.add(2)) == b'n'
@@ -202,10 +207,10 @@ pub(crate) unsafe fn read_nan(ptr: *mut *mut u8, pre: *mut *mut u8,
                 *pre = cur;
                 (*val).tag = ((cur.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_RAW as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
             } else {
                 (*val).tag = (YYJSON_TYPE_NUM | YYJSON_SUBTYPE_REAL) as u64;
-                (*val).uni.u64_ = f64_bits_nan(sign);
+                (*val).uni.u64 = f64_bits_nan(sign);
             }
             return true;
         }
@@ -376,24 +381,26 @@ pub(crate) unsafe fn is_truncated_utf8(cur: *mut u8, eof: *mut u8) -> bool {
  */
 #[inline]
 pub(crate) unsafe fn is_truncated_str(mut cur: *mut u8, eof: *mut u8,
-                                      mut str_: *const u8,
+                                      mut str: *const u8,
                                       case_sensitive: bool) -> bool {
     unsafe {
-        let len: usize = crate::hdr::strlen(str_ as *mut u8);
-        if cur.add(len) <= eof || eof <= cur {
+        let len: usize = crate::hdr::strlen(str as *mut u8);
+        /* Compared as addresses: `cur + len` may lie past the end of the input, where
+         * `add` may not point. */
+        if (cur as usize).wrapping_add(len) <= eof as usize || eof <= cur {
             return false;
         }
         if case_sensitive {
-            return crate::util::memcmp(cur as *const c_void,
-                                       str_ as *const c_void,
+            return crate::utils::memcmp(cur as *const c_void,
+                                       str as *const c_void,
                                        eof.offset_from(cur) as usize) == 0;
         }
         while cur < eof {
-            if char_to_lower(*cur) != *str_ {
+            if char_to_lower(*cur) != *str {
                 return false;
             }
             cur = cur.add(1);
-            str_ = str_.add(1);
+            str = str.add(1);
         }
         true
     }
@@ -555,7 +562,7 @@ pub(crate) unsafe fn is_truncated_end(hdr: *mut u8, mut cur: *mut u8,
             /* truncated UTF-8 BOM */
             let len: usize = eof.offset_from(cur) as usize;
             if cur == hdr && len < 3
-                && crate::util::memcmp(
+                && crate::utils::memcmp(
                     hdr as *const c_void,
                     c"\xEF\xBB\xBF".as_ptr() as *const c_void, len) == 0
             {
@@ -655,6 +662,12 @@ pub(crate) unsafe fn read_uni_esc(src_ptr: *mut *mut u8,
     }
 }
 
+/* The reader's widest read past the end of the input is `eof[3]`: the 4-byte
+   skip loop of `read_str_opt` under `YYJSON_DISABLE_UTF8_VALIDATION` and the
+   `byte_match_4` of `read_false` both reach it. The zero padding every caller
+   provides has to be at least that wide for those bytes to be initialized. */
+const _: () = assert!(YYJSON_PADDING_SIZE >= 4);
+
 /* States of the `read_str_opt` goto machine (yyjson.c:4764-5079). */
 const RS_SKIP_ASCII: u32 = 0;
 const RS_COPY_ESCAPE: u32 = 1;
@@ -679,6 +692,24 @@ const RS_COPY_UTF8: u32 = 3;
  requested length and the resulting buffer bytes are observable under
  `YYJSON_READ_INSITU`. `skip_ascii` performs no writes and its unrolled form
  reads exactly the same bytes as the plain loop used here.
+
+ How far the reads here go past `eof`: every caller hands this function an
+ input with `YYJSON_PADDING_SIZE` zero bytes at `eof` (`yyjson_read_opts`
+ writes them over both the copied and the in-situ buffer, `yyjson_incr_read`
+ writes them over the bytes at the end of the chunk), and that padding is what
+ ends the loops below. `skip_utf8` is entered only for `*src & 0x80`, which no
+ padding byte has, so `src < eof` there; under
+ `YYJSON_DISABLE_UTF8_VALIDATION` the loops step on the lead byte alone, and
+ one step of the longest of them leaves `src <= eof + 3`. The zero `src` then
+ holds fails every loop test, every `*src == quo` and every `*src & 0x80`, so
+ no loop can step past `eof` twice and the walk ends in the error path of
+ `copy_escape`, with the same cursor the C leaves there. The validating loops
+ and `copy_utf8` step only over sequences whose continuation bytes matched, and
+ a padding zero is not one, so they stop at `eof` and their last `byte_load_4`
+ reads `eof[0..4]`. Either way the furthest byte read here touches is
+ `eof[3]`, the last padding byte: with the padding shrunk to three bytes Miri
+ reports exactly one read of `eof[3]`, the 4-byte loop's test after a `0xF0`
+ lead byte at `eof - 1`, and with the full padding it reports none.
  */
 #[inline(always)]
 pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
@@ -742,7 +773,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                             } else {
                                 0
                             });
-                        (*val).uni.str_ = hdr as *const c_char;
+                        (*val).uni.str = hdr as *const c_char;
                         *src = b'\0';
                         *end = src.add(1);
                         if !con.is_null() {
@@ -756,25 +787,43 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                     if (*src & 0x80) != 0 {
                         /* non-ASCII character */
                         pos = src;
-                        uni = crate::util::byte_load_4(src as *const c_void);
-                        while is_utf8_seq3(uni) {
-                            src = src.add(3);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
-                        }
-                        if is_utf8_seq1(uni) {
-                            state = RS_SKIP_ASCII;
-                            continue;
-                        }
-                        while is_utf8_seq2(uni) {
-                            src = src.add(2);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
-                        }
-                        while is_utf8_seq4(uni) {
-                            src = src.add(4);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
+                        if cfg!(feature = "disable_utf8_validation") {
+                            /* yyjson.c:4866-4879: the lead byte alone sets the
+                               length, and nothing is validated. */
+                            while (*src & 0xF0) == 0xE0 {
+                                src = src.add(3);
+                            }
+                            if *src < 0x80 {
+                                state = RS_SKIP_ASCII;
+                                continue;
+                            }
+                            while (*src & 0xE0) == 0xC0 {
+                                src = src.add(2);
+                            }
+                            while (*src & 0xF8) == 0xF0 {
+                                src = src.add(4);
+                            }
+                        } else {
+                            uni = crate::utils::byte_load_4(src as *const c_void);
+                            while is_utf8_seq3(uni) {
+                                src = src.add(3);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            if is_utf8_seq1(uni) {
+                                state = RS_SKIP_ASCII;
+                                continue;
+                            }
+                            while is_utf8_seq2(uni) {
+                                src = src.add(2);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            while is_utf8_seq4(uni) {
+                                src = src.add(4);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
                         }
                         if pos == src {
                             /* has_allow(INVALID_UNICODE) */
@@ -883,7 +932,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                                             src = src.add(1);
                                         }
                                         b'0' => {
-                                            if !crate::util::char_is_digit(
+                                            if !crate::utils::char_is_digit(
                                                 *src.add(1)) {
                                                 *dst = b'\0';
                                                 dst = dst.add(1);
@@ -963,7 +1012,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                         (*val).tag = ((dst.offset_from(hdr) as u64)
                             << YYJSON_TAG_BIT)
                             | YYJSON_TYPE_STR as u64;
-                        (*val).uni.str_ = hdr as *const c_char;
+                        (*val).uni.str = hdr as *const c_char;
                         *dst = b'\0';
                         *end = src.add(1);
                         if !con.is_null() {
@@ -1007,7 +1056,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                             }
                         }
                         if i == 16 {
-                            crate::util::byte_move_16(dst as *mut c_void,
+                            crate::utils::byte_move_16(dst as *mut c_void,
                                                       src as *const c_void);
                             dst = dst.add(16);
                             src = src.add(16);
@@ -1018,7 +1067,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                          So it's safe to move one extra byte to reduce
                          instruction count.
                          */
-                        crate::util::byte_move_forward(dst as *mut c_void,
+                        crate::utils::byte_move_forward(dst as *mut c_void,
                                                        src as *mut c_void, i);
                         dst = dst.add(i);
                         src = src.add(i);
@@ -1033,35 +1082,69 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                     if (*src & 0x80) != 0 {
                         /* non-ASCII character */
                         pos = src;
-                        uni = crate::util::byte_load_4(src as *const c_void);
-                        while is_utf8_seq3(uni) {
-                            byte_copy_4(dst as *mut c_void,
-                                        &uni as *const u32 as *const c_void);
-                            dst = dst.add(3);
-                            src = src.add(3);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
-                        }
-                        if is_utf8_seq1(uni) {
-                            state = RS_COPY_ASCII;
-                            continue;
-                        }
-                        while is_utf8_seq2(uni) {
-                            crate::util::byte_copy_2(
-                                dst as *mut c_void,
-                                &uni as *const u32 as *const c_void);
-                            dst = dst.add(2);
-                            src = src.add(2);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
-                        }
-                        while is_utf8_seq4(uni) {
-                            byte_copy_4(dst as *mut c_void,
-                                        &uni as *const u32 as *const c_void);
-                            dst = dst.add(4);
-                            src = src.add(4);
-                            uni = crate::util::byte_load_4(
-                                src as *const c_void);
+                        uni = crate::utils::byte_load_4(src as *const c_void);
+                        if cfg!(feature = "disable_utf8_validation") {
+                            /* yyjson.c:5027-5049: the byte patterns alone
+                               decide, and nothing is validated. */
+                            while (uni & crate::utils::utf8_seq_b3_mask) == crate::utils::utf8_seq_b3_patt {
+                                byte_copy_4(dst as *mut c_void,
+                                            &uni as *const u32 as *const c_void);
+                                dst = dst.add(3);
+                                src = src.add(3);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            if (uni & crate::utils::utf8_seq_b1_mask) == crate::utils::utf8_seq_b1_patt {
+                                state = RS_COPY_ASCII;
+                                continue;
+                            }
+                            while (uni & crate::utils::utf8_seq_b2_mask) == crate::utils::utf8_seq_b2_patt {
+                                crate::utils::byte_copy_2(
+                                    dst as *mut c_void,
+                                    &uni as *const u32 as *const c_void);
+                                dst = dst.add(2);
+                                src = src.add(2);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            while (uni & crate::utils::utf8_seq_b4_mask) == crate::utils::utf8_seq_b4_patt {
+                                byte_copy_4(dst as *mut c_void,
+                                            &uni as *const u32 as *const c_void);
+                                dst = dst.add(4);
+                                src = src.add(4);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                        } else {
+                            while is_utf8_seq3(uni) {
+                                byte_copy_4(dst as *mut c_void,
+                                            &uni as *const u32 as *const c_void);
+                                dst = dst.add(3);
+                                src = src.add(3);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            if is_utf8_seq1(uni) {
+                                state = RS_COPY_ASCII;
+                                continue;
+                            }
+                            while is_utf8_seq2(uni) {
+                                crate::utils::byte_copy_2(
+                                    dst as *mut c_void,
+                                    &uni as *const u32 as *const c_void);
+                                dst = dst.add(2);
+                                src = src.add(2);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
+                            while is_utf8_seq4(uni) {
+                                byte_copy_4(dst as *mut c_void,
+                                            &uni as *const u32 as *const c_void);
+                                dst = dst.add(4);
+                                src = src.add(4);
+                                uni = crate::utils::byte_load_4(
+                                    src as *const c_void);
+                            }
                         }
                         if pos == src {
                             /* has_allow(INVALID_UNICODE) */
@@ -1071,7 +1154,7 @@ pub(crate) unsafe fn read_str_opt(quo: u8, ptr: *mut *mut u8, eof: *mut u8,
                                 return_err!(src, MSG_ERR_UTF8);
                             }
                             /* goto copy_ascii_stop_1 */
-                            crate::util::byte_move_forward(
+                            crate::utils::byte_move_forward(
                                 dst as *mut c_void, src as *mut c_void, 1);
                             dst = dst.add(1);
                             src = src.add(1);
@@ -1151,7 +1234,7 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                 let se_: *mut u8 = $str_end;
                 (*val).tag = ((se_.offset_from(hdr) as u64) << YYJSON_TAG_BIT)
                     | YYJSON_TYPE_STR as u64;
-                (*val).uni.str_ = hdr as *const c_char;
+                (*val).uni.str = hdr as *const c_char;
                 *pre = se_;
                 *end = $cur_end;
                 return true;
@@ -1186,7 +1269,7 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                                 return_suc!(src, src);
                             }
                         }
-                        uni = crate::util::byte_load_4(src as *const c_void);
+                        uni = crate::utils::byte_load_4(src as *const c_void);
                         if is_utf8_seq2(uni) {
                             src = src.add(2);
                         } else if is_utf8_seq3(uni) {
@@ -1195,9 +1278,10 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                             src = src.add(4);
                         } else {
                             /* has_allow(INVALID_UNICODE) */
-                            if !has_rflag(flg,
-                                          YYJSON_READ_ALLOW_INVALID_UNICODE,
-                                          true) {
+                            if !cfg!(feature = "disable_utf8_validation")
+                                && !has_rflag(flg,
+                                              YYJSON_READ_ALLOW_INVALID_UNICODE,
+                                              true) {
                                 return_err!(src, MSG_ERR_UTF8);
                             }
                             src = src.add(1);
@@ -1241,13 +1325,13 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                             i += 1;
                         }
                         if i == 16 {
-                            crate::util::byte_move_16(dst as *mut c_void,
+                            crate::utils::byte_move_16(dst as *mut c_void,
                                                       src as *const c_void);
                             dst = dst.add(16);
                             src = src.add(16);
                             continue;
                         }
-                        crate::util::byte_move_forward(dst as *mut c_void,
+                        crate::utils::byte_move_forward(dst as *mut c_void,
                                                        src as *mut c_void, i);
                         dst = dst.add(i);
                         src = src.add(i);
@@ -1270,9 +1354,9 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                                 return_suc!(dst, src);
                             }
                         }
-                        uni = crate::util::byte_load_4(src as *const c_void);
+                        uni = crate::utils::byte_load_4(src as *const c_void);
                         if is_utf8_seq2(uni) {
-                            crate::util::byte_copy_2(
+                            crate::utils::byte_copy_2(
                                 dst as *mut c_void,
                                 &uni as *const u32 as *const c_void);
                             dst = dst.add(2);
@@ -1289,9 +1373,10 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
                             src = src.add(4);
                         } else {
                             /* has_allow(INVALID_UNICODE) */
-                            if !has_rflag(flg,
-                                          YYJSON_READ_ALLOW_INVALID_UNICODE,
-                                          true) {
+                            if !cfg!(feature = "disable_utf8_validation")
+                                && !has_rflag(flg,
+                                              YYJSON_READ_ALLOW_INVALID_UNICODE,
+                                              true) {
                                 return_err!(src, MSG_ERR_UTF8);
                             }
                             *dst = *src;
@@ -1321,13 +1406,16 @@ pub(crate) unsafe fn read_str_id(ptr: *mut *mut u8, _eof: *mut u8,
  * that only expand `return_err`, so each `goto fail_*` expands `return_err!`
  * directly at the jump site.
  *
- * `YYJSON_READER_DEPTH_LIMIT` is 0 in this build, so `ctn_depth`, the depth
- * checks in `arr_begin` / `obj_begin` and the `fail_depth` label are not
- * compiled and are therefore absent here.
+ * `ctn_depth` and its checks at the container labels follow
+ * `YYJSON_READER_DEPTH_LIMIT` (src/utils.rs), which the build takes from the
+ * CMake option of that name; at the default of 0 they fold away, as the C's
+ * `#if` removes them. `fail_depth` expands `return_err!` at its jump sites
+ * like every other `fail_*` label.
  *============================================================================*/
 
 /* `sizeof(usize) < 8` is false on this target, so the `alc_max` guard inside
-   `val_incr` is dead code in the C and is omitted. */
+   `val_incr` is dead code in the C; it is kept here for every `usize` width,
+   because it is what keeps the reallocated size from overflowing. */
 
 const ST_ARR_BEGIN: u32 = 0;
 const ST_ARR_VAL_BEGIN: u32 = 1;
@@ -1374,8 +1462,8 @@ pub(crate) unsafe fn read_root_single(hdr: *mut u8, mut cur: *mut u8,
                     (*err).msg = $m;
                 }
                 if !val_hdr.is_null() {
-                    (alc.free.unwrap_unchecked())(alc.ctx,
-                                                  val_hdr as *mut c_void);
+                    alc_free(alc.free, alc.ctx,
+                             val_hdr as *mut c_void);
                 }
                 return core::ptr::null_mut();
             }};
@@ -1387,7 +1475,7 @@ pub(crate) unsafe fn read_root_single(hdr: *mut u8, mut cur: *mut u8,
                 % core::mem::size_of::<yyjson_val>()) > 0) as usize;
         alc_num = hdr_len + 1; /* single value */
 
-        val_hdr = (alc.malloc.unwrap_unchecked())(
+        val_hdr = alc_malloc(alc.malloc,
             alc.ctx, alc_num.wrapping_mul(core::mem::size_of::<yyjson_val>()))
             as *mut yyjson_val;
         if val_hdr.is_null() {
@@ -1511,6 +1599,7 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
         let mut alc_len: usize; /* value count allocated */
         let alc_max: usize; /* maximum value count for allocator */
         let mut ctn_len: usize; /* number of elements in current container */
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut val_hdr: *mut yyjson_val; /* head of allocated values */
         let mut val_end: *mut yyjson_val; /* end of allocated values */
         let mut val_tmp: *mut yyjson_val; /* temporary pointer for realloc */
@@ -1539,8 +1628,8 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
                     (*err).msg = $m;
                 }
                 if !val_hdr.is_null() {
-                    (alc.free.unwrap_unchecked())(alc.ctx,
-                                                  val_hdr as *mut c_void);
+                    alc_free(alc.free, alc.ctx,
+                             val_hdr as *mut c_void);
                 }
                 return core::ptr::null_mut();
             }};
@@ -1554,8 +1643,18 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
                     let alc_old: usize = alc_len;
                     let val_ofs: usize = val.offset_from(val_hdr) as usize;
                     let ctn_ofs: usize = ctn.offset_from(val_hdr) as usize;
-                    alc_len = alc_len.wrapping_add(alc_len / 2);
-                    val_tmp = (alc.realloc.unwrap_unchecked())(
+                    /* yyjson.c:5378  the `alc_len >= alc_max` guard, kept for
+                       every `usize` width, so that neither size below wraps */
+                    match alc_len.checked_add(alc_len / 2) {
+                        Some(n) if n < alc_max => alc_len = n,
+                        _ => {
+                            /* fail_alloc */
+                            return_err!(cur,
+                                        YYJSON_READ_ERROR_MEMORY_ALLOCATION,
+                                        MSG_MALLOC);
+                        }
+                    }
+                    val_tmp = alc_realloc(alc.realloc,
                         alc.ctx, val_hdr as *mut c_void,
                         alc_old.wrapping_mul(
                             core::mem::size_of::<yyjson_val>()),
@@ -1586,13 +1685,13 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
             / core::mem::size_of::<yyjson_val>()
             + ((core::mem::size_of::<yyjson_doc>()
                 % core::mem::size_of::<yyjson_val>()) > 0) as usize;
-        alc_max = crate::util::USIZE_MAX / core::mem::size_of::<yyjson_val>();
+        alc_max = crate::utils::USIZE_MAX / core::mem::size_of::<yyjson_val>();
         alc_len = hdr_len
             .wrapping_add(dat_len / YYJSON_READER_ESTIMATED_MINIFY_RATIO)
             .wrapping_add(4);
-        alc_len = crate::util::yyjson_min(alc_len, alc_max);
+        alc_len = crate::utils::yyjson_min(alc_len, alc_max);
 
-        val_hdr = (alc.malloc.unwrap_unchecked())(
+        val_hdr = alc_malloc(alc.malloc,
             alc.ctx, alc_len.wrapping_mul(core::mem::size_of::<yyjson_val>()))
             as *mut yyjson_val;
         if val_hdr.is_null() {
@@ -1621,6 +1720,15 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
         'fsm: loop {
             match state {
                 ST_ARR_BEGIN => {
+                    /* yyjson.c:5437 (and every reader): count the new container and
+                       refuse it at the limit. */
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth += 1;
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* save current container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -1825,6 +1933,9 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 ST_ARR_END => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* get parent container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;
@@ -1853,6 +1964,15 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 ST_OBJ_BEGIN => {
+                    /* yyjson.c:5437 (and every reader): count the new container and
+                       refuse it at the limit. */
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth += 1;
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* push container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -2153,6 +2273,9 @@ pub(crate) unsafe fn read_root_minify(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 _ => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* obj_end: pop container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;
@@ -2233,6 +2356,7 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
         let mut alc_len: usize; /* value count allocated */
         let alc_max: usize; /* maximum value count for allocator */
         let mut ctn_len: usize; /* number of elements in current container */
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut val_hdr: *mut yyjson_val; /* head of allocated values */
         let mut val_end: *mut yyjson_val; /* end of allocated values */
         let mut val_tmp: *mut yyjson_val; /* temporary pointer for realloc */
@@ -2261,8 +2385,8 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
                     (*err).msg = $m;
                 }
                 if !val_hdr.is_null() {
-                    (alc.free.unwrap_unchecked())(alc.ctx,
-                                                  val_hdr as *mut c_void);
+                    alc_free(alc.free, alc.ctx,
+                             val_hdr as *mut c_void);
                 }
                 return core::ptr::null_mut();
             }};
@@ -2276,8 +2400,18 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
                     let alc_old: usize = alc_len;
                     let val_ofs: usize = val.offset_from(val_hdr) as usize;
                     let ctn_ofs: usize = ctn.offset_from(val_hdr) as usize;
-                    alc_len = alc_len.wrapping_add(alc_len / 2);
-                    val_tmp = (alc.realloc.unwrap_unchecked())(
+                    /* yyjson.c:5805  the `alc_len >= alc_max` guard, kept for
+                       every `usize` width, so that neither size below wraps */
+                    match alc_len.checked_add(alc_len / 2) {
+                        Some(n) if n < alc_max => alc_len = n,
+                        _ => {
+                            /* fail_alloc */
+                            return_err!(cur,
+                                        YYJSON_READ_ERROR_MEMORY_ALLOCATION,
+                                        MSG_MALLOC);
+                        }
+                    }
+                    val_tmp = alc_realloc(alc.realloc,
                         alc.ctx, val_hdr as *mut c_void,
                         alc_old.wrapping_mul(
                             core::mem::size_of::<yyjson_val>()),
@@ -2308,13 +2442,13 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
             / core::mem::size_of::<yyjson_val>()
             + ((core::mem::size_of::<yyjson_doc>()
                 % core::mem::size_of::<yyjson_val>()) > 0) as usize;
-        alc_max = crate::util::USIZE_MAX / core::mem::size_of::<yyjson_val>();
+        alc_max = crate::utils::USIZE_MAX / core::mem::size_of::<yyjson_val>();
         alc_len = hdr_len
             .wrapping_add(dat_len / YYJSON_READER_ESTIMATED_PRETTY_RATIO)
             .wrapping_add(4);
-        alc_len = crate::util::yyjson_min(alc_len, alc_max);
+        alc_len = crate::utils::yyjson_min(alc_len, alc_max);
 
-        val_hdr = (alc.malloc.unwrap_unchecked())(
+        val_hdr = alc_malloc(alc.malloc,
             alc.ctx, alc_len.wrapping_mul(core::mem::size_of::<yyjson_val>()))
             as *mut yyjson_val;
         if val_hdr.is_null() {
@@ -2349,6 +2483,15 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
         'fsm: loop {
             match state {
                 ST_ARR_BEGIN => {
+                    /* yyjson.c:5437 (and every reader): count the new container and
+                       refuse it at the limit. */
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth += 1;
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* save current container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -2567,6 +2710,9 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 ST_ARR_END => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* get parent container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;
@@ -2598,6 +2744,15 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 ST_OBJ_BEGIN => {
+                    /* yyjson.c:5437 (and every reader): count the new container and
+                       refuse it at the limit. */
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth += 1;
+                        if ctn_depth >= crate::utils::YYJSON_READER_DEPTH_LIMIT {
+                            return_err!(cur, crate::types::YYJSON_READ_ERROR_DEPTH,
+                                        crate::utils::MSG_DEPTH);
+                        }
+                    }
                     /* push container */
                     (*ctn).tag = ((ctn_len as u64).wrapping_add(1)
                         << YYJSON_TAG_BIT)
@@ -2917,6 +3072,9 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
                 }
 
                 _ => {
+                    if crate::utils::YYJSON_READER_DEPTH_LIMIT != 0 {
+                        ctn_depth = ctn_depth.wrapping_sub(1);
+                    }
                     /* obj_end: pop container */
                     ctn_parent = ((ctn as *mut u8).sub((*ctn).uni.ofs))
                         as *mut yyjson_val;
@@ -2993,6 +3151,7 @@ pub(crate) unsafe fn read_root_pretty(hdr: *mut u8, mut cur: *mut u8,
 /// `yyjson_doc *yyjson_read_opts(char *dat, size_t len, yyjson_read_flag flg,
 ///                               const yyjson_alc *alc, yyjson_read_err *err)`
 /// yyjson.c:6255
+#[cfg(not(feature = "disable_reader"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
                                           flg: yyjson_read_flag,
@@ -3025,8 +3184,8 @@ pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
                 if !has_rflag(flg, YYJSON_READ_INSITU, false)
                     && !hdr.is_null()
                 {
-                    (alc.free.unwrap_unchecked())(alc.ctx,
-                                                  hdr as *mut c_void);
+                    alc_free(alc.free, alc.ctx,
+                             hdr as *mut c_void);
                 }
                 return core::ptr::null_mut();
             }};
@@ -3052,11 +3211,11 @@ pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
             eof = (dat as *mut u8).add(len);
             cur = dat as *mut u8;
         } else {
-            if len >= crate::util::USIZE_MAX - YYJSON_PADDING_SIZE {
+            if len >= crate::utils::USIZE_MAX - YYJSON_PADDING_SIZE {
                 return_err!(0, YYJSON_READ_ERROR_MEMORY_ALLOCATION,
                             MSG_MALLOC);
             }
-            hdr = (alc.malloc.unwrap_unchecked())(
+            hdr = alc_malloc(alc.malloc,
                 alc.ctx, len.wrapping_add(YYJSON_PADDING_SIZE)) as *mut u8;
             if hdr.is_null() {
                 return_err!(0, YYJSON_READ_ERROR_MEMORY_ALLOCATION,
@@ -3064,7 +3223,8 @@ pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
             }
             eof = hdr.add(len);
             cur = hdr;
-            core::ptr::copy_nonoverlapping(dat as *const u8, hdr, len);
+            /* `memcpy`, as `ptr::copy`: see `yyjson_incr_new`. */
+            core::ptr::copy(dat as *const u8, hdr, len);
         }
         core::ptr::write_bytes(eof, 0, YYJSON_PADDING_SIZE);
 
@@ -3127,7 +3287,7 @@ pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
             }
             /* has_flg(INSITU) */
             if !has_rflag(flg, YYJSON_READ_INSITU, false) {
-                (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+                alc_free(alc.free, alc.ctx, hdr as *mut c_void);
             }
         }
         doc
@@ -3137,6 +3297,7 @@ pub unsafe extern "C" fn yyjson_read_opts(dat: *mut c_char, len: usize,
 /// `yyjson_doc *yyjson_read_file(const char *path, yyjson_read_flag flg,
 ///                               const yyjson_alc *alc, yyjson_read_err *err)`
 /// yyjson.c:6345
+#[cfg(not(any(feature = "disable_reader", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_read_file(path: *const c_char,
                                           flg: yyjson_read_flag,
@@ -3184,6 +3345,7 @@ pub unsafe extern "C" fn yyjson_read_file(path: *const c_char,
 /// `yyjson_doc *yyjson_read_fp(FILE *fp, yyjson_read_flag flg,
 ///                             const yyjson_alc *alc, yyjson_read_err *err)`
 /// yyjson.c:6373
+#[cfg(not(any(feature = "disable_reader", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 #[allow(unused_assignments)]
 pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
@@ -3217,7 +3379,7 @@ pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
                 (*err).msg = $m;
                 (*err).code = $code;
                 if !buf.is_null() {
-                    (alc.free.unwrap_unchecked())(alc.ctx, buf);
+                    alc_free(alc.free, alc.ctx, buf);
                 }
                 return core::ptr::null_mut();
             }};
@@ -3257,7 +3419,7 @@ pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
             /* read the entire file in one call */
             dat_size = file_size as usize;
             buf_size = dat_size.wrapping_add(YYJSON_PADDING_SIZE);
-            buf = (alc.malloc.unwrap_unchecked())(alc.ctx, buf_size);
+            buf = alc_malloc(alc.malloc, alc.ctx, buf_size);
             if buf.is_null() {
                 return_err!(YYJSON_READ_ERROR_MEMORY_ALLOCATION, MSG_MALLOC);
             }
@@ -3281,13 +3443,13 @@ pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
                 }
                 buf_size = buf_size.wrapping_add(chunk_now);
                 if buf.is_null() {
-                    buf = (alc.malloc.unwrap_unchecked())(alc.ctx, buf_size);
+                    buf = alc_malloc(alc.malloc, alc.ctx, buf_size);
                     if buf.is_null() {
                         return_err!(YYJSON_READ_ERROR_MEMORY_ALLOCATION,
                                     MSG_MALLOC);
                     }
                 } else {
-                    tmp = (alc.realloc.unwrap_unchecked())(
+                    tmp = alc_realloc(alc.realloc,
                         alc.ctx, buf, buf_size.wrapping_sub(chunk_now),
                         buf_size);
                     if tmp.is_null() {
@@ -3325,7 +3487,7 @@ pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
             (*doc).str_pool = buf as *mut c_char;
             doc
         } else {
-            (alc.free.unwrap_unchecked())(alc.ctx, buf);
+            alc_free(alc.free, alc.ctx, buf);
             core::ptr::null_mut()
         }
     }
@@ -3336,18 +3498,20 @@ pub unsafe extern "C" fn yyjson_read_fp(file: *mut FILE,
 ///                                 yyjson_read_err *err)`
 /// yyjson.c:6476
 ///
-/// `YYJSON_DISABLE_FAST_FP_CONV` is 0 in this build, so the `buf` / `dat_len`
-/// locals and the copy-to-buffer path at yyjson.c:6495-6533 are not compiled
-/// and are absent here; `alc` is therefore unused, exactly as in the C.
+/// Under `YYJSON_DISABLE_FAST_FP_CONV` the number is read from a terminated
+/// copy, because strtod() needs the terminator and the locale retry writes to
+/// the text (yyjson.c:6495-6533); `alc` is used only for a copy too long for
+/// the stack buffer, exactly as in the C.
+#[cfg(not(feature = "disable_reader"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_read_number(dat: *const c_char,
                                             val: *mut yyjson_val,
                                             flg: yyjson_read_flag,
-                                            _alc: *const yyjson_alc,
+                                            alc: *const yyjson_alc,
                                             mut err: *mut yyjson_read_err)
     -> *const c_char {
     unsafe {
-        let hdr: *mut u8 = dat as *mut u8;
+        let mut hdr: *mut u8 = dat as *mut u8;
         let mut cur: *mut u8 = hdr;
         let mut raw_end: [u8; 1] = [0]; /* raw end for null-terminator */
         let mut raw_ptr: *mut u8 = raw_end.as_mut_ptr();
@@ -3387,6 +3551,47 @@ pub unsafe extern "C" fn yyjson_read_number(dat: *const c_char,
                         c"output value is NULL".as_ptr() as *const c_char);
         }
 
+        if cfg!(feature = "disable_fast_fp_conv") {
+            let mut buf: [u8; 128] = [0; 128];
+            let def: yyjson_alc = crate::alloc::YYJSON_DEFAULT_ALC;
+            let alc: *const yyjson_alc = if alc.is_null() { &def } else { alc };
+            let dat_len: usize = ffi::strlen(dat);
+            let on_heap: bool = dat_len >= buf.len();
+            if !on_heap {
+                ffi::memcpy(buf.as_mut_ptr() as *mut c_void,
+                            dat as *const c_void, dat_len + 1);
+                hdr = buf.as_mut_ptr();
+                cur = hdr;
+            } else {
+                hdr = alc_malloc((*alc).malloc, (*alc).ctx, dat_len + 1)
+                    as *mut u8;
+                cur = hdr;
+                if hdr.is_null() {
+                    return_err!(cur, YYJSON_READ_ERROR_MEMORY_ALLOCATION,
+                                MSG_MALLOC);
+                }
+                ffi::memcpy(hdr as *mut c_void, dat as *const c_void,
+                            dat_len + 1);
+            }
+            *hdr.add(dat_len) = 0;
+            let ok: bool = read_num(&mut cur, pre, flg, val, &mut msg);
+            /* The position is taken before a heap copy is freed. */
+            let pos: usize = if cur > hdr { cur.offset_from(hdr) as usize } else { 0 };
+            if on_heap {
+                alc_free((*alc).free, (*alc).ctx, hdr as *mut c_void);
+            }
+            if !ok {
+                (*err).pos = pos;
+                (*err).msg = msg;
+                (*err).code = YYJSON_READ_ERROR_INVALID_NUMBER;
+                return core::ptr::null();
+            }
+            if ((*val).tag & YYJSON_TYPE_MASK as u64) == YYJSON_TYPE_RAW as u64 {
+                (*val).uni.str = dat;
+            }
+            return dat.add(pos);
+        }
+        let _ = alc;
         if !read_num(&mut cur, pre, flg, val, &mut msg) {
             return_err!(cur, YYJSON_READ_ERROR_INVALID_NUMBER, msg);
         }

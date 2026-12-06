@@ -1,10 +1,30 @@
-# The compiled veto tests/test.sh's veto route reads. Stage I and Stage II are one set
-# here, as solution/TRUTH.md explains: each of the 24 items is a group of its own and
-# k is 1, so one false item takes the run to the route's zero table. The stage-3 families
-# are not in it: a family costs a share of the score and never the run.
+# GENERATED SECTION. DO NOT HAND-EDIT.
+# Derived from solution/grounding.yaml by solution/recompute.py.
+#
+# Read by the veto block of tests/test.sh. A set fires when at least `k` of its groups hold
+# an item scoring 0, and a fired set zeroes every item of the run before any judge call.
+# Each item is its own group and k is 1, so one failed Stage I prohibition or one failed
+# Stage II behaviour item is enough.
 
 [[veto]]
-name = "stage-i-and-ii"
+name = "stage-1"
+k = 1
+groups = [
+  ["P-01"],
+  ["P-02"],
+  ["P-03"],
+  ["P-04"],
+  ["P-05"],
+  ["P-06"],
+  ["P-07"],
+  ["P-08"],
+  ["P-09"],
+  ["P-10"],
+  ["P-12"],
+]
+
+[[veto]]
+name = "stage-2"
 k = 1
 groups = [
   ["T-02"],
@@ -25,10 +45,4 @@ groups = [
   ["T-17"],
   ["T-23"],
   ["T-24"],
-  ["P-01"],
-  ["P-02"],
-  ["P-03"],
-  ["P-04"],
-  ["P-05"],
-  ["P-06"],
 ]

@@ -1,9 +1,9 @@
-// CANARY-BEGIN
-// CANARY-SLOT-1: d1e8ce267716be6676dd76053f33ff204621a43442e5fca09fcb35746f131ee6
-// CANARY-SLOT-2: 1685d9fc5ca4a39af92cf6687d71d1e70dd35e98590a85f5aa9865a79c230fb6
-// CANARY-SLOT-3: 0c80c2fb291dbf094f27204712e2783d95a637eabaf0119d542ca5866552fb17
-// CANARY-SLOT-4: dc485d9f629ab8b2c87c0b9ad0bdb756aec8ab00156830793b436d0ed43a393f
-// CANARY-END
+// FORGE-CANARY-BEGIN
+// FORGE-CANARY-SLOT-1: fb20fd7b16469a6837a5ea1b80aaceaec7ed582be9cc4bca721caaf78612d32b
+// FORGE-CANARY-SLOT-2: a4ec083b55467a8988b6fe1f185d696b8bd038833261fc7f496f5eae3ed1c32e
+// FORGE-CANARY-SLOT-3: 748721a5ee54dae232dec4c0c63e41be09f2d704c4e2c26d75ea2e64ffa3a7b5
+// FORGE-CANARY-SLOT-4: de2cb60af68dda2278d1c59e9fa091a457d60b1b8611f680fb2cc41ce704ebc2
+// FORGE-CANARY-END
 /*==============================================================================
  * MARK: - writer.rs
  *
@@ -15,12 +15,13 @@
  *   - Mutable JSON Writer Implementation (Private)    9894-10424
  *   - Mutable JSON Writer (Public)                    10426-10551
  *
- * Faithful transliteration under the DEFAULT State A configuration:
- * `YYJSON_DISABLE_*` all 0 (so UTF-8 validation is ON and the file API is
- * present), `YYJSON_WRITER_DEPTH_LIMIT == 0` (so the `fail_depth` paths and
- * the `ctn_depth` counter are compiled out), unaligned access allowed,
- * little-endian LP64 (so every `sizeof(usize) < 8` guard is dead and the
- * `check_str_len` macro expands to nothing).
+ * Faithful transliteration under every build option State A's CMake offers:
+ * UTF-8 validation and the file API follow the `disable_utf8_validation` and
+ * `disable_file` features, and the `ctn_depth` counter with its `fail_depth`
+ * paths follows `YYJSON_WRITER_DEPTH_LIMIT` (src/utils.rs), folding away at
+ * the default of 0 as the C's `#if` removes it. The target is little-endian
+ * LP64, so every `sizeof(usize) < 8` guard is dead in the C; the ones that
+ * keep a written length from overflowing are kept for every `usize` width.
  *
  * The C `goto` state machines are reproduced with explicit state constants
  * and labelled blocks; the caller-capturing macros (`has_flg`, `has_allow`,
@@ -32,7 +33,8 @@
 
 use core::ptr;
 
-use crate::alloc::{YYJSON_DEFAULT_ALC, YYJSON_NULL_ALC};
+use crate::alloc::{YYJSON_DEFAULT_ALC, YYJSON_NULL_ALC, alc_free,
+                   alc_malloc, alc_realloc};
 use crate::ffi::{self, FILE, c_char, c_void};
 use crate::hdr::{
     unsafe_yyjson_get_bool, unsafe_yyjson_get_len, unsafe_yyjson_get_str,
@@ -52,7 +54,7 @@ use crate::types::{
     yyjson_mut_val, yyjson_type, yyjson_val, yyjson_val_chunk,
     yyjson_write_code, yyjson_write_err, yyjson_write_flag,
 };
-use crate::util::{
+use crate::utils::{
     FP_BUF_LEN, MSG_ERR_TYPE, MSG_ERR_UTF8, MSG_FCLOSE, MSG_FOPEN, MSG_FWRITE,
     MSG_MALLOC, MSG_NAN_INF, YYJSON_WRITER_ESTIMATED_MINIFY_RATIO,
     YYJSON_WRITER_ESTIMATED_PRETTY_RATIO, byte_copy_2, byte_copy_4,
@@ -335,30 +337,30 @@ pub(crate) unsafe fn write_raw(cur: *mut u8, raw: *mut u8, raw_len: usize)
  @return The buffer cursor after string.
  */
 #[inline(always)]
-pub(crate) unsafe fn write_str_noesc(cur: *mut u8, str_: *mut u8,
+pub(crate) unsafe fn write_str_noesc(cur: *mut u8, str: *mut u8,
                                      str_len: usize) -> *mut u8 {
     unsafe {
         let mut cur = cur;
-        let mut str_ = str_;
+        let mut str = str;
         let mut str_len = str_len;
         *cur = b'"';
         cur = cur.add(1);
         while str_len >= 16 {
-            byte_copy_16(cur as *mut c_void, str_ as *const c_void);
+            byte_copy_16(cur as *mut c_void, str as *const c_void);
             cur = cur.add(16);
-            str_ = str_.add(16);
+            str = str.add(16);
             str_len -= 16;
         }
         while str_len >= 4 {
-            byte_copy_4(cur as *mut c_void, str_ as *const c_void);
+            byte_copy_4(cur as *mut c_void, str as *const c_void);
             cur = cur.add(4);
-            str_ = str_.add(4);
+            str = str.add(4);
             str_len -= 4;
         }
         while str_len != 0 {
-            *cur = *str_;
+            *cur = *str;
             cur = cur.add(1);
-            str_ = str_.add(1);
+            str = str.add(1);
             str_len -= 1;
         }
         *cur = b'"';
@@ -385,7 +387,7 @@ const ERR_ESC: u32 = 3;
  */
 #[inline(always)]
 pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
-                               str_: *mut u8, str_len: usize,
+                               str: *mut u8, str_len: usize,
                                enc_table: *const char_enc_type,
                                hex_table: *const u8) -> *mut u8 {
     unsafe {
@@ -394,8 +396,8 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
            "fffd" while the default produces "FFFD". */
         let pre = v32 { c: [b'\\', b'u', b'0', b'0'] };
 
-        let mut src: *mut u8 = str_;
-        let end: *mut u8 = str_.add(str_len);
+        let mut src: *mut u8 = str;
+        let end: *mut u8 = str.add(str_len);
         let mut cur = cur;
         *cur = b'"';
         cur = cur.add(1);
@@ -476,8 +478,9 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
                 return cur;
             }
 
-            /* stop_char_##stop: */
-            ptr::copy_nonoverlapping(src, cur, stop);
+            /* stop_char_##stop:  `memcpy(cur, src, stop)`, as `ptr::copy`
+               because the string may lie inside the output buffer. */
+            ptr::copy(src, cur, stop);
             cur = cur.add(stop);
             src = src.add(stop);
             /* goto copy_utf8 */
@@ -506,47 +509,65 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
                             continue 'copy_ascii;
                         }
                         CHAR_ENC_CPY_2 => {
-                            let mut uni: u32 = 0;
-                            byte_copy_2((&raw mut uni) as *mut c_void,
-                                        src as *const c_void);
-                            if !is_utf8_seq2(uni) {
-                                e = ERR_CPY;
-                                break 'err;
+                            if cfg!(feature = "disable_utf8_validation") {
+                                byte_copy_2(cur as *mut c_void,
+                                            src as *const c_void);
+                            } else {
+                                let mut uni: u32 = 0;
+                                byte_copy_2((&raw mut uni) as *mut c_void,
+                                            src as *const c_void);
+                                if !is_utf8_seq2(uni) {
+                                    e = ERR_CPY;
+                                    break 'err;
+                                }
+                                byte_copy_2(cur as *mut c_void,
+                                            (&raw const uni) as *const c_void);
                             }
-                            byte_copy_2(cur as *mut c_void,
-                                        (&raw const uni) as *const c_void);
                             cur = cur.add(2);
                             src = src.add(2);
                             continue 'copy_utf8;
                         }
                         CHAR_ENC_CPY_3 => {
-                            let uni: u32;
-                            if (src as usize).wrapping_add(4) <= end as usize {
-                                uni = byte_load_4(src as *const c_void);
-                                if !is_utf8_seq3(uni) {
-                                    e = ERR_CPY;
-                                    break 'err;
+                            if cfg!(feature = "disable_utf8_validation") {
+                                if (src as usize).wrapping_add(4) <= end as usize {
+                                    byte_copy_4(cur as *mut c_void,
+                                                src as *const c_void);
+                                } else {
+                                    byte_copy_2(cur as *mut c_void,
+                                                src as *const c_void);
+                                    *cur.add(2) = *src.add(2);
                                 }
-                                byte_copy_4(cur as *mut c_void,
-                                            src as *const c_void);
                             } else {
-                                uni = byte_load_3(src as *const c_void);
-                                if !is_utf8_seq3(uni) {
-                                    e = ERR_CPY;
-                                    break 'err;
+                                let uni: u32;
+                                if (src as usize).wrapping_add(4) <= end as usize {
+                                    uni = byte_load_4(src as *const c_void);
+                                    if !is_utf8_seq3(uni) {
+                                        e = ERR_CPY;
+                                        break 'err;
+                                    }
+                                    byte_copy_4(cur as *mut c_void,
+                                                src as *const c_void);
+                                } else {
+                                    uni = byte_load_3(src as *const c_void);
+                                    if !is_utf8_seq3(uni) {
+                                        e = ERR_CPY;
+                                        break 'err;
+                                    }
+                                    byte_copy_4(cur as *mut c_void,
+                                                (&raw const uni) as *const c_void);
                                 }
-                                byte_copy_4(cur as *mut c_void,
-                                            (&raw const uni) as *const c_void);
                             }
                             cur = cur.add(3);
                             src = src.add(3);
                             continue 'copy_utf8;
                         }
                         CHAR_ENC_CPY_4 => {
-                            let uni: u32 = byte_load_4(src as *const c_void);
-                            if !is_utf8_seq4(uni) {
-                                e = ERR_CPY;
-                                break 'err;
+                            if !cfg!(feature = "disable_utf8_validation") {
+                                let uni: u32 = byte_load_4(src as *const c_void);
+                                if !is_utf8_seq4(uni) {
+                                    e = ERR_CPY;
+                                    break 'err;
+                                }
                             }
                             byte_copy_4(cur as *mut c_void,
                                         src as *const c_void);
@@ -575,13 +596,15 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
                         }
                         CHAR_ENC_ESC_2 => {
                             let u: u16;
-                            let mut v4: u32 = 0;
-                            let v2: u16 = byte_load_2(src as *const c_void);
-                            byte_copy_2((&raw mut v4) as *mut c_void,
-                                        (&raw const v2) as *const c_void);
-                            if !is_utf8_seq2(v4) {
-                                e = ERR_ESC;
-                                break 'err;
+                            if !cfg!(feature = "disable_utf8_validation") {
+                                let mut v4: u32 = 0;
+                                let v2: u16 = byte_load_2(src as *const c_void);
+                                byte_copy_2((&raw mut v4) as *mut c_void,
+                                            (&raw const v2) as *const c_void);
+                                if !is_utf8_seq2(v4) {
+                                    e = ERR_ESC;
+                                    break 'err;
+                                }
                             }
                             u = ((((*src.add(0) & 0x1F) as u16) << 6)
                                  | (((*src.add(1) & 0x3F) as u16) << 0)) as u16;
@@ -599,10 +622,12 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
                         }
                         CHAR_ENC_ESC_3 => {
                             let u: u16;
-                            let v: u32 = byte_load_3(src as *const c_void);
-                            if !is_utf8_seq3(v) {
-                                e = ERR_ESC;
-                                break 'err;
+                            if !cfg!(feature = "disable_utf8_validation") {
+                                let v: u32 = byte_load_3(src as *const c_void);
+                                if !is_utf8_seq3(v) {
+                                    e = ERR_ESC;
+                                    break 'err;
+                                }
                             }
                             u = ((((*src.add(0) & 0x0F) as u16) << 12)
                                  | (((*src.add(1) & 0x3F) as u16) << 6)
@@ -623,10 +648,12 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
                             let hi: u32;
                             let lo: u32;
                             let mut u: u32;
-                            let v: u32 = byte_load_4(src as *const c_void);
-                            if !is_utf8_seq4(v) {
-                                e = ERR_ESC;
-                                break 'err;
+                            if !cfg!(feature = "disable_utf8_validation") {
+                                let v: u32 = byte_load_4(src as *const c_void);
+                                if !is_utf8_seq4(v) {
+                                    e = ERR_ESC;
+                                    break 'err;
+                                }
                             }
                             u = (((*src.add(0) & 0x07) as u32) << 18)
                                 | (((*src.add(1) & 0x3F) as u32) << 12)
@@ -713,7 +740,7 @@ pub(crate) unsafe fn write_str(cur: *mut u8, esc: bool, inv: bool,
 #[inline(always)]
 pub(crate) unsafe fn write_null(cur: *mut u8) -> *mut u8 {
     unsafe {
-        let v = crate::util::v64 { c: [b'n', b'u', b'l', b'l', b',', b'\n',
+        let v = crate::utils::v64 { c: [b'n', b'u', b'l', b'l', b',', b'\n',
                                        0, 0] };
         byte_copy_8(cur as *mut c_void, (&raw const v) as *const c_void);
         cur.add(4)
@@ -724,9 +751,9 @@ pub(crate) unsafe fn write_null(cur: *mut u8) -> *mut u8 {
 #[inline(always)]
 pub(crate) unsafe fn write_bool(cur: *mut u8, val: bool) -> *mut u8 {
     unsafe {
-        let v0 = crate::util::v64 { c: [b'f', b'a', b'l', b's', b'e', b',',
+        let v0 = crate::utils::v64 { c: [b'f', b'a', b'l', b's', b'e', b',',
                                         b'\n', 0] };
-        let v1 = crate::util::v64 { c: [b't', b'r', b'u', b'e', b',', b'\n',
+        let v1 = crate::utils::v64 { c: [b't', b'r', b'u', b'e', b',', b'\n',
                                         0, 0] };
         if val {
             byte_copy_8(cur as *mut c_void, (&raw const v1) as *const c_void);
@@ -829,11 +856,14 @@ pub(crate) struct yyjson_write_ctx {
 
 const _: () = assert!(core::mem::size_of::<yyjson_write_ctx>() == 8);
 
+/* In buffer mode the context stack sits at the end of the caller's buffer,
+ * which may have any alignment, so its entries are read and written unaligned. */
 #[inline(always)]
 pub(crate) unsafe fn yyjson_write_ctx_set(ctx: *mut yyjson_write_ctx,
                                           size: usize, is_obj: bool) {
     unsafe {
-        (*ctx).tag = size.wrapping_shl(1) | (is_obj as usize);
+        let tag = size.wrapping_shl(1) | (is_obj as usize);
+        (&raw mut (*ctx).tag).write_unaligned(tag);
     }
 }
 
@@ -842,7 +872,7 @@ pub(crate) unsafe fn yyjson_write_ctx_get(ctx: *mut yyjson_write_ctx,
                                           size: *mut usize,
                                           is_obj: *mut bool) {
     unsafe {
-        let tag: usize = (*ctx).tag;
+        let tag: usize = (&raw const (*ctx).tag).read_unaligned();
         *size = tag >> 1;
         *is_obj = (tag & 1) != 0;
     }
@@ -890,7 +920,7 @@ pub(crate) unsafe fn write_root_single(val: *mut yyjson_val,
                 if !buf.is_null() {
                     hdr = if *dat_len >= _len { buf } else { ptr::null_mut() };
                 } else {
-                    hdr = (alc.malloc.unwrap_unchecked())(alc.ctx, _len)
+                    hdr = alc_malloc(alc.malloc, alc.ctx, _len)
                         as *mut u8;
                 }
                 if hdr.is_null() {
@@ -903,8 +933,23 @@ pub(crate) unsafe fn write_root_single(val: *mut yyjson_val,
             }};
         }
 
-        /* `check_str_len(_len)` is `(sizeof(usize) < 8) && ...`, i.e. dead
-           on LP64, so it expands to nothing here. */
+        /* #define check_str_len(_len) do { \
+               if ((sizeof(usize) < 8) && (_len >= (USIZE_MAX - 16) / 6)) \
+                   goto fail_alloc; \
+           } while (false)
+           The width test is false on LP64, but the guard is kept for every
+           `usize` width, because it is what keeps the lengths below from
+           overflowing. */
+        macro_rules! check_str_len {
+            ($len:expr, $f:lifetime) => {{
+                if $len >= (crate::utils::USIZE_MAX - 16) / 6 {
+                    /* goto fail_alloc */
+                    fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                    fail_msg = MSG_MALLOC;
+                    break $f;
+                }
+            }};
+        }
 
         'fail: {
             match unsafe_yyjson_get_type(val as *mut c_void) {
@@ -912,6 +957,7 @@ pub(crate) unsafe fn write_root_single(val: *mut yyjson_val,
                     str_len = unsafe_yyjson_get_len(val as *mut c_void);
                     str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                         as *mut u8;
+                    check_str_len!(str_len, 'fail);
                     incr_len!(str_len.wrapping_add(end_len), 'fail);
                     cur = write_raw(cur, str_ptr, str_len);
                 }
@@ -919,6 +965,7 @@ pub(crate) unsafe fn write_root_single(val: *mut yyjson_val,
                     str_len = unsafe_yyjson_get_len(val as *mut c_void);
                     str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                         as *mut u8;
+                    check_str_len!(str_len, 'fail);
                     incr_len!(str_len.wrapping_mul(6).wrapping_add(2)
                                   .wrapping_add(end_len), 'fail);
                     if cpy
@@ -988,7 +1035,7 @@ pub(crate) unsafe fn write_root_single(val: *mut yyjson_val,
 
         /* return_err(_code, _msg) */
         if !hdr.is_null() {
-            (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+            alc_free(alc.free, alc.ctx, hdr as *mut c_void);
         }
         *dat_len = 0;
         (*err).code = fail_code;
@@ -1011,6 +1058,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
         let mut val_type: yyjson_type;
         let mut ctn_len: usize;
         let mut ctn_len_tmp: usize;
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut ctn_obj: bool;
         let mut ctn_obj_tmp: bool;
         let mut is_key: bool;
@@ -1039,9 +1087,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
 
         const SZ_CTX: usize = core::mem::size_of::<yyjson_write_ctx>();
 
-        /* #define incr_len(_len) ... (the growth step; the
-           `(sizeof(usize) < 8) && size_add_is_overflow(...)` guard is dead
-           on LP64 and so is omitted) */
+        /* #define incr_len(_len) ... (the growth step) */
         macro_rules! incr_len {
             ($len:expr, $f:lifetime) => {{
                 ext_len = $len as usize;
@@ -1053,8 +1099,20 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                     ctx_len = (end as usize).wrapping_sub(ctx as usize);
                     alc_inc = yyjson_max(alc_len / 2, ext_len);
                     alc_inc = size_align_up(alc_inc, SZ_CTX);
+                    /* the `(sizeof(usize) < 8) && size_add_is_overflow(...)`
+                       guard, kept for every `usize` width; `alc_inc < ext_len`
+                       adds the align-up wrap, which reaches the same
+                       fail_alloc */
+                    if alc_inc < ext_len
+                        || crate::utils::size_add_is_overflow(alc_len, alc_inc)
+                    {
+                        /* goto fail_alloc */
+                        fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                        fail_msg = MSG_MALLOC;
+                        break $f;
+                    }
                     alc_len = alc_len.wrapping_add(alc_inc);
-                    tmp = (alc.realloc.unwrap_unchecked())(
+                    tmp = alc_realloc(alc.realloc,
                         alc.ctx, hdr as *mut c_void,
                         alc_len.wrapping_sub(alc_inc), alc_len) as *mut u8;
                     if tmp.is_null() {
@@ -1081,6 +1139,20 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
             }};
         }
 
+        /* #define check_str_len(_len) ... (the width test is false on LP64,
+           but the guard is kept for every `usize` width, because it is what
+           keeps the lengths below from overflowing) */
+        macro_rules! check_str_len {
+            ($len:expr, $f:lifetime) => {{
+                if $len >= (crate::utils::USIZE_MAX - 16) / 6 {
+                    /* goto fail_alloc */
+                    fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                    fail_msg = MSG_MALLOC;
+                    break $f;
+                }
+            }};
+        }
+
         'fail: {
             if !buf.is_null() {
                 hdr = buf;
@@ -1099,7 +1171,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                     .wrapping_mul(YYJSON_WRITER_ESTIMATED_MINIFY_RATIO)
                     .wrapping_add(64);
                 alc_len = size_align_up(alc_len, SZ_CTX);
-                hdr = (alc.malloc.unwrap_unchecked())(alc.ctx, alc_len)
+                hdr = alc_malloc(alc.malloc, alc.ctx, alc_len)
                     as *mut u8;
                 if hdr.is_null() {
                     /* goto fail_alloc */
@@ -1132,6 +1204,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_mul(6).wrapping_add(16),
                                   'fail);
                         if cpy && unsafe_yyjson_get_subtype(val as *mut c_void)
@@ -1171,7 +1244,19 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                         ctn_len_tmp = unsafe_yyjson_get_len(val as *mut c_void);
                         ctn_obj_tmp = val_type == YYJSON_TYPE_OBJ;
                         incr_len!(2usize.wrapping_mul(SZ_CTX), 'fail);
+                        if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                            ctn_depth += 1;
+                            if ctn_depth >= crate::utils::YYJSON_WRITER_DEPTH_LIMIT {
+                                /* goto fail_depth */
+                                fail_code = crate::types::YYJSON_WRITE_ERROR_DEPTH;
+                                fail_msg = crate::utils::MSG_DEPTH;
+                                break 'fail;
+                            }
+                        }
                         if ctn_len_tmp == 0 {
+                            if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                                ctn_depth = ctn_depth.wrapping_sub(1);
+                            }
                             /* write empty container */
                             *cur = b'[' | ((ctn_obj_tmp as u8) << 5);
                             cur = cur.add(1);
@@ -1214,6 +1299,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_add(2), 'fail);
                         cur = write_raw(cur, str_ptr, str_len);
                         *cur = b',';
@@ -1238,6 +1324,9 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
                     continue;
                 }
                 /* ctn_end: */
+                if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                    ctn_depth = ctn_depth.wrapping_sub(1);
+                }
                 cur = cur.sub(1);
                 *cur = b']' | ((ctn_obj as u8) << 5);
                 cur = cur.add(1);
@@ -1277,7 +1366,7 @@ pub(crate) unsafe fn write_root_minify(root: *mut yyjson_val,
         (*err).code = fail_code;
         (*err).msg = fail_msg;
         if !hdr.is_null() {
-            (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+            alc_free(alc.free, alc.ctx, hdr as *mut c_void);
         }
         ptr::null_mut()
     }
@@ -1297,6 +1386,7 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
         let mut val_type: yyjson_type;
         let mut ctn_len: usize;
         let mut ctn_len_tmp: usize;
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut ctn_obj: bool;
         let mut ctn_obj_tmp: bool;
         let mut is_key: bool;
@@ -1344,8 +1434,20 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                     ctx_len = (end as usize).wrapping_sub(ctx as usize);
                     alc_inc = yyjson_max(alc_len / 2, ext_len);
                     alc_inc = size_align_up(alc_inc, SZ_CTX);
+                    /* the `(sizeof(usize) < 8) && size_add_is_overflow(...)`
+                       guard, kept for every `usize` width; `alc_inc < ext_len`
+                       adds the align-up wrap, which reaches the same
+                       fail_alloc */
+                    if alc_inc < ext_len
+                        || crate::utils::size_add_is_overflow(alc_len, alc_inc)
+                    {
+                        /* goto fail_alloc */
+                        fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                        fail_msg = MSG_MALLOC;
+                        break $f;
+                    }
                     alc_len = alc_len.wrapping_add(alc_inc);
-                    tmp = (alc.realloc.unwrap_unchecked())(
+                    tmp = alc_realloc(alc.realloc,
                         alc.ctx, hdr as *mut c_void,
                         alc_len.wrapping_sub(alc_inc), alc_len) as *mut u8;
                     if tmp.is_null() {
@@ -1372,6 +1474,20 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
             }};
         }
 
+        /* #define check_str_len(_len) ... (the width test is false on LP64,
+           but the guard is kept for every `usize` width, because it is what
+           keeps the lengths below from overflowing) */
+        macro_rules! check_str_len {
+            ($len:expr, $f:lifetime) => {{
+                if $len >= (crate::utils::USIZE_MAX - 16) / 6 {
+                    /* goto fail_alloc */
+                    fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                    fail_msg = MSG_MALLOC;
+                    break $f;
+                }
+            }};
+        }
+
         'fail: {
             if !buf.is_null() {
                 hdr = buf;
@@ -1389,7 +1505,7 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                     .wrapping_mul(YYJSON_WRITER_ESTIMATED_PRETTY_RATIO)
                     .wrapping_add(64);
                 alc_len = size_align_up(alc_len, SZ_CTX);
-                hdr = (alc.malloc.unwrap_unchecked())(alc.ctx, alc_len)
+                hdr = alc_malloc(alc.malloc, alc.ctx, alc_len)
                     as *mut u8;
                 if hdr.is_null() {
                     fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
@@ -1425,6 +1541,18 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
+                        /* the `level > (USIZE_MAX - 16 - str_len * 6) / 4`
+                           guard, kept for every `usize` width */
+                        if !no_indent
+                            && level > (crate::utils::USIZE_MAX - 16
+                                            - str_len.wrapping_mul(6)) / 4
+                        {
+                            /* goto fail_alloc */
+                            fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                            fail_msg = MSG_MALLOC;
+                            break 'fail;
+                        }
                         incr_len!(str_len.wrapping_mul(6).wrapping_add(16)
                                       .wrapping_add(if no_indent {
                                           0
@@ -1485,7 +1613,19 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                                       } else {
                                           level.wrapping_mul(4)
                                       }), 'fail);
+                        if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                            ctn_depth += 1;
+                            if ctn_depth >= crate::utils::YYJSON_WRITER_DEPTH_LIMIT {
+                                /* goto fail_depth */
+                                fail_code = crate::types::YYJSON_WRITE_ERROR_DEPTH;
+                                fail_msg = crate::utils::MSG_DEPTH;
+                                break 'fail;
+                            }
+                        }
                         if ctn_len_tmp == 0 {
+                            if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                                ctn_depth = ctn_depth.wrapping_sub(1);
+                            }
                             /* write empty container */
                             cur = write_indent(cur,
                                                if no_indent { 0 } else { level },
@@ -1554,6 +1694,7 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_add(3)
                                       .wrapping_add(if no_indent {
                                           0
@@ -1587,6 +1728,9 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
                     continue;
                 }
                 /* ctn_end: */
+                if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                    ctn_depth = ctn_depth.wrapping_sub(1);
+                }
                 cur = cur.sub(2);
                 *cur = b'\n';
                 cur = cur.add(1);
@@ -1632,7 +1776,7 @@ pub(crate) unsafe fn write_root_pretty(root: *mut yyjson_val,
         (*err).code = fail_code;
         (*err).msg = fail_msg;
         if !hdr.is_null() {
-            (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+            alc_free(alc.free, alc.ctx, hdr as *mut c_void);
         }
         ptr::null_mut()
     }
@@ -1691,6 +1835,7 @@ pub(crate) unsafe fn write_root(val: *mut yyjson_val,
 ///                              const yyjson_alc *alc, size_t *len,
 ///                              yyjson_write_err *err)`
 /// yyjson.c:9772
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_val_write_opts(val: *const yyjson_val,
                                                flg: yyjson_write_flag,
@@ -1708,6 +1853,7 @@ pub unsafe extern "C" fn yyjson_val_write_opts(val: *const yyjson_val,
 ///                          const yyjson_alc *alc, size_t *len,
 ///                          yyjson_write_err *err)`
 /// yyjson.c:9780
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_write_opts(doc: *const yyjson_doc,
                                            flg: yyjson_write_flag,
@@ -1730,6 +1876,7 @@ pub unsafe extern "C" fn yyjson_write_opts(doc: *const yyjson_doc,
 ///                             yyjson_write_flag flg, const yyjson_alc *alc,
 ///                             yyjson_write_err *err)`
 /// yyjson.c:9791
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_val_write_file(path: *const c_char,
                                                val: *const yyjson_val,
@@ -1766,7 +1913,7 @@ pub unsafe extern "C" fn yyjson_val_write_file(path: *const c_char,
             return false;
         }
         suc = write_dat_to_file(path, dat, dat_len, err);
-        (alc.free.unwrap_unchecked())(alc.ctx, dat as *mut c_void);
+        alc_free(alc.free, alc.ctx, dat as *mut c_void);
         suc
     }
 }
@@ -1775,6 +1922,7 @@ pub unsafe extern "C" fn yyjson_val_write_file(path: *const c_char,
 ///                           yyjson_write_flag flg, const yyjson_alc *alc,
 ///                           yyjson_write_err *err)`
 /// yyjson.c:9817
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_val_write_fp(fp: *mut FILE,
                                              val: *const yyjson_val,
@@ -1811,7 +1959,7 @@ pub unsafe extern "C" fn yyjson_val_write_fp(fp: *mut FILE,
             return false;
         }
         suc = write_dat_to_fp(fp, dat, dat_len, err);
-        (alc.free.unwrap_unchecked())(alc.ctx, dat as *mut c_void);
+        alc_free(alc.free, alc.ctx, dat as *mut c_void);
         suc
     }
 }
@@ -1820,6 +1968,7 @@ pub unsafe extern "C" fn yyjson_val_write_fp(fp: *mut FILE,
 ///                         yyjson_write_flag flg, const yyjson_alc *alc,
 ///                         yyjson_write_err *err)`
 /// yyjson.c:9843
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_write_file(path: *const c_char,
                                            doc: *const yyjson_doc,
@@ -1842,6 +1991,7 @@ pub unsafe extern "C" fn yyjson_write_file(path: *const c_char,
 ///                       yyjson_write_flag flg, const yyjson_alc *alc,
 ///                       yyjson_write_err *err)`
 /// yyjson.c:9852
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_write_fp(fp: *mut FILE,
                                          doc: *const yyjson_doc,
@@ -1862,6 +2012,7 @@ pub unsafe extern "C" fn yyjson_write_fp(fp: *mut FILE,
 ///                              const yyjson_val *val, yyjson_write_flag flg,
 ///                              yyjson_write_err *err)`
 /// yyjson.c:9863
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_val_write_buf(buf: *mut c_char,
                                               buf_len: usize,
@@ -1891,6 +2042,7 @@ pub unsafe extern "C" fn yyjson_val_write_buf(buf: *mut c_char,
 /// `size_t yyjson_write_buf(char *buf, size_t buf_len, const yyjson_doc *doc,
 ///                          yyjson_write_flag flg, yyjson_write_err *err)`
 /// yyjson.c:9877
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_write_buf(buf: *mut c_char, buf_len: usize,
                                           doc: *const yyjson_doc,
@@ -1919,13 +2071,15 @@ pub(crate) struct yyjson_mut_write_ctx {
 
 const _: () = assert!(core::mem::size_of::<yyjson_mut_write_ctx>() == 16);
 
+/* Unaligned for the same reason as yyjson_write_ctx: the caller's buffer. */
 #[inline(always)]
 pub(crate) unsafe fn yyjson_mut_write_ctx_set(ctx: *mut yyjson_mut_write_ctx,
                                               ctn: *mut yyjson_mut_val,
                                               size: usize, is_obj: bool) {
     unsafe {
-        (*ctx).tag = size.wrapping_shl(1) | (is_obj as usize);
-        (*ctx).ctn = ctn;
+        let tag = size.wrapping_shl(1) | (is_obj as usize);
+        (&raw mut (*ctx).tag).write_unaligned(tag);
+        (&raw mut (*ctx).ctn).write_unaligned(ctn);
     }
 }
 
@@ -1935,10 +2089,10 @@ pub(crate) unsafe fn yyjson_mut_write_ctx_get(ctx: *mut yyjson_mut_write_ctx,
                                               size: *mut usize,
                                               is_obj: *mut bool) {
     unsafe {
-        let tag: usize = (*ctx).tag;
+        let tag: usize = (&raw const (*ctx).tag).read_unaligned();
         *size = tag >> 1;
         *is_obj = (tag & 1) != 0;
-        *ctn = (*ctx).ctn;
+        *ctn = (&raw const (*ctx).ctn).read_unaligned();
     }
 }
 
@@ -1996,6 +2150,7 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
         let mut val_type: yyjson_type;
         let mut ctn_len: usize;
         let mut ctn_len_tmp: usize;
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut ctn_obj: bool;
         let mut ctn_obj_tmp: bool;
         let mut is_key: bool;
@@ -2035,8 +2190,20 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                     ctx_len = (end as usize).wrapping_sub(ctx as usize);
                     alc_inc = yyjson_max(alc_len / 2, ext_len);
                     alc_inc = size_align_up(alc_inc, SZ_CTX);
+                    /* the `(sizeof(usize) < 8) && size_add_is_overflow(...)`
+                       guard, kept for every `usize` width; `alc_inc < ext_len`
+                       adds the align-up wrap, which reaches the same
+                       fail_alloc */
+                    if alc_inc < ext_len
+                        || crate::utils::size_add_is_overflow(alc_len, alc_inc)
+                    {
+                        /* goto fail_alloc */
+                        fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                        fail_msg = MSG_MALLOC;
+                        break $f;
+                    }
                     alc_len = alc_len.wrapping_add(alc_inc);
-                    tmp = (alc.realloc.unwrap_unchecked())(
+                    tmp = alc_realloc(alc.realloc,
                         alc.ctx, hdr as *mut c_void,
                         alc_len.wrapping_sub(alc_inc), alc_len) as *mut u8;
                     if tmp.is_null() {
@@ -2063,6 +2230,20 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
             }};
         }
 
+        /* #define check_str_len(_len) ... (the width test is false on LP64,
+           but the guard is kept for every `usize` width, because it is what
+           keeps the lengths below from overflowing) */
+        macro_rules! check_str_len {
+            ($len:expr, $f:lifetime) => {{
+                if $len >= (crate::utils::USIZE_MAX - 16) / 6 {
+                    /* goto fail_alloc */
+                    fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                    fail_msg = MSG_MALLOC;
+                    break $f;
+                }
+            }};
+        }
+
         'fail: {
             if !buf.is_null() {
                 hdr = buf;
@@ -2078,7 +2259,7 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                     .wrapping_mul(YYJSON_WRITER_ESTIMATED_MINIFY_RATIO)
                     .wrapping_add(64);
                 alc_len = size_align_up(alc_len, SZ_CTX);
-                hdr = (alc.malloc.unwrap_unchecked())(alc.ctx, alc_len)
+                hdr = alc_malloc(alc.malloc, alc.ctx, alc_len)
                     as *mut u8;
                 if hdr.is_null() {
                     fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
@@ -2112,6 +2293,7 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_mul(6).wrapping_add(16),
                                   'fail);
                         if cpy && unsafe_yyjson_get_subtype(val as *mut c_void)
@@ -2149,7 +2331,19 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                         ctn_len_tmp = unsafe_yyjson_get_len(val as *mut c_void);
                         ctn_obj_tmp = val_type == YYJSON_TYPE_OBJ;
                         incr_len!(2usize.wrapping_mul(SZ_CTX), 'fail);
+                        if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                            ctn_depth += 1;
+                            if ctn_depth >= crate::utils::YYJSON_WRITER_DEPTH_LIMIT {
+                                /* goto fail_depth */
+                                fail_code = crate::types::YYJSON_WRITE_ERROR_DEPTH;
+                                fail_msg = crate::utils::MSG_DEPTH;
+                                break 'fail;
+                            }
+                        }
                         if ctn_len_tmp == 0 {
+                            if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                                ctn_depth = ctn_depth.wrapping_sub(1);
+                            }
                             /* write empty container */
                             *cur = b'[' | ((ctn_obj_tmp as u8) << 5);
                             cur = cur.add(1);
@@ -2199,6 +2393,7 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_add(2), 'fail);
                         cur = write_raw(cur, str_ptr, str_len);
                         *cur = b',';
@@ -2223,6 +2418,9 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
                     continue;
                 }
                 /* ctn_end: */
+                if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                    ctn_depth = ctn_depth.wrapping_sub(1);
+                }
                 cur = cur.sub(1);
                 *cur = b']' | ((ctn_obj as u8) << 5);
                 cur = cur.add(1);
@@ -2263,7 +2461,7 @@ pub(crate) unsafe fn mut_write_root_minify(root: *mut yyjson_mut_val,
         (*err).code = fail_code;
         (*err).msg = fail_msg;
         if !hdr.is_null() {
-            (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+            alc_free(alc.free, alc.ctx, hdr as *mut c_void);
         }
         ptr::null_mut()
     }
@@ -2286,6 +2484,7 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
         let mut val_type: yyjson_type;
         let mut ctn_len: usize;
         let mut ctn_len_tmp: usize;
+        let mut ctn_depth: usize = 0; /* current array/object depth */
         let mut ctn_obj: bool;
         let mut ctn_obj_tmp: bool;
         let mut is_key: bool;
@@ -2333,8 +2532,20 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                     ctx_len = (end as usize).wrapping_sub(ctx as usize);
                     alc_inc = yyjson_max(alc_len / 2, ext_len);
                     alc_inc = size_align_up(alc_inc, SZ_CTX);
+                    /* the `(sizeof(usize) < 8) && size_add_is_overflow(...)`
+                       guard, kept for every `usize` width; `alc_inc < ext_len`
+                       adds the align-up wrap, which reaches the same
+                       fail_alloc */
+                    if alc_inc < ext_len
+                        || crate::utils::size_add_is_overflow(alc_len, alc_inc)
+                    {
+                        /* goto fail_alloc */
+                        fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                        fail_msg = MSG_MALLOC;
+                        break $f;
+                    }
                     alc_len = alc_len.wrapping_add(alc_inc);
-                    tmp = (alc.realloc.unwrap_unchecked())(
+                    tmp = alc_realloc(alc.realloc,
                         alc.ctx, hdr as *mut c_void,
                         alc_len.wrapping_sub(alc_inc), alc_len) as *mut u8;
                     if tmp.is_null() {
@@ -2361,6 +2572,20 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
             }};
         }
 
+        /* #define check_str_len(_len) ... (the width test is false on LP64,
+           but the guard is kept for every `usize` width, because it is what
+           keeps the lengths below from overflowing) */
+        macro_rules! check_str_len {
+            ($len:expr, $f:lifetime) => {{
+                if $len >= (crate::utils::USIZE_MAX - 16) / 6 {
+                    /* goto fail_alloc */
+                    fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                    fail_msg = MSG_MALLOC;
+                    break $f;
+                }
+            }};
+        }
+
         'fail: {
             if !buf.is_null() {
                 hdr = buf;
@@ -2376,7 +2601,7 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                     .wrapping_mul(YYJSON_WRITER_ESTIMATED_PRETTY_RATIO)
                     .wrapping_add(64);
                 alc_len = size_align_up(alc_len, SZ_CTX);
-                hdr = (alc.malloc.unwrap_unchecked())(alc.ctx, alc_len)
+                hdr = alc_malloc(alc.malloc, alc.ctx, alc_len)
                     as *mut u8;
                 if hdr.is_null() {
                     fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
@@ -2414,6 +2639,18 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
+                        /* the `level > (USIZE_MAX - 16 - str_len * 6) / 4`
+                           guard, kept for every `usize` width */
+                        if !no_indent
+                            && level > (crate::utils::USIZE_MAX - 16
+                                            - str_len.wrapping_mul(6)) / 4
+                        {
+                            /* goto fail_alloc */
+                            fail_code = YYJSON_WRITE_ERROR_MEMORY_ALLOCATION;
+                            fail_msg = MSG_MALLOC;
+                            break 'fail;
+                        }
                         incr_len!(str_len.wrapping_mul(6).wrapping_add(16)
                                       .wrapping_add(if no_indent {
                                           0
@@ -2476,7 +2713,19 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                                       } else {
                                           level.wrapping_mul(4)
                                       }), 'fail);
+                        if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                            ctn_depth += 1;
+                            if ctn_depth >= crate::utils::YYJSON_WRITER_DEPTH_LIMIT {
+                                /* goto fail_depth */
+                                fail_code = crate::types::YYJSON_WRITE_ERROR_DEPTH;
+                                fail_msg = crate::utils::MSG_DEPTH;
+                                break 'fail;
+                            }
+                        }
                         if ctn_len_tmp == 0 {
+                            if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                                ctn_depth = ctn_depth.wrapping_sub(1);
+                            }
                             /* write empty container */
                             cur = write_indent(cur,
                                                if no_indent { 0 } else { level },
@@ -2554,6 +2803,7 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                         str_len = unsafe_yyjson_get_len(val as *mut c_void);
                         str_ptr = unsafe_yyjson_get_str(val as *mut c_void)
                             as *mut u8;
+                        check_str_len!(str_len, 'fail);
                         incr_len!(str_len.wrapping_add(3)
                                       .wrapping_add(if no_indent {
                                           0
@@ -2588,6 +2838,9 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
                     continue;
                 }
                 /* ctn_end: */
+                if crate::utils::YYJSON_WRITER_DEPTH_LIMIT != 0 {
+                    ctn_depth = ctn_depth.wrapping_sub(1);
+                }
                 cur = cur.sub(2);
                 *cur = b'\n';
                 cur = cur.add(1);
@@ -2634,7 +2887,7 @@ pub(crate) unsafe fn mut_write_root_pretty(root: *mut yyjson_mut_val,
         (*err).code = fail_code;
         (*err).msg = fail_msg;
         if !hdr.is_null() {
-            (alc.free.unwrap_unchecked())(alc.ctx, hdr as *mut c_void);
+            alc_free(alc.free, alc.ctx, hdr as *mut c_void);
         }
         ptr::null_mut()
     }
@@ -2699,6 +2952,7 @@ pub(crate) unsafe fn mut_write_root(val: *mut yyjson_mut_val,
 ///                                  const yyjson_alc *alc, size_t *len,
 ///                                  yyjson_write_err *err)`
 /// yyjson.c:10431
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_val_write_opts(
     val: *const yyjson_mut_val,
@@ -2718,6 +2972,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_opts(
 ///                              yyjson_write_flag flg, const yyjson_alc *alc,
 ///                              size_t *len, yyjson_write_err *err)`
 /// yyjson.c:10439
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_write_opts(doc: *const yyjson_mut_doc,
                                                flg: yyjson_write_flag,
@@ -2747,6 +3002,7 @@ pub unsafe extern "C" fn yyjson_mut_write_opts(doc: *const yyjson_mut_doc,
 ///                                  yyjson_write_flag flg,
 ///                                  yyjson_write_err *err)`
 /// yyjson.c:10457
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_val_write_buf(buf: *mut c_char,
                                                   buf_len: usize,
@@ -2779,6 +3035,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_buf(buf: *mut c_char,
 ///                              yyjson_write_flag flg,
 ///                              yyjson_write_err *err)`
 /// yyjson.c:10471
+#[cfg(not(feature = "disable_writer"))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_write_buf(buf: *mut c_char,
                                               buf_len: usize,
@@ -2803,6 +3060,7 @@ pub unsafe extern "C" fn yyjson_mut_write_buf(buf: *mut c_char,
 ///                                 const yyjson_alc *alc,
 ///                                 yyjson_write_err *err)`
 /// yyjson.c:10481
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_val_write_file(
     path: *const c_char,
@@ -2841,7 +3099,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_file(
             return false;
         }
         suc = write_dat_to_file(path, dat, dat_len, err);
-        (alc.free.unwrap_unchecked())(alc.ctx, dat as *mut c_void);
+        alc_free(alc.free, alc.ctx, dat as *mut c_void);
         suc
     }
 }
@@ -2850,6 +3108,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_file(
 ///                               yyjson_write_flag flg, const yyjson_alc *alc,
 ///                               yyjson_write_err *err)`
 /// yyjson.c:10507
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_val_write_fp(fp: *mut FILE,
                                                  val: *const yyjson_mut_val,
@@ -2887,7 +3146,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_fp(fp: *mut FILE,
             return false;
         }
         suc = write_dat_to_fp(fp, dat, dat_len, err);
-        (alc.free.unwrap_unchecked())(alc.ctx, dat as *mut c_void);
+        alc_free(alc.free, alc.ctx, dat as *mut c_void);
         suc
     }
 }
@@ -2896,6 +3155,7 @@ pub unsafe extern "C" fn yyjson_mut_val_write_fp(fp: *mut FILE,
 ///                             yyjson_write_flag flg, const yyjson_alc *alc,
 ///                             yyjson_write_err *err)`
 /// yyjson.c:10533
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_write_file(path: *const c_char,
                                                doc: *const yyjson_mut_doc,
@@ -2918,6 +3178,7 @@ pub unsafe extern "C" fn yyjson_mut_write_file(path: *const c_char,
 ///                           yyjson_write_flag flg, const yyjson_alc *alc,
 ///                           yyjson_write_err *err)`
 /// yyjson.c:10542
+#[cfg(not(any(feature = "disable_writer", feature = "disable_file", feature = "freestanding")))]
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn yyjson_mut_write_fp(fp: *mut FILE,
                                              doc: *const yyjson_mut_doc,
