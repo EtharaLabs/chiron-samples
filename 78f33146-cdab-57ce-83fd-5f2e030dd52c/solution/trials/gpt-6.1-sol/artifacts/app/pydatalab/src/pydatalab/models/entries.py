@@ -1,11 +1,16 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydantic import ConfigDict
 import abc
 
-from pydantic import ConfigDict
-from pydantic import Field, model_validator
+from pydantic import BaseModel, Field, model_validator
 
-from pydatalab.models.base import DataLabModel as BaseModel
 from pydatalab.models.relationships import TypedRelationship
-from pydatalab.models.utils import EntryReference, IsoformatDateTime, PyObjectId
+from pydatalab.models.utils import (
+    JSON_ENCODERS,
+    EntryReference,
+    IsoformatDateTime,
+    PyObjectId,
+)
 
 
 class Entry(BaseModel, abc.ABC):
@@ -14,7 +19,7 @@ class Entry(BaseModel, abc.ABC):
 
     """
 
-    type: str
+    type: DocumentString
     """The resource type of the entry."""
 
     immutable_id: PyObjectId | None = Field(None, title='Immutable ID', alias='_id', json_schema_extra={'format': 'uuid'})
@@ -31,10 +36,9 @@ class Entry(BaseModel, abc.ABC):
         """Slightly upsetting hack: this case *should* be covered by the pydantic setting for
         populating fields by alias names.
         """
+        values = values.copy()
         if "_id" in values:
             values["immutable_id"] = values.pop("_id")
-        if "immutable_id" in values:
-            values["_id"] = values.pop("immutable_id")
 
         return values
 
@@ -57,4 +61,4 @@ class Entry(BaseModel, abc.ABC):
 
         return EntryReference(**data)
 
-    model_config = ConfigDict(populate_by_name=True, loc_by_alias=True, extra='ignore')
+    model_config = ConfigDict(coerce_numbers_to_str=True, populate_by_name=True, extra='ignore')

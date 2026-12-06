@@ -1,18 +1,25 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydantic_core import core_schema
+from pydantic import GetJsonSchemaHandler
+import re
+from pydantic import ConfigDict
+import datetime
+import random
+import string
 from collections.abc import Callable
 from enum import Enum
 from functools import partial
 from typing import TypeAlias
-import datetime
-import random
-import string
 
-from bson.objectid import ObjectId
-from pydantic import ConfigDict
-from pydantic import Field, field_validator, model_validator
 import pint
-
-from pydatalab.models.base import DataLabModel as BaseModel
-from pydatalab.validation import validation_message
+from bson.objectid import ObjectId
+from pydantic import (
+    BaseModel,
+    Field,
+    TypeAdapter,
+    model_validator,
+    field_validator,
+)
 
 
 class ItemType(str, Enum):
@@ -90,33 +97,27 @@ leading or trailing punctuation.
 
 
 class HumanReadableIdentifier(str):
-    """A whitespace-trimmed, URL-safe human-readable identifier."""
+    """A whitespace-trimmed, URL-safe identifier."""
+
+    min_length = 1
+    max_length = 40
     regex = IDENTIFIER_REGEX
+
+    def __new__(cls, value):
+        return str.__new__(cls, TypeAdapter(cls).validate_python(value))
 
     @classmethod
     def __get_pydantic_core_schema__(cls, source, handler):
-        from pydantic_core import core_schema
-        return core_schema.no_info_after_validator_function(
-            cls.check_identifier,
-            core_schema.str_schema(coerce_numbers_to_str=True, strip_whitespace=True,
-                                   min_length=1, max_length=40))
+        def check(value):
+            if not re.match(cls.regex, value):
+                from pydantic_core import PydanticCustomError
+                raise PydanticCustomError('string_pattern_mismatch', "String should match pattern '{pattern}'", {'pattern': cls.regex})
+            return value
+        return core_schema.no_info_after_validator_function(check, core_schema.no_info_before_validator_function(lambda value: str(value) if isinstance(value, bool) else value, core_schema.str_schema(min_length=cls.min_length, max_length=cls.max_length, strip_whitespace=True, coerce_numbers_to_str=True)))
 
     @classmethod
-    def check_identifier(cls, value):
-        import re
-        from pydantic_core import PydanticCustomError
-        if not re.match(cls.regex, value):
-            raise PydanticCustomError('identifier_pattern', 'string does not match regex "{pattern}"',
-                                      {'pattern': cls.regex})
-        return value
-
-    def __new__(cls, value):
-        from pydantic import TypeAdapter
-        return str.__new__(cls, TypeAdapter(cls).validate_python(value))
-
-    @property
-    def value(self):
-        return str(self)
+    def __get_pydantic_json_schema__(cls, schema, handler):
+        return dict(handler(schema), pattern=cls.regex)
 
 
 class Refcode(HumanReadableIdentifier):
@@ -148,12 +149,9 @@ class PintType(str):
     def __init__(self, dimensions: str):
         self._dimensions = dimensions
 
-    @classmethod
     def __get_pydantic_core_schema__(self, source, handler):
-        from pydantic_core import core_schema
-        return core_schema.no_info_plain_validator_function(self.validate, json_schema_input_schema=core_schema.str_schema())
+        return core_schema.no_info_plain_validator_function(self.validate, json_schema_input_schema=core_schema.str_schema(), serialization=core_schema.to_string_ser_schema())
 
-    @classmethod
     def validate(self, v):
         q = self.Q(v)
         if not q.check(self._dimensions):
@@ -179,7 +177,6 @@ class PyObjectId(ObjectId):
 
     @classmethod
     def __get_pydantic_core_schema__(cls, source, handler):
-        from pydantic_core import core_schema
         return core_schema.no_info_plain_validator_function(cls.validate, json_schema_input_schema=core_schema.str_schema(), serialization=core_schema.to_string_ser_schema(when_used="json"))
 
     @classmethod
@@ -202,8 +199,7 @@ class IsoformatDateTime(datetime.datetime):
 
     @classmethod
     def __get_pydantic_core_schema__(cls, source, handler):
-        from pydantic_core import core_schema
-        return core_schema.no_info_plain_validator_function(cls.validate, json_schema_input_schema=core_schema.str_schema(), serialization=core_schema.plain_serializer_function_ser_schema(lambda v: v.isoformat() if v is not None else None, when_used="json"))
+        return core_schema.no_info_plain_validator_function(cls.validate, json_schema_input_schema=core_schema.str_schema(), serialization=core_schema.plain_serializer_function_ser_schema(lambda value: value.isoformat(), when_used="json"))
 
     @classmethod
     def validate(cls, v) -> datetime.datetime | None:
@@ -217,6 +213,10 @@ class IsoformatDateTime(datetime.datetime):
             v = v.replace(tzinfo=datetime.timezone.utc)
 
         return v
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, schema, handler):
+        return {"type": "string", "format": "date-time"}
 
 
 JSON_ENCODERS = {
@@ -253,14 +253,15 @@ def generate_unique_refcode():
         while get_database().items.find_one({"refcode": refcode}):
             refcode = f"{CONFIG.IDENTIFIER_PREFIX}:{CONFIG.REFCODE_GENERATOR.generate()}"
     except Exception as exc:
-        raise RuntimeError(f"Cannot check refcode for uniqueness: {validation_message(exc)}")
+        raise RuntimeError(f"Cannot check refcode for uniqueness: {exc}")
 
     return refcode
 
 
 class InlineSubstance(BaseModel):
-    name: str
-    chemform: str | None = None
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    name: DocumentString
+    chemform: DocumentString | None = None
 
 
 class EntryReference(BaseModel):
@@ -271,12 +272,12 @@ class EntryReference(BaseModel):
 
     """
 
-    type: str
-    name: str | None = None
+    type: DocumentString
+    name: DocumentString | None = None
     immutable_id: PyObjectId | None = None
     item_id: HumanReadableIdentifier | None = None
     refcode: Refcode | None = None
-    chemform: str | None = None
+    chemform: DocumentString | None = None
 
     @model_validator(mode="after")
     def check_id_fields(self):
@@ -289,24 +290,25 @@ class EntryReference(BaseModel):
 
         return self
 
-    model_config = ConfigDict(extra='allow')
+    model_config = ConfigDict(coerce_numbers_to_str=True, extra='allow')
 
 
 class Constituent(BaseModel):
     """A constituent of a sample."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
-    item: EntryReference | InlineSubstance = Field(..., validate_default=True, union_mode="left_to_right")
+    item: EntryReference | InlineSubstance
     """A reference to item (sample or starting material) entry for the constituent substance."""
 
     quantity: float | None = Field(..., ge=0)
     """The amount of the constituent material used to create the sample."""
 
-    unit: str = Field('g')
+    unit: DocumentString = Field('g')
     """The unit symbol for the value provided in `quantity`, default is mass
     in grams (g) but could also refer to volumes (mL, L, etc.) or moles (mol).
     """
 
-    @field_validator("item")
+    @field_validator('item', mode='after')
     def check_itemhood(cls, v):
         """Check that the reference within the constituent is to an item type."""
         if "type" in (v.value for v in ItemType):
@@ -314,11 +316,12 @@ class Constituent(BaseModel):
 
         return v
 
-    @field_validator("item", mode="before")
+    @field_validator('item', mode='before')
     def coerce_reference(cls, v):
-        if isinstance(v, BaseModel):
-            v = dict(v)
+        if isinstance(v, BaseModel) and not isinstance(v, (EntryReference, InlineSubstance)):
+            return EntryReference.model_validate(v.model_dump())
         if isinstance(v, dict):
+            v = v.copy()
             refcode = v.pop("refcode", None)
             item_id = v.pop("item_id", None)
 

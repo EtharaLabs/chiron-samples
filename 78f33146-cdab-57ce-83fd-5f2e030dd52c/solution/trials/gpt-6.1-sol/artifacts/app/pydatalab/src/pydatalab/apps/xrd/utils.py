@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 import os
 import re
 import struct
@@ -255,7 +256,7 @@ def parse_bruker_raw(filename: str) -> tuple[pd.DataFrame, dict]:
 
         Sample: dict = {}
         dnames: list = []
-        fmtVer: str = ""
+        fmtVer: DocumentString = ''
 
         def Read(self, fp, nbytes):
             data = fp.read(nbytes)

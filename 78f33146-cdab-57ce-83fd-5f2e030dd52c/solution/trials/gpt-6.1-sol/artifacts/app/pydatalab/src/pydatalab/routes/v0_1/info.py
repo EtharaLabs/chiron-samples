@@ -1,78 +1,84 @@
+from pydatalab.serialization import WebUrl
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydantic import SerializeAsAny
+from pydatalab.serialization import json_fallback
+from pydatalab.serialization import JSONDateTime
+from pydantic import ConfigDict
 """This submodule defines introspective info endpoints of the API."""
 
+import json
 from datetime import datetime
 from datetime import timedelta as td
 from datetime import timezone as tz
 from functools import lru_cache
-import json
 
 from flask import Blueprint, jsonify, request
-from pydantic import Field, field_validator
-from pydantic import ConfigDict
-from pydantic import SerializeAsAny
+from pydantic import AnyUrl, BaseModel, Field, field_validator
 
-from ._version import __api_version__
 from pydatalab import __version__
 from pydatalab.apps import BLOCK_TYPES
 from pydatalab.config import CONFIG
 from pydatalab.feature_flags import FEATURE_FLAGS, FeatureFlags
 from pydatalab.models import Collection, Person
-from pydatalab.models.base import DataLabModel as BaseModel
-from pydatalab.models.base import MetadataUrl as AnyUrl
 from pydatalab.models.items import Item
 from pydatalab.mongo import flask_mongo
 from pydatalab.permissions import active_users_or_get_only
 
+from ._version import __api_version__
 
 INFO = Blueprint("info", __name__)
 
 
 class Attributes(BaseModel):
-    model_config = ConfigDict(extra='allow')
+    model_config = ConfigDict(coerce_numbers_to_str=True, extra='allow')
 
 
 class Meta(BaseModel):
-    timestamp: datetime = Field(default_factory=datetime.now)
-    query: str = ""
-    api_version: str = __api_version__
-    available_api_versions: list[str] = [__api_version__]
-    server_version: str = __version__
-    datamodel_version: str = __version__
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    timestamp: JSONDateTime = Field(default_factory=datetime.now)
+    query: DocumentString = ''
+    api_version: DocumentString = __api_version__
+    available_api_versions: list[DocumentString] = [__api_version__]
+    server_version: DocumentString = __version__
+    datamodel_version: DocumentString = __version__
 
 
 class Links(BaseModel):
-    self: AnyUrl
+    self: WebUrl
 
-    model_config = ConfigDict(extra='allow')
+    model_config = ConfigDict(coerce_numbers_to_str=True, extra='allow')
 
 
 class Data(BaseModel):
-    id: str
-    type: str
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    id: DocumentString
+    type: DocumentString
     attributes: SerializeAsAny[Attributes]
 
 
 class JSONAPIResponse(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     data: Data | list[Data]
     meta: Meta
     links: Links | None = None
 
 
 class MetaPerson(BaseModel):
-    dislay_name: str | None = None
-    contact_email: str
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    dislay_name: DocumentString | None = None
+    contact_email: DocumentString
 
 
 class Info(Attributes, Meta):
     maintainer: MetaPerson | None = None
-    issue_tracker: AnyUrl | None = None
-    homepage: AnyUrl | None = None
-    source_repository: AnyUrl | None = None
-    identifier_prefix: str
+    issue_tracker: WebUrl | None = None
+    homepage: WebUrl | None = None
+    source_repository: WebUrl | None = None
+    identifier_prefix: DocumentString
     features: FeatureFlags = FEATURE_FLAGS
-    max_upload_bytes: int
+    max_upload_bytes: DocumentInt
 
-    @field_validator("maintainer")
+    @field_validator('maintainer', mode='after')
     def strip_maintainer_fields(cls, v):
         if isinstance(v, Person):
             return MetaPerson(contact_email=v.contact_email, display_name=v.display_name)
@@ -106,7 +112,7 @@ def get_info():
                     data=Data(id="/", type="info", attributes=Info(**metadata)),
                     meta=Meta(query=request.query_string),
                     links=Links(self=request.url),
-                ).model_dump_json()
+                ).model_dump_json(fallback=json_fallback, )
             )
         ),
         200,
@@ -151,7 +157,7 @@ def list_block_types():
                     for block_type, block in BLOCK_TYPES.items()
                 ],
                 meta=Meta(query=request.query_string),
-            ).model_dump_json()
+            ).model_dump_json(fallback=json_fallback, )
         )
     )
 
@@ -195,7 +201,7 @@ def list_supported_types():
                     for item_type, schema in SCHEMAS.items()
                 ],
                 meta=Meta(query=request.query_string),
-            ).model_dump_json()
+            ).model_dump_json(fallback=json_fallback, )
         )
     )
 
@@ -221,7 +227,7 @@ def get_schema_type(item_type):
                     },
                 ),
                 meta=Meta(query=request.query_string),
-            ).model_dump_json()
+            ).model_dump_json(fallback=json_fallback, )
         )
     )
 

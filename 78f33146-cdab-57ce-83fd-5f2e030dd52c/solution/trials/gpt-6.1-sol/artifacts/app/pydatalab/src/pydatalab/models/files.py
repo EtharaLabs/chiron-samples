@@ -1,9 +1,9 @@
-from typing import Any
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
+from typing import Any
 
-from pydantic import Field
+from pydantic import ConfigDict, BaseModel, Field
 
-from pydatalab.models.base import DataLabModel as BaseModel
 from pydatalab.models.entries import Entry
 from pydatalab.models.traits import HasOwner, HasRevisionControl
 from pydatalab.models.utils import IsoformatDateTime
@@ -11,11 +11,12 @@ from pydatalab.models.utils import IsoformatDateTime
 
 class FileChecksums(BaseModel):
     """Content checksums for a file."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
-    md5: str
+    md5: DocumentString
     """The MD5 hex digest of the file contents."""
 
-    sha256: str
+    sha256: DocumentString
     """The SHA-256 hex digest of the file contents."""
 
 
@@ -24,34 +25,34 @@ class File(Entry, HasOwner, HasRevisionControl):
 
     type: Literal['files'] = Field('files', json_schema_extra={'pattern': '^files$'})
 
-    size: int | None = None
+    size: DocumentInt | None = None
     """The size of the file on disk in bytes."""
 
     last_modified_remote: IsoformatDateTime | None = None
     """The last date/time at which the remote file was modified."""
 
-    item_ids: list[str]
+    item_ids: list[DocumentString]
     """A list of item IDs associated with this file."""
 
-    blocks: list[str]
+    blocks: list[DocumentString]
     """A list of block IDs associated with this file."""
 
-    name: str
+    name: DocumentString
     """The filename on disk."""
 
-    extension: str
+    extension: DocumentString
     """The file extension that the file was uploaded with."""
 
-    original_name: str | None = None
+    original_name: DocumentString | None = None
     """The raw filename as uploaded."""
 
-    location: str | None = None
+    location: DocumentString | None = None
     """The location of the file on disk."""
 
-    url_path: str | None = None
+    url_path: DocumentString | None = None
     """The path to a remote file."""
 
-    source: str | None = None
+    source: DocumentString | None = None
     """The source of the file, e.g. 'remote' or 'uploaded'."""
 
     time_added: IsoformatDateTime
@@ -62,10 +63,10 @@ class File(Entry, HasOwner, HasRevisionControl):
 
     representation: Any | None = None
 
-    source_server_name: str | None = None
+    source_server_name: DocumentString | None = None
     """The server name at which the file is stored."""
 
-    source_path: str | None = None
+    source_path: DocumentString | None = None
     """The path to the file on the remote resource."""
 
     is_live: bool

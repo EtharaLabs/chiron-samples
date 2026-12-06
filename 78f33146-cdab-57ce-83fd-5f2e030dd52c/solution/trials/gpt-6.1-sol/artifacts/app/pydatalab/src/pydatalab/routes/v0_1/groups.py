@@ -1,11 +1,15 @@
+from pydatalab.serialization import json_fallback
 import json
 
 from flask import Blueprint, jsonify, request
 
 from pydatalab.models.people import Group
-from pydatalab.mongo import GROUPS_FTS_FIELDS, build_search_pipeline, flask_mongo
+from pydatalab.mongo import (
+    GROUPS_FTS_FIELDS,
+    build_search_pipeline,
+    flask_mongo,
+)
 from pydatalab.permissions import active_users_or_get_only
-
 
 GROUPS = Blueprint("groups", __name__)
 
@@ -39,5 +43,5 @@ def search_groups():
     cursor = flask_mongo.db.groups.aggregate(pipeline)
 
     return jsonify(
-        {"status": "success", "data": list(json.loads(Group(**d).model_dump_json()) for d in cursor)}
+        {"status": "success", "data": list(json.loads(Group(**d).model_dump_json(fallback=json_fallback, )) for d in cursor)}
     ), 200

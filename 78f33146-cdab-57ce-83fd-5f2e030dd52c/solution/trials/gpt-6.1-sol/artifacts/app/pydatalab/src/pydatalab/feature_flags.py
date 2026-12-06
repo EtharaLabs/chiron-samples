@@ -1,16 +1,17 @@
-from collections import Counter
 import math
 import os
+from collections import Counter
+
+from pydantic import ConfigDict, BaseModel
 
 from pydatalab.config import CONFIG
 from pydatalab.logger import LOGGER
-from pydatalab.models.base import DataLabModel as BaseModel
-
 
 __all__ = ("FEATURE_FLAGS", "check_feature_flags", "FeatureFlags")
 
 
 class AuthMechanisms(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     github: bool = False
     orcid: bool = False
     email: bool = False
@@ -19,11 +20,13 @@ class AuthMechanisms(BaseModel):
 
 
 class AIIntegrations(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     openai: bool = False
     anthropic: bool = False
 
 
 class FeatureFlags(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     auth_mechanisms: AuthMechanisms = AuthMechanisms()
     ai_integrations: AIIntegrations = AIIntegrations()
     email_notifications: bool = False

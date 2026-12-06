@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -14,24 +15,7 @@ class UserRegistrationForbidden(Forbidden):
     that is on the allow list.
     """
 
-    description: str = """<html><head></head>
-    <body>
-    <h1>403 Forbidden</h1>
-
-<h2>Unable to create account</h2>
-
-<p>No user data will be stored as a result of this interaction, but you may wish to clear your cookies for this site.</p>
-
-<p>
-The OAuth identity used for registration is not on the allow list.
-If you believe this to be an error, please first verify with the deployment manager
-that you are allowed to make an account.
-</p>
-
-<p>If this was not an error, you may wish to revoke any permissions given to the datalab OAuth application.</p>
-</body>
-</html>
-"""
+    description: DocumentString = '<html><head></head>\n    <body>\n    <h1>403 Forbidden</h1>\n\n<h2>Unable to create account</h2>\n\n<p>No user data will be stored as a result of this interaction, but you may wish to clear your cookies for this site.</p>\n\n<p>\nThe OAuth identity used for registration is not on the allow list.\nIf you believe this to be an error, please first verify with the deployment manager\nthat you are allowed to make an account.\n</p>\n\n<p>If this was not an error, you may wish to revoke any permissions given to the datalab OAuth application.</p>\n</body>\n</html>\n'
 
 
 def handle_http_exception(exc: HTTPException) -> tuple[Response, int]:

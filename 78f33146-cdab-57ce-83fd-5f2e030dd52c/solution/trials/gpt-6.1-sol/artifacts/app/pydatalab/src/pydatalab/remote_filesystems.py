@@ -1,4 +1,4 @@
-from typing import Any, Union
+from pydatalab.validation_errors import exception_message
 import datetime
 import functools
 import json
@@ -6,11 +6,11 @@ import multiprocessing
 import os
 import subprocess
 import time
+from typing import Any, Union
 
+import pydatalab.mongo
 from pydatalab.config import CONFIG, RemoteFilesystem
 from pydatalab.logger import LOGGER
-from pydatalab.validation import validation_message
-import pydatalab.mongo
 
 
 def get_directory_structures(
@@ -155,7 +155,7 @@ def get_directory_structure(
             status = "cached"
 
     except Exception as exc:
-        dir_structure = [{"type": "error", "name": directory.name, "details": validation_message(exc)}]
+        dir_structure = [{"type": "error", "name": directory.name, "details": exception_message(exc)}]
         last_updated = datetime.datetime.now(tz=datetime.timezone.utc)
         status = "error"
 

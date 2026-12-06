@@ -1,7 +1,10 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydatalab.serialization import JSONDateTime
+from pydantic import ConfigDict
+import datetime
 from functools import wraps
 from hashlib import sha512
 from typing import Any
-import datetime
 
 from bson import ObjectId
 from flask import g, request
@@ -15,49 +18,49 @@ from pydatalab.models.people import AccountStatus
 from pydatalab.models.utils import BaseModel, PyObjectId
 from pydatalab.mongo import flask_mongo, get_database
 
-
 PUBLIC_USER_ID = ObjectId(24 * "0")
 
 
 class Key(BaseModel):
+    model_config = ConfigDict(coerce_numbers_to_str=True)
     user: PyObjectId
     """id that the object belongs to"""
 
-    created_at: "datetime.datetime"
+    created_at: 'JSONDateTime'
     """date that the object was created"""
 
-    expires_at: "datetime.datetime|None" = None
+    expires_at: 'JSONDateTime|None'
     """date that the object expires"""
 
-    version: int
+    version: DocumentInt
     """version of the key"""
 
 
 class AccessToken(Key):
-    refcode: str
+    refcode: DocumentString
     """The reference code of the access key"""
 
     active: bool
     """whether the access key is active"""
 
-    type: str = "access_token"
+    type: DocumentString = 'access_token'
     """the type of access key"""
 
-    token: str
+    token: DocumentString
     """The hash of the access token"""
 
 
 class ApiKey(Key):
-    name: str
+    name: DocumentString
     """The name of the API key"""
 
-    digest: str
+    digest: DocumentString
     """The hash of the API key"""
 
-    type: str = "api_key"
+    type: DocumentString = 'api_key'
     """The type of the API key"""
 
-    hash: str
+    hash: DocumentString
     """The hash of the token"""
 
 

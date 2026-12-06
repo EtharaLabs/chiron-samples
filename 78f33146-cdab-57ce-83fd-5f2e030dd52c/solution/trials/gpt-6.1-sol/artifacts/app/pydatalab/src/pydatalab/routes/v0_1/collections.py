@@ -1,3 +1,5 @@
+from pydatalab.validation_errors import format_validation_error, validation_errors
+from pydatalab.serialization import json_fallback
 import datetime
 import json
 
@@ -13,8 +15,6 @@ from pydatalab.models.collections import Collection
 from pydatalab.mongo import COLLECTIONS_FTS_FIELDS, build_search_pipeline, flask_mongo
 from pydatalab.permissions import active_users_or_get_only, get_default_permissions
 from pydatalab.routes.v0_1.items import creators_lookup, get_items_summary, groups_lookup
-from pydatalab.validation import validation_message
-
 
 COLLECTIONS = Blueprint("collections", __name__)
 
@@ -89,7 +89,7 @@ def get_collection(collection_id):
         {
             "status": "success",
             "collection_id": collection_id,
-            "data": json.loads(collection.model_dump_json(exclude_unset=True)),
+            "data": json.loads(collection.model_dump_json(fallback=json_fallback, exclude_unset=True)),
             "child_items": list(samples),
         }
     )
@@ -164,7 +164,7 @@ def create_collection():
                 status="error",
                 message=f"Unable to create new collection with ID {data['collection_id']}.",
                 item_id=data["collection_id"],
-                output=validation_message(error),
+                output=format_validation_error(error),
             ),
             400,
         )
@@ -220,7 +220,7 @@ def create_collection():
 
     response = {
         "status": "success",
-        "data": json.loads(data_model.model_dump_json()),
+        "data": json.loads(data_model.model_dump_json(fallback=json_fallback, )),
     }
 
     if errors:
@@ -286,7 +286,7 @@ def save_collection(collection_id):
             jsonify(
                 status="error",
                 message=f"Unable to update item {collection_id=} with new data {updated_data}",
-                output=validation_message(exc),
+                output=format_validation_error(exc),
             ),
             400,
         )
@@ -536,7 +536,7 @@ def search_collections():
     )
 
     cursor = [
-        json.loads(Collection(**doc).model_dump_json(exclude_unset=True))
+        json.loads(Collection(**doc).model_dump_json(fallback=json_fallback, exclude_unset=True))
         for doc in flask_mongo.db.collections.aggregate(pipeline)
     ]
 

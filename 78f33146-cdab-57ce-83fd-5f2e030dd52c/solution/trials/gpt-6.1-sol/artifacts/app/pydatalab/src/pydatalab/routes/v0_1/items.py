@@ -1,8 +1,11 @@
-from hashlib import sha512
+from pydatalab.validation_errors import exception_message
+from pydatalab.validation_errors import format_validation_error, validation_errors
+from pydatalab.serialization import json_fallback
 import copy
 import datetime
 import json
 import secrets
+from hashlib import sha512
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -20,12 +23,26 @@ from pydatalab.models import ITEM_MODELS, ItemVersion
 from pydatalab.models.items import Item
 from pydatalab.models.relationships import RelationshipType
 from pydatalab.models.utils import InlineSubstance, generate_unique_refcode
-from pydatalab.models.versions import CompareVersionsQuery, RestoreVersionRequest, VersionAction
+from pydatalab.models.versions import (
+    CompareVersionsQuery,
+    RestoreVersionRequest,
+    VersionAction,
+)
 from pydatalab.mongo import ITEMS_FTS_FIELDS, build_search_pipeline, flask_mongo
-from pydatalab.permissions import AccessToken, PUBLIC_USER_ID, access_token_or_active_users, active_users_or_get_only, check_access_token, get_default_permissions
-from pydatalab.validation import validation_errors, validation_message
-from pydatalab.versioning import apply_protected_fields, check_version_access, get_next_version_number, save_version_snapshot
-
+from pydatalab.permissions import (
+    PUBLIC_USER_ID,
+    AccessToken,
+    access_token_or_active_users,
+    active_users_or_get_only,
+    check_access_token,
+    get_default_permissions,
+)
+from pydatalab.versioning import (
+    apply_protected_fields,
+    check_version_access,
+    get_next_version_number,
+    save_version_snapshot,
+)
 
 ITEMS = Blueprint("items", __name__)
 
@@ -638,7 +655,7 @@ def _create_sample(
         sample_dict["collections"] = _check_collections(sample_dict)
     except ValueError as exc:
         raise NotFound(
-            f"Unable to create new item {sample_dict['item_id']!r} inside non-existent collection(s) {validation_message(exc)}"
+            f"Unable to create new item {sample_dict['item_id']!r} inside non-existent collection(s) {exc}"
         ) from exc
 
     sample_dict.pop("refcode", None)  # Refcodes cannot be set manually
@@ -709,7 +726,7 @@ def _create_sample(
 
     except ValidationError as error:
         raise BadRequest(
-            f"Unable to create new item with ID {new_sample['item_id']}: {new_sample} / {validation_message(error)}"
+            f"Unable to create new item with ID {new_sample['item_id']}: {new_sample} / {format_validation_error(error)}"
         )
 
     # Do not store the fields `collections` or `creators` in the database as these should be populated
@@ -721,7 +738,7 @@ def _create_sample(
             data_model.model_dump(exclude={"creators", "collections", "groups"})
         )
     except DuplicateKeyError as error:
-        raise Conflict(f"Duplicate key error: {validation_message(error)}.")
+        raise Conflict(f"Duplicate key error: {str(error)}.")
 
     if not result.acknowledged:
         raise BadRequest(f"Failed to add new item {new_sample['item_id']!r} to database.")
@@ -747,7 +764,7 @@ def _create_sample(
         LOGGER.error(
             "Failed to save initial version for item %s after creation: %s",
             data_model.item_id,
-            validation_message(e),
+            exception_message(e),
         )
 
     data = {
@@ -1208,7 +1225,7 @@ def get_item_data(
                 status="error",
                 message=(
                     f"Item {item_id=} is stored in a state that does not validate "
-                    f"against the expected schema for its type {doc['type']}: {validation_message(error)}"
+                    f"against the expected schema for its type {doc['type']}: {format_validation_error(error)}"
                 ),
             ),
             500,
@@ -1268,7 +1285,7 @@ def get_item_data(
     )
 
     # Must be exported to JSON first to apply the custom pydantic JSON encoders
-    return_dict = json.loads(doc.model_dump_json(exclude_unset=True))
+    return_dict = json.loads(doc.model_dump_json(fallback=json_fallback, exclude_unset=True))
 
     if item_id is None:
         item_id = return_dict["item_id"]
@@ -1419,7 +1436,7 @@ def compare_versions(refcode):
         v1_object_id = ObjectId(query_params.v1)
         v2_object_id = ObjectId(query_params.v2)
     except (InvalidId, TypeError) as e:
-        return jsonify({"status": "error", "message": f"Invalid version ID format: {validation_message(e)}"}), 400
+        return jsonify({"status": "error", "message": f"Invalid version ID format: {exception_message(e)}"}), 400
 
     v1 = flask_mongo.db.item_versions.find_one({"_id": v1_object_id, "refcode": refcode})
     v2 = flask_mongo.db.item_versions.find_one({"_id": v2_object_id, "refcode": refcode})
@@ -1526,8 +1543,8 @@ def restore_version(refcode):
         return jsonify(
             {
                 "status": "error",
-                "message": f"Restored data failed validation: {validation_message(exc)}",
-                "output": validation_message(exc),
+                "message": f"Restored data failed validation: {format_validation_error(exc)}",
+                "output": format_validation_error(exc),
             }
         ), 400
 
@@ -1564,13 +1581,13 @@ def restore_version(refcode):
         LOGGER.error(
             "Restored version validation failed for item %s: %s",
             refcode,
-            validation_message(exc),
+            format_validation_error(exc),
         )
         return jsonify(
             {
                 "status": "error",
-                "message": f"Restored version data validation failed: {validation_message(exc)}",
-                "output": validation_message(exc),
+                "message": f"Restored version data validation failed: {format_validation_error(exc)}",
+                "output": format_validation_error(exc),
             }
         ), 400
 
@@ -1781,7 +1798,7 @@ def save_item():
             jsonify(
                 status="error",
                 message=f"Unable to update item {item_id=} ({item_type=}) with new data {updated_data}",
-                output=validation_message(exc),
+                output=format_validation_error(exc),
             ),
             400,
         )

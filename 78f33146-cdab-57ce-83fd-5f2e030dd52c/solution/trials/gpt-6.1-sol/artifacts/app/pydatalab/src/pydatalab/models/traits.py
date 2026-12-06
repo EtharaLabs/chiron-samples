@@ -1,8 +1,10 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydantic import SerializeAsAny
+from typing import ClassVar
 from typing import Any
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, BaseModel, Field, model_validator, field_validator
 
-from pydatalab.models.base import DataLabModel as BaseModel
 from pydatalab.models.blocks import DataBlockResponse
 from pydatalab.models.people import Group, Person
 from pydatalab.models.utils import Constituent, InlineSubstance, PyObjectId
@@ -10,6 +12,7 @@ from pydatalab.models.utils import Constituent, InlineSubstance, PyObjectId
 
 class HasOwner(BaseModel):
     """Trait mixin for models that record who created them and which groups can access them."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
     creator_ids: list[PyObjectId] = Field([])
     """The database IDs of the user(s) who created the item."""
@@ -26,25 +29,26 @@ class HasOwner(BaseModel):
 
 class HasRevisionControl(BaseModel):
     """Trait mixin for models that track a revision history of their own state."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
-    revision: int = 1
+    revision: DocumentInt = 1
     """The revision number of the entry."""
 
-    revisions: dict[int, Any] | None = None
+    revisions: dict[DocumentInt, Any] | None = None
     """An optional mapping from old revision numbers to the model state at that revision."""
 
-    version: int = 1
+    version: DocumentInt = 1
     """The version number used by the version control system for tracking snapshots."""
-
-
-from pydatalab.models.files import File
 
 
 class HasFiles(BaseModel):
     """Trait mixin for models that can have files attached to them."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
     # Imported here rather than at module level to avoid a circular import,
     # as `models.files` itself depends on this module.
+    from pydatalab.models.files import File
+    File: ClassVar[type[File]]
 
     files: list[File] | None = Field(None)
     """Any files attached to this item."""
@@ -55,22 +59,23 @@ class HasFiles(BaseModel):
 
 class HasBlocks(BaseModel):
     """Trait mixin for models that can have data blocks attached to them."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
-    blocks_obj: dict[str, DataBlockResponse] = Field({})
+    blocks_obj: dict[DocumentString, SerializeAsAny[DataBlockResponse]] = Field({})
     """A mapping from block ID to block data."""
 
-    display_order: list[str] = Field([])
+    display_order: list[DocumentString] = Field([])
     """The order in which to display block data in the UI."""
-
-
-from pydatalab.models.collections import Collection
 
 
 class IsCollectable(BaseModel):
     """Trait mixin for models that can be
     added to collections.
     """
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
+    from pydatalab.models.collections import Collection
+    Collection: ClassVar[type[Collection]]
 
     collections: list[Collection] = Field([])
     """Inlined info for the collections associated with this item."""
@@ -118,11 +123,12 @@ class IsCollectable(BaseModel):
 
 class HasSynthesisInfo(BaseModel):
     """Trait mixin for models that have synthesis information."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
     synthesis_constituents: list[Constituent] = Field([])
     """A list of references to constituent materials giving the amount and relevant inlined details of consituent items."""
 
-    synthesis_description: str | None = None
+    synthesis_description: DocumentString | None = None
     """Free-text details of the procedure applied to synthesise the sample"""
 
     @model_validator(mode="after")
@@ -200,8 +206,9 @@ class HasSynthesisInfo(BaseModel):
 
 class HasSubstanceInfo(BaseModel):
     """Trait mixin for models that have substance information."""
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
-    chemform: str | None = Field(None, json_schema_extra={'example': ['Na3P', 'Na<sub>3</sub>P', 'LiNiO2@C', 'Na3+xP', 'LiNi1/3Co0.1Mn0.1O2']})
+    chemform: DocumentString | None = Field(None, json_schema_extra={'example': ['Na3P', 'Na<sub>3</sub>P', 'LiNiO2@C', 'Na3+xP', 'LiNi1/3Co0.1Mn0.1O2']})
     """A string representation of the chemical formula or composition associated with this sample.
 
     The representation is relatively free-form; clients are expected parse and interpret HTML markup for subscripts
@@ -209,32 +216,31 @@ class HasSubstanceInfo(BaseModel):
 
     """
 
-    smiles: str | None = Field(None, json_schema_extra={'aliases': ['SMILES', 'smiles_representation']})
+    smiles: DocumentString | None = Field(None, json_schema_extra={'aliases': ['SMILES', 'smiles_representation']})
     """A SMILES string representation of the chemical structure associated with this sample."""
 
-    inchi: str | None = Field(None)
+    inchi: DocumentString | None = Field(None)
     """An International Chemical Identifier (InChI) string representation of chemicals/molecules associated with this sample."""
 
-    inchi_key: str | None = Field(None)
+    inchi_key: DocumentString | None = Field(None)
     """A unique key derived from the InChI."""
 
-    GHS_codes: str | None = Field(None, alias='GHS H-codes', examples=['H224', 'H303, H316, H319'])
+    GHS_codes: DocumentString | None = Field(None, alias='GHS H-codes', examples=['H224', 'H303, H316, H319'])
     """A string describing any GHS hazard codes associated with this item. See https://pubchem.ncbi.nlm.nih.gov/ghs/ for code definitions."""
 
     molar_mass: float | None = Field(None, alias='Molecular Weight')
     """Mass per formula unit, in g/mol."""
 
-    CAS: str | None = Field(None, alias='Substance CAS')
+    CAS: DocumentString | None = Field(None, alias='Substance CAS')
     """The CAS Registry Number for the substance described by this entry."""
 
-    @field_validator("molar_mass")
+    @field_validator('molar_mass', mode='after')
     def add_molar_mass(cls, v, info):
-        values = info.data
         from periodictable import formula
 
-        if v is None and values.get("chemform"):
+        if v is None and info.data.get("chemform"):
             try:
-                return formula(values.get("chemform")).mass
+                return formula(info.data.get("chemform")).mass
             except Exception:
                 return None
 

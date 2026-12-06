@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 import os
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from pydatalab.logger import LOGGER
 
 
 class CVBlock(DataBlock):
-    accepted_file_extensions: tuple[str, ...] = (".mpr", ".txt")
+    accepted_file_extensions: tuple[DocumentString, ...] = ('.mpr', '.txt')
     blocktype = "cv"
     name = "Cyclic Voltammetry"
     description = (

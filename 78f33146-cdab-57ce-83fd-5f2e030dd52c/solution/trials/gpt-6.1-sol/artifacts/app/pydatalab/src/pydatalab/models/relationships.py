@@ -1,9 +1,14 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from enum import Enum
 
-from pydantic import field_validator, model_validator
+from pydantic import ConfigDict, BaseModel, model_validator, field_validator
 
-from pydatalab.models.base import DataLabModel as BaseModel
-from pydatalab.models.utils import HumanReadableIdentifier, KnownType, PyObjectId, Refcode
+from pydatalab.models.utils import (
+    HumanReadableIdentifier,
+    KnownType,
+    PyObjectId,
+    Refcode,
+)
 
 
 class RelationshipType(str, Enum):
@@ -28,7 +33,8 @@ class RelationshipType(str, Enum):
 
 
 class TypedRelationship(BaseModel):
-    description: str | None = None
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    description: DocumentString | None = None
     """A description of the relationship."""
 
     relation: RelationshipType | None = None
@@ -46,10 +52,9 @@ class TypedRelationship(BaseModel):
     refcode: Refcode | None = None
     """The refcode of the entry that is related to this entry."""
 
-    @field_validator("relation")
+    @field_validator('relation', mode='after')
     def check_for_description(cls, v, info):
-        values = info.data
-        if v == RelationshipType.OTHER and values.get("description") is None:
+        if v == RelationshipType.OTHER and info.data.get("description") is None:
             raise ValueError(
                 f"A description must be provided if the relationship type is {RelationshipType.OTHER.value!r}."
             )

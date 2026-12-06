@@ -1,11 +1,22 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
+from pydantic import Field
 import abc
 
-from pydantic import Field
 from pydantic import field_validator
 
 from pydatalab.models.entries import Entry
-from pydatalab.models.traits import HasBlocks, HasFiles, HasOwner, HasRevisionControl, IsCollectable
-from pydatalab.models.utils import HumanReadableIdentifier, IsoformatDateTime, Refcode
+from pydatalab.models.traits import (
+    HasBlocks,
+    HasFiles,
+    HasOwner,
+    HasRevisionControl,
+    IsCollectable,
+)
+from pydatalab.models.utils import (
+    HumanReadableIdentifier,
+    IsoformatDateTime,
+    Refcode,
+)
 
 
 class Item(Entry, HasOwner, HasRevisionControl, IsCollectable, HasBlocks, HasFiles, abc.ABC):
@@ -25,19 +36,19 @@ class Item(Entry, HasOwner, HasRevisionControl, IsCollectable, HasBlocks, HasFil
     item_id: HumanReadableIdentifier
     """A locally unique, human-readable identifier for the entry. This ID is mutable."""
 
-    description: str | None = None
+    description: DocumentString | None = None
     """A description of the item, either in plain-text or a markup language."""
 
     date: IsoformatDateTime | None = None
     """A relevant 'creation' timestamp for the entry (e.g., purchase date, synthesis date)."""
 
-    name: str | None = None
+    name: DocumentString | None = None
     """An optional human-readable/usable name for the entry."""
 
-    status: str | None = None
+    status: DocumentString | None = None
     """The status of the item, with allowed values defined by the specific item class."""
 
-    @field_validator("refcode", mode="before")
+    @field_validator('refcode', mode='before')
     def refcode_validator(cls, v):
         """Generate a refcode if not provided."""
 

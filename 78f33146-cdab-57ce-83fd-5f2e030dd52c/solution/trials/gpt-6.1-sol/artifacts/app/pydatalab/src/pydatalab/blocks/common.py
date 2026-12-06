@@ -1,12 +1,9 @@
-from pathlib import Path
-from typing import TYPE_CHECKING
 import base64
 import io
 import os
 import warnings
-
-from pydatalab.validation import validation_message
-
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -122,7 +119,7 @@ class TabularDataBlock(DataBlock):
                 df_dict = pd.read_excel(location, sheet_name=None)
             except Exception as e:
                 raise RuntimeError(
-                    f"`pandas.read_excel()` was not able to read the file. Error: {validation_message(e)}"
+                    f"`pandas.read_excel()` was not able to read the file. Error: {e}"
                 )
 
             df = next(iter(df_dict.values()))
@@ -159,7 +156,7 @@ class TabularDataBlock(DataBlock):
                 # Drop a row if entirety is NaN
                 df.dropna(axis=1, inplace=True)
         except Exception as e:
-            raise RuntimeError(f"`pandas.read_csv()` was not able to read the file. Error: {validation_message(e)}")
+            raise RuntimeError(f"`pandas.read_csv()` was not able to read the file. Error: {e}")
 
         return df
 

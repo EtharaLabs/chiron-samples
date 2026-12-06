@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 import hashlib
 import warnings
 from pathlib import Path
@@ -61,13 +62,7 @@ class CycleBlock(DataBlock):
         ".bdf.gz",
     )
 
-    defaults: dict[str, Any] = {
-        "p_spline": 5,
-        "s_spline": 5,
-        "win_size_2": 101,
-        "win_size_1": 1001,
-        "derivative_mode": None,
-    }
+    defaults: dict[DocumentString, Any] = {'p_spline': 5, 's_spline': 5, 'win_size_2': 101, 'win_size_1': 1001, 'derivative_mode': None}
 
     def _get_characteristic_mass_g(self):
         doc = flask_mongo.db.items.find_one(

@@ -1,5 +1,5 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
-
 from pydantic import Field, model_validator
 
 from pydatalab.models.entries import Entry
@@ -18,13 +18,13 @@ class Collection(Entry, HasOwner, HasBlocks):
     collection_id: HumanReadableIdentifier | None = Field(None)
     """A short human-readable/usable name for the collection."""
 
-    title: str | None = None
+    title: DocumentString | None = None
     """A descriptive title for the collection."""
 
-    description: str | None = None
+    description: DocumentString | None = None
     """A description of the collection, either in plain-text or a markup language."""
 
-    num_items: int | None = Field(None)
+    num_items: DocumentInt | None = Field(None)
     """Inlined number of items associated with this collection."""
 
     @model_validator(mode="after")

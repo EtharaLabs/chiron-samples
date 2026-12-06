@@ -1,4 +1,3 @@
-from typing import Any
 import datetime
 import hashlib
 import os
@@ -6,6 +5,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+from typing import Any
 
 from bson.objectid import ObjectId
 from pymongo import ReturnDocument
@@ -18,7 +18,6 @@ from pydatalab.models import File
 from pydatalab.models.utils import PyObjectId
 from pydatalab.mongo import _get_active_mongo_client, flask_mongo
 from pydatalab.permissions import get_default_permissions
-
 
 LIVE_FILE_CUTOFF = datetime.timedelta(days=31)
 

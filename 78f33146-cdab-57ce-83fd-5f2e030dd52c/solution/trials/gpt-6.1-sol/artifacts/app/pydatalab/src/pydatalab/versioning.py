@@ -1,3 +1,4 @@
+from pydatalab.validation_errors import format_validation_error, validation_errors
 """Version control utilities for item versioning, for use in item routes."""
 
 import datetime
@@ -11,8 +12,6 @@ from pydatalab.logger import LOGGER
 from pydatalab.models import ItemVersion
 from pydatalab.models.versions import VersionAction, VersionCounter
 from pydatalab.mongo import flask_mongo
-from pydatalab.validation import validation_message
-
 
 KNOWN_USER_AGENTS = ["Datalab Python API", "datalab-beholder", "datalab-cheminventory-plugin"]
 """User agents that are treated as special values for versioning purposes,
@@ -110,7 +109,7 @@ def get_next_version_number(refcode: str) -> int:
         LOGGER.error(
             "Version counter validation failed for refcode %s: %s",
             refcode,
-            validation_message(exc),
+            format_validation_error(exc),
         )
         # Fallback: return raw counter value to prevent blocking saves
         # This should only happen if the document is corrupted
@@ -205,13 +204,13 @@ def save_version_snapshot(
         LOGGER.error(
             "Version snapshot validation failed for item %s: %s",
             refcode,
-            validation_message(exc),
+            format_validation_error(exc),
         )
         return (
             {
                 "status": "error",
-                "message": f"Version data validation failed: {validation_message(exc)}",
-                "output": validation_message(exc),
+                "message": f"Version data validation failed: {format_validation_error(exc)}",
+                "output": format_validation_error(exc),
             },
             400,
         )

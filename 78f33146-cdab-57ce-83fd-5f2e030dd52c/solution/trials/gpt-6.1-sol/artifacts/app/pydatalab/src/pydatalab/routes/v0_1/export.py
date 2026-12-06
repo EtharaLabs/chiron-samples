@@ -1,9 +1,10 @@
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from pydatalab.validation_errors import exception_message
 import contextlib
 import os
 import tempfile
 import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from flask import Blueprint, jsonify, make_response, request, send_file
 from flask_login import current_user
@@ -15,8 +16,6 @@ from pydatalab.models.tasks import ExportTaskSpec, Task, TaskStage, TaskStatus, 
 from pydatalab.mongo import flask_mongo
 from pydatalab.permissions import PUBLIC_USER_ID, active_users_or_get_only
 from pydatalab.scheduler import task_scheduler
-from pydatalab.validation import validation_message
-
 
 EXPORT = Blueprint("export", __name__)
 
@@ -176,7 +175,7 @@ def _do_export(
             {
                 "$set": {
                     "status": TaskStatus.ERROR,
-                    "error_message": validation_message(e),
+                    "error_message": exception_message(e),
                     "completed_at": datetime.now(tz=timezone.utc),
                 }
             },

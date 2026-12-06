@@ -1,16 +1,15 @@
-from collections.abc import Callable, Sequence
-from typing import Any
+from pydatalab.validation_types import DocumentInt, DocumentString
 import functools
 import pprint
 import random
 import traceback
 import warnings
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from pydatalab import __version__
 from pydatalab.logger import LOGGER
 from pydatalab.models.blocks import DataBlockResponse
-from pydatalab.validation import validation_message
-
 
 __all__ = ("generate_random_id", "DataBlock", "generate_js_callback_single_float_parameter")
 
@@ -109,22 +108,22 @@ class DataBlock:
 
     block_db_model = DataBlockResponse
 
-    name: str = "base"
+    name: DocumentString = 'base'
     """The human-readable block name specifying which technique
     or file format it pertains to.
     """
 
-    blocktype: str = "generic"
+    blocktype: DocumentString = 'generic'
     """A short (unique) string key specifying the type of block."""
 
-    description: str = "Generic Block"
+    description: DocumentString = 'Generic Block'
     """A longer description outlining the purpose and capability
     of the block."""
 
-    accepted_file_extensions: tuple[str, ...] | None = None
+    accepted_file_extensions: tuple[DocumentString, ...] | None = None
     """A list of file extensions that the block will attempt to read."""
 
-    defaults: dict[str, Any] = {}
+    defaults: dict[DocumentString, Any] = {}
     """Any default values that should be set if they are not
     supplied during block init.
     """
@@ -135,7 +134,7 @@ class DataBlock:
     multi_file: bool = False
     """Whether this block can accept multiple files as input."""
 
-    version: str = __version__
+    version: DocumentString = __version__
     """The implementation version of this particular block."""
 
     def __init__(
@@ -218,7 +217,7 @@ class DataBlock:
                     except Exception as e:
                         tb_list = traceback.extract_tb(e.__traceback__)
                         last = tb_list[-1]
-                        block_errors.append(f"{self.__class__.__name__} raised error: {validation_message(e)}")
+                        block_errors.append(f"{self.__class__.__name__} raised error: {e}")
                         LOGGER.warning(
                             "Could not create plot for %s due to error at %s:%s in %s → %r:\n\t%s: %s",
                             self.__class__.__name__,
@@ -281,7 +280,7 @@ class DataBlock:
                         e,
                     )
                     self.data["errors"] = [
-                        f"{self.__class__.__name__}: Error processing event {event}: {validation_message(e)}"
+                        f"{self.__class__.__name__}: Error processing event {event}: {e}"
                     ]
 
     @event()

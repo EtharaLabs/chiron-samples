@@ -1,9 +1,11 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
-
 from pydantic import Field
 
 from pydatalab.models.items import Item
-from pydatalab.models.utils import EquipmentStatus
+from pydatalab.models.utils import (
+    EquipmentStatus,
+)
 
 
 class Equipment(Item):
@@ -15,16 +17,16 @@ class Equipment(Item):
 
     type: Literal['equipment'] = Field('equipment', json_schema_extra={'pattern': '^equipment$'})
 
-    serial_numbers: str | None = None
+    serial_numbers: DocumentString | None = None
     """A string describing one or more serial numbers for the instrument."""
 
-    manufacturer: str | None = None
+    manufacturer: DocumentString | None = None
     """The manufacturer of this piece of equipment"""
 
-    location: str | None = None
+    location: DocumentString | None = None
     """Place where the equipment is located"""
 
-    contact: str | None = None
+    contact: DocumentString | None = None
     """Contact information for equipment (e.g., email address or phone number)."""
 
     status: EquipmentStatus = Field(default=EquipmentStatus.WORKING)

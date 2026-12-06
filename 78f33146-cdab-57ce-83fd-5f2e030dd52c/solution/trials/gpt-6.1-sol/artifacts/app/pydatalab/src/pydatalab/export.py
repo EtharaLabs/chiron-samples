@@ -1,20 +1,24 @@
+from pydatalab.serialization import json_fallback
 """This module implements methods for exporting datalab data
 to other formats, such as .eln files.
 """
 
+import json
+import zipfile
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-import json
-import zipfile
 
 from pydatalab import __version__
 from pydatalab.config import CONFIG
 from pydatalab.logger import LOGGER
 from pydatalab.models import ITEM_MODELS
 from pydatalab.mongo import flask_mongo
-from pydatalab.routes.v0_1.items import creators_lookup, files_lookup, groups_lookup
-
+from pydatalab.routes.v0_1.items import (
+    creators_lookup,
+    files_lookup,
+    groups_lookup,
+)
 
 __all__ = ("generate_ro_crate_metadata", "create_eln_file")
 
@@ -109,7 +113,7 @@ def write_eln_file(
 
             item_folder = root_folder / item[primary_key]
 
-            item_metadata = ITEM_MODELS[item.get("type")](**item).model_dump_json(indent=2)
+            item_metadata = ITEM_MODELS[item.get("type")](**item).model_dump_json(fallback=json_fallback, indent=2)
             zipf.writestr(str(item_folder / "metadata.json"), item_metadata)
 
             for file in item.get("files", []):

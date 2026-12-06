@@ -1,126 +1,104 @@
-"""Compiled items: one criterion per item, read from the graded pipeline's results."""
-
 import json
-import os
+import math
+import sys
+from importlib import import_module
+from pathlib import Path
+from typing import TypedDict
 
-import rewardkit as rk
-
-ITEMS = [
-    ("S1-build", "items", 5),
-    ("S1-manifest", "items", 5),
-    ("S1-lockfile", "items", 5),
-    ("S1-installed", "items", 5),
-    ("S1-v1-namespace", "items", 5),
-    ("S1-default-path", "items", 5),
-    ("S1-deprecated-aliases", "items", 5),
-    ("S1-transplant", "items", 5),
-    ("S1-shim", "items", 5),
-    ("S1-verifier-isolation", "items", 5),
-    ("S2-settings", "groups", 5),
-    ("S2-info", "groups", 5),
-    ("S2-item-create", "groups", 5),
-    ("S2-item-read", "groups", 5),
-    ("S2-item-save", "groups", 5),
-    ("S2-versioning", "groups", 5),
-    ("S2-listing-search", "groups", 5),
-    ("S2-collections", "groups", 5),
-    ("S2-relationships", "groups", 5),
-    ("S2-blocks", "groups", 5),
-    ("S2-files", "groups", 5),
-    ("S2-users-roles", "groups", 5),
-    ("S2-auth-keys", "groups", 5),
-    ("S2-groups-admin", "groups", 5),
-    ("S2-export", "groups", 5),
-    ("S2-equipment-cells", "groups", 5),
-    ("S2-errors", "groups", 5),
-    ("S2-health-remotes", "groups", 5),
-    ("S3-a2-cfg-backup-assign-testing", "families", 3),
-    ("S3-a2-cfg-backup-defaults-testing", "families", 3),
-    ("S3-a2-cfg-cache-min-only-config-file", "families", 3),
-    ("S3-a2-collection-synthesis-relationship-order", "families", 3),
-    ("S3-a3-datetime-isoformat-offset-response", "families", 3),
-    ("S3-a3-info-types-samples-schema-defaults", "families", 3),
-    ("S3-a4-settings-cache-age-default-max", "families", 3),
-    ("S3-a4-settings-cache-age-int-order", "families", 3),
-    ("S3-a4-settings-list-json-from-env", "families", 3),
-    ("S3-a5-cache-age-env-inverted", "families", 3),
-    ("S3-a5-dotenv-syntax", "families", 3),
-    ("S3-a5-testing-backups-from-config-file", "families", 3),
-    ("S3-a5-update-testing-then-backups", "families", 3),
-    ("S3-a6-compare-versions-objectid-validation", "families", 3),
-    ("S3-a6-legacy-collection-without-collection-id", "families", 3),
-    ("S3-b1-collection-last-modified-utc-offset", "families", 3),
-    ("S3-b1-collection-null-collection-id-accepted", "families", 3),
-    ("S3-b1-item-create-nested-group-display-name-dict", "families", 3),
-    ("S3-b1-legacy-item-null-refcode-read", "families", 3),
-    ("S3-b1-new-sample-underscore-id-null", "families", 3),
-    ("S3-b1-settings-deployment-default-port", "families", 3),
-    ("S3-b1-settings-deployment-scheme-case", "families", 3),
-    ("S3-b2-collection-immutable-id-null-create", "families", 3),
-    ("S3-b2-collection-relationship-objectid-json", "families", 3),
-    ("S3-b2-constituent-objectid-json", "families", 3),
-    ("S3-b2-group-immutable-id-null-patch", "families", 3),
-    ("S3-b2-group-members-null-patch", "families", 3),
-    ("S3-b2-relationship-objectid-json", "families", 3),
-    ("S3-b2-stored-item-id-null-get-by-refcode", "families", 3),
-    ("S3-b3-cache-age-config-min-env-max", "families", 3),
-    ("S3-b3-deployment-homepage-trailing-slash", "families", 3),
-    ("S3-b3-deployment-issue-tracker-host-case", "families", 3),
-    ("S3-b3-deployment-source-repo-default-port", "families", 3),
-    ("S3-b3-dotenv-null-clears-config-deployment-metadata", "families", 3),
-    ("S3-b3-dotenv-null-email-domain-allow-list", "families", 3),
-    ("S3-b3-dotenv-remote-filesystems-json", "families", 3),
-    ("S3-b3-dotenv-secret-key-only", "families", 3),
-    ("S3-b3-dotenv-smtp-json", "families", 3),
-    ("S3-b3-dotenv-testing-backups-prefix", "families", 3),
-    ("S3-b3-env-null-clears-config-email-domain-list", "families", 3),
-    ("S3-b3-update-deployment-metadata-url", "families", 3),
-    ("S3-b4-create-collection-null-collection-id-with-oid", "families", 3),
-    ("S3-b4-new-sample-member-of-collection-without-collection-id", "families", 3),
-    ("S3-b4-patch-collection-string-type-output", "families", 3),
-    ("S3-b4-restore-version-missing-field-errors-body", "families", 3),
-    ("S3-b4-restore-version-restored-data-invalid-output", "families", 3),
-    ("S3-b4-save-item-constituent-none-not-allowed-message", "families", 3),
-    ("S3-b4-save-item-int-parsing-wire-message", "families", 3),
-    ("S3-b4-save-item-stored-collection-without-collection-id", "families", 3),
-    ("S3-b4-stored-item-invalid-500-message", "families", 3),
-    ("S3-b5-admin-groups-null-objectid-doc", "families", 3),
-    ("S3-b5-admin-users-legacy-display-name-list", "families", 3),
-    ("S3-b5-group-managers-nested-display-name-list", "families", 3),
-    ("S3-b5-group-members-nested-null-objectid", "families", 3),
-    ("S3-b5-group-patch-display-name-dict", "families", 3),
-    ("S3-b5-nmr-block-metadata-dict-deprecation", "families", 3),
-    ("S3-b5-remote-file-xrd-block-dict-deprecation", "families", 3),
-    ("S3-b6-collection-create-string-type-error-text", "families", 3),
-    ("S3-b6-collection-save-int-parsing-error-text", "families", 3),
-    ("S3-b6-collection-save-string-type-error-text", "families", 3),
-    ("S3-b6-restore-version-extra-key-wire", "families", 3),
-    ("S3-b6-restore-version-missing-field-wire", "families", 3),
-    ("S3-b6-restore-version-nonstring-field-wire", "families", 3),
-    ("S3-b6-restore-version-null-field-wire", "families", 3),
-    ("S3-b6-restore-version-value-error-wire", "families", 3),
-    ("S3-b6-save-item-aliased-float-error-loc", "families", 3),
-    ("S3-b6-save-item-int-parsing-error-text", "families", 3),
-    ("S3-b6-settings-deployment-metadata-url-exact", "families", 3),
-    ("S3-b6-settings-deployment-metadata-url-from-dotenv", "families", 3),
-    ("S3-b6-settings-testing-false-string-keeps-backups", "families", 3),
-]
-
-try:
-    with open(os.environ.get("GRADE_RESULTS", "/tmp/grade/results.json"), encoding="utf-8") as handle:
-        RESULTS = json.load(handle)
-except (OSError, ValueError):
-    RESULTS = {}
+HERE = Path(__file__).parent
+LAYOUT = json.loads((HERE / "grader/data/items.json").read_text())
+REWARD_KEY = json.loads((HERE / "grader/data/reward-key.json").read_text())
+WEIGHTS = json.loads((HERE / "grader/data/weights.json").read_text())
+RESULTS = Path("/logs/verifier/results.json")
 
 
-def passed(item: str, part: str) -> bool:
-    return RESULTS.get(part, {}).get(item, {}).get("status") == "pass"
+class ResultsError(ValueError):
+    """A verifier-owned result cannot be scored, with a persistent code."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
 
 
-@rk.criterion
-def compiled_item(workspace, item: str, part: str) -> float:
-    return 1.0 if passed(item, part) else 0.0
+class Row(TypedDict):
+    status: str
+    reason: str
 
 
-for item, part, weight in ITEMS:
-    rk.compiled_item(item, part, weight=weight, name=item)
+def read_results() -> dict[str, dict[str, Row]]:
+    """Parse the complete frozen inventory before any criterion can score."""
+    try:
+        results = json.loads(RESULTS.read_text())
+    except OSError:
+        raise ResultsError("VERIFIER_RESULTS_MISSING") from None
+    except ValueError:
+        raise ResultsError("VERIFIER_RESULTS_MALFORMED") from None
+    if not isinstance(results, dict):
+        raise ResultsError("VERIFIER_RESULTS_MALFORMED")
+    for part, section in (("stage_i", "items"), ("stage_ii", "groups"), ("stage_iii", "families")):
+        rows = results.get(section)
+        if not isinstance(rows, dict) or set(rows) != set(LAYOUT[part]):
+            raise ResultsError("VERIFIER_RESULTS_INVENTORY")
+        for row in rows.values():
+            if (not isinstance(row, dict) or row.get("status") not in ("pass", "fail")
+                    or not isinstance(row.get("reason"), str) or not row["reason"]):
+                raise ResultsError("VERIFIER_RESULTS_MALFORMED")
+    return results
+
+
+def write_zero(codes: list[str]) -> None:
+    """Keep the numeric reward and reason carrier separate on every failure."""
+    (RESULTS.parent / "reward.json").write_text('{"reward":0.0,"compiled":0.0}\n')
+    (RESULTS.parent / "zero-codes.json").write_text(json.dumps(codes) + "\n")
+
+
+def finish(status: int, signal_code: str) -> None:
+    """Finalize even when the immutable veto route exits before conversion."""
+    if signal_code:
+        write_zero([signal_code])
+        return
+    try:
+        results = read_results()
+        failed = [identity for section in ("items", "groups")
+                  for identity, row in results[section].items() if row["status"] != "pass"]
+        if failed:
+            write_zero(failed)
+            return
+        if status:
+            raise ResultsError("VERIFIER_ABORTED")
+        reward = json.loads((RESULTS.parent / "reward.json").read_text())
+        if (not isinstance(reward, dict) or not reward
+                or any(type(value) not in (int, float) or not math.isfinite(value)
+                       for value in reward.values()) or reward.get(REWARD_KEY, 0) == 0):
+            raise ResultsError("VERIFIER_REWARD_INVALID")
+        (RESULTS.parent / "zero-codes.json").write_text("[]\n")
+    except ResultsError as error:
+        write_zero([error.code])
+    except (OSError, ValueError):
+        write_zero(["VERIFIER_REWARD_INVALID"])
+
+
+def score(section: str, identity: str) -> float:
+    try:
+        return float(read_results()[section][identity]["status"] == "pass")
+    except ResultsError as error:
+        write_zero([error.code])
+        return 0.0
+
+
+if __name__ == "__main__":
+    finish(int(sys.argv[1]), sys.argv[2])
+    sys.exit(0)
+
+
+rk = import_module("rewardkit")
+
+
+@rk.criterion(description="{producer}")
+def compiled_item(workspace, identity: str, section: str, producer: str) -> float:
+    return score(section, identity)
+
+
+for part, section in (("stage_i", "items"), ("stage_ii", "groups"), ("stage_iii", "families")):
+    for identity in LAYOUT[part]:
+        rk.compiled_item(identity, section, identity, weight=WEIGHTS[identity], name=identity)

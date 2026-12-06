@@ -1,10 +1,10 @@
-from typing import Any
-from urllib.parse import urlparse
-from uuid import uuid4
 import datetime
 import os
 import pathlib
 import time
+from typing import Any
+from urllib.parse import urlparse
+from uuid import uuid4
 
 from dotenv import dotenv_values
 from flask import Flask, g, redirect, request, url_for
@@ -13,6 +13,7 @@ from flask_cors import CORS
 from flask_login import current_user, logout_user
 from werkzeug.middleware.proxy_fix import ProxyFix
 
+import pydatalab.mongo
 from pydatalab import __version__
 from pydatalab.config import CONFIG
 from pydatalab.feature_flags import check_feature_flags
@@ -20,8 +21,6 @@ from pydatalab.logger import LOGGER, request_id_var
 from pydatalab.login import LOGIN_MANAGER
 from pydatalab.send_email import MAIL
 from pydatalab.utils import BSONProvider
-import pydatalab.mongo
-
 
 COMPRESS = Compress()
 

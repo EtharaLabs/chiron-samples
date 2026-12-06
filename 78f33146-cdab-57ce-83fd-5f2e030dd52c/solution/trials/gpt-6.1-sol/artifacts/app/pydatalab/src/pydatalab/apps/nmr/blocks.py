@@ -1,19 +1,22 @@
-from pathlib import Path
-from typing import Any
 import os
 import tempfile
 import warnings
+from pathlib import Path
+from typing import Any
 
 import bokeh.embed
 import pandas as pd
 
 from pydatalab.apps.nmr.models import NMRMetadata, NMRModel
-from pydatalab.apps.nmr.utils import fish_for_bruker_data, read_bruker_1d, read_jcamp_dx_1d, read_jeol_jdf_1d
+from pydatalab.apps.nmr.utils import (
+    fish_for_bruker_data,
+    read_bruker_1d,
+    read_jcamp_dx_1d,
+    read_jeol_jdf_1d,
+)
 from pydatalab.blocks.base import DataBlock
 from pydatalab.bokeh_plots import DATALAB_BOKEH_THEME, selectable_axes_plot
 from pydatalab.file_utils import get_file_info_by_id
-from pydatalab.validation import validation_message
-
 
 BRUKER_FILE_EXTENSIONS = (".zip",)
 JCAMP_FILE_EXTENSIONS = (".jdx", ".dx")
@@ -193,7 +196,7 @@ class NMRBlock(DataBlock):
 
             except Exception as e:
                 warnings.warn(
-                    f"Unable to parse {key} from {jcamp_key} in JCAMP file: {a_dic.get(jcamp_key)} - {validation_message(e)}"
+                    f"Unable to parse {key} from {jcamp_key} in JCAMP file: {a_dic.get(jcamp_key)} - {e}"
                 )
 
         if "nucleus" in metadata:
@@ -265,7 +268,7 @@ class NMRBlock(DataBlock):
                 else:
                     warnings.warn(f"Could not find {key} in JEOL file")
             except Exception as e:
-                warnings.warn(f"Unable to parse {key} from {jeol_key} in JEOL file - {validation_message(e)}")
+                warnings.warn(f"Unable to parse {key} from {jeol_key} in JEOL file - {e}")
 
         if "carrier_frequency_Hz" in metadata and "carrier_frequency_MHz" not in metadata:
             # JEOL gives carrier frequency in Hz. Convert to MHz for display

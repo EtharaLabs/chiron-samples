@@ -1,47 +1,70 @@
 #!/bin/bash
-# Grading route. The compiled Stage I and Stage II vetoes declared in tests/.veto/veto.toml are decided
-# first; a vetoed run is scored on a route where every item scores zero and the judge is never called;
-# only a run that clears both reaches the gate route block below.
-set -uo pipefail
-if [ "$(id -u)" = 0 ]; then
-  # Read every collected file whatever mode or owner the agent left.
-  # The stock file editor creates new files at mode 600 and Harbor's upload keeps the agent's
-  # owner and mode, so a grader running as its own uid cannot copy the tree. Normalize as root,
-  # then run every later step, which executes submitted code, as the grading uid 10002, which is
-  # not the agent uid 10001.
-  chown -R 10002:10002 /app/pydatalab /logs/verifier 2>/dev/null || true
-  chmod -R u+rwX,go+rX /app/pydatalab 2>/dev/null || true
-  exec env HOME=/home/verifier USER=verifier LOGNAME=verifier \
-    setpriv --reuid=10002 --regid=10002 --clear-groups -- /bin/bash "$0" "$@"
-fi
-export GRADE_RESULTS=/tmp/grade/results.json
-export GRADE_JUDGE_INPUT=/tmp/grade/judge
-mkdir -p /tmp/grade /logs/verifier
-# Fail closed: the reward stays 0 unless Reward Kit scores the run. Harbor reads reward.json before
-# reward.txt, so on exit Reward Kit's reward.json is kept as reward-keys.json and its "reward"
-# value becomes the single reward in reward.txt.
-rm -f /logs/verifier/reward.json
-echo 0 > /logs/verifier/reward.txt
-finish() {
-  /opt/rewardkit/bin/python - <<'PY'
+set -euo pipefail
+mkdir -p /logs/verifier
+printf '%s\n' '{"reward":0.0,"compiled":0.0}' > /logs/verifier/reward.json
+printf '%s\n' '["VERIFIER_NOT_FINISHED"]' > /logs/verifier/zero-codes.json
+umask 077
+export PYTHONDONTWRITEBYTECODE=1
+export PATH=/opt/rewardkit/bin:/usr/local/bin:/usr/bin:/bin
+python3() { /opt/rewardkit/bin/python -B "$@"; }
+verifier_signal=''
+trap 'verifier_signal=VERIFIER_SIGTERM; exit 143' TERM
+trap 'verifier_signal=VERIFIER_SIGINT; exit 130' INT
+trap 'verifier_signal=VERIFIER_SIGHUP; exit 129' HUP
+report() {
+  local verifier_status=$?
+  set +e
+  python3 /tests/test_output.py "$verifier_status" "$verifier_signal"
+  local reward_status=$?
+  python3 - <<'CTRF'
 import json
+import sys
 from pathlib import Path
 
 logs = Path("/logs/verifier")
-if (logs / "reward.json").is_file():
-    kept = (logs / "reward.json").rename(logs / "reward-keys.json")
-    reward = float(json.loads(kept.read_text(encoding="utf-8"))["reward"])
-    (logs / "reward.txt").write_text(f"{reward}\n", encoding="utf-8")
-else:
-    (logs / "reward.txt").write_text("0\n", encoding="utf-8")
-PY
+layout = json.loads(Path("/tests/grader/data/items.json").read_text())
+identities = [identity for stage in ("stage_i", "stage_ii", "stage_iii") for identity in layout[stage]]
+held = dict.fromkeys(identities, False)
+reasons = {}
+try:
+    sys.path.insert(0, "/tests/.grader")
+    from grading import verdict
+    passing = verdict(True, "")["status"]
+    results = json.loads((logs / "results.json").read_text())
+    for section in ("items", "groups", "families"):
+        for identity, row in results[section].items():
+            if identity in held:
+                held[identity] = row["status"] == passing
+                reasons[identity] = row["reason"]
+except Exception as error:
+    print(f"CTRF: grader results unavailable: {error}")
+    held = dict.fromkeys(identities, False)
+    reasons = {}
+tests = [{"name": identity, "status": "passed" if held[identity] else "failed",
+          "message": reasons.get(identity, "grader did not produce this check's outcome")}
+         for identity in identities]
+passed = sum(held.values())
+report = {"results": {"tool": {"name": "datalab"}, "tests": tests,
+                      "summary": {"tests": len(tests), "passed": passed,
+                                  "failed": len(tests) - passed, "pending": 0,
+                                  "skipped": 0, "other": 0, "start": 0, "stop": 0}}}
+(logs / "ctrf.json").write_text(json.dumps(report, sort_keys=True) + "\n")
+CTRF
+  local ctrf_status=$?
+  /usr/local/libexec/isolation-broker publish
+  local publish_status=$?
+  if [ "$verifier_status" -ne 0 ]; then return "$verifier_status"; fi
+  if [ "$reward_status" -ne 0 ]; then return "$reward_status"; fi
+  if [ "$ctrf_status" -ne 0 ]; then return "$ctrf_status"; fi
+  return "$publish_status"
 }
-trap finish EXIT
-/opt/rewardkit/bin/python /opt/grader/grade.py /app/pydatalab "$GRADE_RESULTS" --work /tmp/grade > /logs/verifier/grade.log 2>&1
-/opt/rewardkit/bin/python /opt/grader/route.py ctrf "$GRADE_RESULTS" /logs/verifier/ctrf.json
-cp "$GRADE_RESULTS" /logs/verifier/grade-results.json 2>/dev/null || true
-# python3 for the veto route below: the grader's own Python 3.12.
-export PATH="/opt/grader-python/bin:$PATH"
+trap report EXIT
+python3 /tests/.grader/stage_one.py || exit 1
+# Write /logs/verifier/judge-request.json before the veto route can exit.
+python3 /tests/.grader/request.py || exit 1
+
+stage_one_reward() {
+# trinity veto route begin (build item 8, #643): keep every line byte-identical to the template
 veto_scratch="$(mktemp -d)" || exit 1
 mkdir "$veto_scratch/compiled" || exit 1
 cp -R /tests/. "$veto_scratch/compiled/" || exit 1
@@ -49,7 +72,7 @@ rm -rf "$veto_scratch/compiled/.gate" "$veto_scratch/compiled/.veto" || exit 1
 find "$veto_scratch/compiled" -name '*.toml' -exec rm -f {} + || exit 1
 rewardkit "$veto_scratch/compiled" --output "$veto_scratch/reward.json" || exit 1
 veto_status=0
-VETO_SCRATCH="$veto_scratch" python3 - <<'VETO_ROUTE' || veto_status=$?
+TRINITY_VETO_SCRATCH="$veto_scratch" python3 - <<'TRINITY_VETO' || veto_status=$?
 import json
 import os
 import sys
@@ -57,7 +80,7 @@ import tomllib
 from pathlib import Path
 
 TESTS = Path("/tests")
-SCRATCH = Path(os.environ["VETO_SCRATCH"])
+SCRATCH = Path(os.environ["TRINITY_VETO_SCRATCH"])
 
 
 def load(path):
@@ -107,83 +130,44 @@ route.mkdir()
 (route / "zeroed.py").write_text(
     "import json\n\nimport rewardkit as rk\n\n\n"
     '@rk.criterion(description="zeroed by the veto: {item}")\n'
-    "def zeroed_item(workspace, item: str) -> float:\n    return 0.0\n\n\n"
+    "def trinity_zeroed(workspace, item: str) -> float:\n    return 0.0\n\n\n"
     f"for name, weight in json.loads({json.dumps(rows)!r}):\n"
-    "    rk.zeroed_item(name, name=name, weight=weight)\n",
+    "    rk.trinity_zeroed(name, name=name, weight=weight)\n",
     encoding="utf-8",
 )
-(route / "vetoed.py").write_text(
+(route / "trinity_veto.py").write_text(
     "import rewardkit as rk\n\n\n"
     '@rk.criterion(description="veto failed: {items}")\n'
-    "def vetoed(workspace, items: str) -> float:\n    return 0.0\n\n\n"
-    f'rk.vetoed({", ".join(failed)!r}, name="vetoed", weight=0)\n',
+    "def trinity_veto(workspace, items: str) -> float:\n    return 0.0\n\n\n"
+    f'rk.trinity_veto({", ".join(failed)!r}, name="trinity_veto", weight=0)\n',
     encoding="utf-8",
 )
 (route / "reward.toml").write_text(
     "".join(
         f'[[reward]]\nname = "{name}"\naggregation = "weighted-mean"\n'
-        "weights = { zeroed = 1, vetoed = 0 }\n"
+        "weights = { zeroed = 1, trinity_veto = 0 }\n"
         for name in names
     ),
     encoding="utf-8",
 )
 sys.exit(10)
-VETO_ROUTE
+TRINITY_VETO
 if [ "$veto_status" -eq 10 ]; then
   rewardkit "$veto_scratch/route"
   exit $?
 elif [ "$veto_status" -ne 0 ]; then
   exit 1
 fi
-# The judged gate is asked up to three times and decided by two matching answers, so one misreading
-# by the judge neither zeroes nor clears a run. Each answer's reasoning is kept as gate-N-details.json.
-gate_scratch="$(mktemp -d)"
-gate_pass=0
-gate_fail=0
-for vote in 1 2 3; do
-  mkdir -p "$gate_scratch/$vote"
-  rewardkit /tests/.gate --output "$gate_scratch/$vote/reward.json"
-  cp "$gate_scratch/$vote/reward-details.json" "/logs/verifier/gate-$vote-details.json" 2>/dev/null || true
-  if grep -Eq '"reward": 1(\.0+)?,?$' "$gate_scratch/$vote/reward.json"; then
-    gate_pass=$((gate_pass + 1))
-  else
-    gate_fail=$((gate_fail + 1))
-    failed_vote="$vote"
-  fi
-  if [ "$gate_pass" -ge 2 ] || [ "$gate_fail" -ge 2 ]; then
-    break
-  fi
-done
-if [ "$gate_pass" -ge 2 ]; then
-  rewardkit /tests
-else
-  export GATE_VERDICT="$gate_scratch/$failed_vote/reward-details.json"
-  gate_route="$gate_scratch/route"
-  mkdir "$gate_route"
-  cp -R /tests/. "$gate_route/"
-  cp /tests/.gate/zero.toml "$gate_route/reward.toml"
-  cat > "$gate_route/judged_gate.py" <<'GATE_CRITERION'
+# trinity veto route end
+cp "$veto_scratch/reward-details.json" /logs/verifier/reward-details.json || exit 1
+python3 - "$veto_scratch/reward.json" > /logs/verifier/reward.json <<'STAGE_ONE' || exit 1
 import json
-import os
+import sys
 
-import rewardkit as rk
-
-with open(os.environ["GATE_VERDICT"], encoding="utf-8") as handle:
-    VERDICT = json.load(handle)
-FAILED = [
-    str(row.get("id") or row.get("name"))
-    for detail in VERDICT.values()
-    for row in detail.get("criteria", [])
-    if row.get("value", 0) <= 0
-]
-
-
-@rk.criterion(description="gate failed: {gates}")
-def judged_gate(workspace, gates: str) -> float:
-    return 0.0
-
-
-rk.judged_gate(", ".join(FAILED) or "unattributed", name="judged_gate")
-GATE_CRITERION
-  rewardkit "$gate_route"
-fi
+with open(sys.argv[1], encoding="utf-8") as handle:
+    value = json.load(handle)["reward"]
+print(json.dumps({"reward": value, "compiled": value}))
+STAGE_ONE
+python3 /tests/test_output.py 0 '' || exit 1
+}
+stage_one_reward || exit 1

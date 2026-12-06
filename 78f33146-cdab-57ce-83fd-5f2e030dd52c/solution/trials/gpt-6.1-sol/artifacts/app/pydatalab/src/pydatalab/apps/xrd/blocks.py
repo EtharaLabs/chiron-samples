@@ -1,19 +1,25 @@
-from pathlib import Path
 import os
 import warnings
+from pathlib import Path
 
-from scipy.signal import medfilt
 import bokeh
 import numpy as np
 import pandas as pd
+from scipy.signal import medfilt
 
-from .models import PeakInformation
-from .utils import compute_cif_pxrd, parse_bruker_brml, parse_bruker_raw, parse_rasx_zip, parse_xrdml
 from pydatalab.blocks.base import DataBlock, event, generate_js_callback_single_float_parameter
 from pydatalab.bokeh_plots import DATALAB_BOKEH_THEME, selectable_axes_plot
 from pydatalab.file_utils import get_file_info_by_id
 from pydatalab.logger import LOGGER
-from pydatalab.validation import validation_message
+
+from .models import PeakInformation
+from .utils import (
+    compute_cif_pxrd,
+    parse_bruker_brml,
+    parse_bruker_raw,
+    parse_rasx_zip,
+    parse_xrdml,
+)
 
 
 class XRDBlock(DataBlock):
@@ -264,7 +270,7 @@ class XRDBlock(DataBlock):
                 pattern_dfs.append(pattern_df)
 
             except Exception as exc:
-                warnings.warn(f"Could not parse file {f['location']} as XRD data. Error: {validation_message(exc)}")
+                warnings.warn(f"Could not parse file {f['location']} as XRD data. Error: {exc}")
 
         self.data["computed"] = {}
         self.data["computed"]["peak_data"] = peak_information

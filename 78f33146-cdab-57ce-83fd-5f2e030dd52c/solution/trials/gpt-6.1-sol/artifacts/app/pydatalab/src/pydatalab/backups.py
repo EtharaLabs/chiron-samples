@@ -1,10 +1,11 @@
-from pathlib import Path
+from pydatalab.serialization import json_fallback
 import datetime
 import subprocess
 import tarfile
 import tempfile
+from pathlib import Path
 
-from pydatalab.config import BackupStrategy, CONFIG
+from pydatalab.config import CONFIG, BackupStrategy
 from pydatalab.logger import LOGGER
 
 
@@ -92,7 +93,7 @@ def take_snapshot(snapshot_path: Path, encrypt: bool = False) -> None:
         LOGGER.debug("Dumping server config.")
         with tempfile.TemporaryDirectory() as temp_dir:
             with open(tmp_config := Path(temp_dir) / "config.json", "w") as f:
-                data = CONFIG.model_dump_json(indent=2, exclude_unset=True)
+                data = CONFIG.model_dump_json(fallback=json_fallback, indent=2, exclude_unset=True)
                 f.write(data)
 
                 tar.add(

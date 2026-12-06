@@ -1,29 +1,29 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 import json
 import warnings
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import Field, field_validator
 
-from .models import AVAILABLE_MODELS, ModelCard
 from pydatalab.blocks.base import DataBlock
 from pydatalab.models import ITEM_MODELS
 from pydatalab.models.blocks import DataBlockResponse
 from pydatalab.utils import CustomJSONEncoder
-from pydatalab.validation import validation_message
 
+from .models import AVAILABLE_MODELS, ModelCard
 
 __all__ = ("ChatBlock",)
 
 
 class ChatBlockResponse(DataBlockResponse):
     messages: list[dict] = Field(default_factory=list)
-    prompt: str | None = None
-    model: str
-    available_models: dict[str, ModelCard] | None = Field(None, validate_default=True, json_schema_extra={'datalab_exclude_from_db': True, 'datalab_exclude_from_load': True})
-    token_count: int | None = None
+    prompt: DocumentString | None = None
+    model: DocumentString
+    available_models: dict[DocumentString, ModelCard] | None = Field(None, json_schema_extra={'datalab_exclude_from_db': True, 'datalab_exclude_from_load': True}, validate_default=True)
+    token_count: DocumentInt | None = None
     temperature: float
 
-    @field_validator("available_models", mode="before")
+    @field_validator('available_models', mode='before')
     def set_available_models(cls, _):
         return AVAILABLE_MODELS
 
@@ -180,7 +180,7 @@ Please make a new chat block to start fresh, or use a model with a larger contex
 
         except Exception as exc:
             raise RuntimeError(
-                f"Received an error from the API: {validation_message(exc)}.\n\n Consider choosing a different model and reloading the block."
+                f"Received an error from the API: {exc}.\n\n Consider choosing a different model and reloading the block."
             )
 
     def render(self):

@@ -1,5 +1,5 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
-
 from pydantic import Field
 
 from pydatalab.models.items import Item
@@ -17,7 +17,7 @@ class StartingMaterial(Item, HasSynthesisInfo, HasSubstanceInfo):
 
     type: Literal['starting_materials'] = Field('starting_materials', json_schema_extra={'pattern': '^starting_materials$'})
 
-    barcode: str | None = Field(None, alias='Barcode')
+    barcode: DocumentString | None = Field(None, alias='Barcode')
     """A unique barcode provided by an external source, e.g., cheminventory."""
 
     date: IsoformatDateTime | None = Field(None, alias='Date Acquired')
@@ -26,28 +26,28 @@ class StartingMaterial(Item, HasSynthesisInfo, HasSubstanceInfo):
     date_opened: IsoformatDateTime | None = Field(None, alias='Date opened')
     """The date the item was opened"""
 
-    chemical_purity: str | None = Field(None, alias='Chemical purity')
+    chemical_purity: DocumentString | None = Field(None, alias='Chemical purity')
     """The chemical purity of this container with regards to the defined substance."""
 
-    full_percent: str | None = Field(None, alias='Full %')
+    full_percent: DocumentString | None = Field(None, alias='Full %')
     """The amount of the defined substance remaining in the container, expressed as a percentage."""
 
-    name: str | None = Field(None, alias='Container Name')
+    name: DocumentString | None = Field(None, alias='Container Name')
     """The name of the substance in the container."""
 
-    size: str | None = Field(None, alias='Container Size')
+    size: DocumentString | None = Field(None, alias='Container Size')
     """The total size of the container, in units of `size_unit`."""
 
-    size_unit: str | None = Field(None, alias='Unit')
+    size_unit: DocumentString | None = Field(None, alias='Unit')
     """Units for the 'size' field."""
 
-    supplier: str | None = Field(None, alias='Supplier')
+    supplier: DocumentString | None = Field(None, alias='Supplier')
     """Supplier or manufacturer of the chemical."""
 
-    location: str | None = Field(None, alias='Location')
+    location: DocumentString | None = Field(None, alias='Location')
     """The place where the container is located."""
 
-    comment: str | None = Field(None, alias='Comments')
+    comment: DocumentString | None = Field(None, alias='Comments')
     """Any additional comments or notes about the container."""
 
     status: StartingMaterialsStatus = Field(default=StartingMaterialsStatus.AVAILABLE)

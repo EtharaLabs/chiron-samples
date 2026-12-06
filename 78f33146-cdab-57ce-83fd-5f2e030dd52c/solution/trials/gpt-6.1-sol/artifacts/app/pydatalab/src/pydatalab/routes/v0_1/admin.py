@@ -1,16 +1,16 @@
+from pydatalab.validation_errors import exception_message
 import datetime
 
+import pymongo.errors
 from bson import ObjectId
 from flask import Blueprint, jsonify, request
 from flask_login import current_user
 from werkzeug.exceptions import BadRequest, NotFound
-import pymongo.errors
 
 from pydatalab.config import CONFIG
 from pydatalab.models.people import Group, Person
 from pydatalab.mongo import flask_mongo
 from pydatalab.permissions import admin_only
-from pydatalab.validation import validation_message
 
 
 def check_manager_cycle(user_id: ObjectId, new_manager_id: ObjectId) -> bool:
@@ -381,7 +381,7 @@ def create_group():
     try:
         group = Group(**group_json)
     except Exception as e:
-        raise BadRequest(f"Invalid new group data: {validation_message(e)}")
+        raise BadRequest(f"Invalid new group data: {exception_message(e)}")
 
     bad_managers = [
         m for m in group_json["managers"] if not flask_mongo.db.users.find_one({"_id": ObjectId(m)})
@@ -451,7 +451,7 @@ def update_group(group_immutable_id: str):
         temp_group_data.pop("_id", None)
         Group(**temp_group_data)
     except Exception as e:
-        return jsonify({"status": "error", "message": f"Invalid group data: {validation_message(e)}"}), 400
+        return jsonify({"status": "error", "message": f"Invalid group data: {exception_message(e)}"}), 400
 
     try:
         result = flask_mongo.db.groups.update_one(
@@ -467,7 +467,7 @@ def update_group(group_immutable_id: str):
         return jsonify({"status": "success", "message": "Group updated successfully."}), 200
 
     except Exception as e:
-        return jsonify({"status": "error", "message": f"Failed to update group: {validation_message(e)}"}), 500
+        return jsonify({"status": "error", "message": f"Failed to update group: {exception_message(e)}"}), 500
 
 
 @ADMIN.route("/groups/<group_immutable_id>", methods=["PUT"])

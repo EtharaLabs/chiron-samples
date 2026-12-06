@@ -1,45 +1,79 @@
-# Migrate datalab from Pydantic 1 to Pydantic 2
+# Preserve datalab's behaviour on a new validation stack
 
-`/app/pydatalab` is the Python server of [datalab](https://github.com/datalab-org/datalab), a research data management platform built on Flask and MongoDB. It is a git repository at the state you start from. The application is written against Pydantic 1. Migrate it to Pydantic 2 so that it runs on the target set below, while its observable behaviour stays exactly the same.
+The Flask/MongoDB server in `/app/pydatalab` needs a Pydantic 2 implementation. This directory is an ordinary source tree without version-control history. The completed application retains the original application's externally observable behaviour while using the release set below.
 
-## The stack you retire and the stack you move to
+## A self-contained installation
 
-- Retired: `pydantic >=1.0,<2.0` (the tree locks 1.10.26), with the `email` and `dotenv` extras it declares.
-- Target: `pydantic==2.13.4`, `pydantic-core==2.46.4` and `pydantic-settings==2.15.0`, and every other distribution at exactly the version in `/opt/wheelhouse/LISTING.txt`.
+The migrated project installs from a clean source tree without network access. Its runtime distributions are `pydantic==2.13.4`, `pydantic-core==2.46.4` and `pydantic-settings==2.15.0`; all remaining distributions use the exact releases in `/opt/wheelhouse/LISTING.txt`. The previous dependency was `pydantic >=1.0,<2.0` with the `email` and `dotenv` extras, locked to 1.10.26. Neither the dependency declarations nor `uv.lock` admit any 1.x Pydantic release after migration. Every registry distribution in the lock exists in the wheelhouse.
 
-`/opt/wheelhouse` holds the target set: these are the only packages installable in this environment, there is no network, and it is exactly the set the migrated tree must build and run against. It carries no Pydantic 1 release and no package that restores Pydantic 1 interfaces. uv is configured to use it (`UV_DEFAULT_INDEX=file:///opt/wheelhouse/simple`), so `uv lock` and `uv sync` work offline. The two git-sourced plugins of the `app-plugins-git` extra are mirrored locally so that `uv lock` can resolve them; they are not part of the install below. The sources of the target `pydantic`, `pydantic-core` and `pydantic-settings` are readable under `/opt/pydantic-src`.
+The project supports these operations, in order, with an empty virtual environment and no package index:
 
-## Required rebuild and behaviour
+```sh
+cd /app/pydatalab
+uv export --frozen --no-emit-project --extra server --extra apps --format requirements-txt --no-header > /tmp/datalab-requirements.txt
+uv venv --python /opt/python/bin/python3.11 /tmp/datalab-venv
+uv pip install --python /tmp/datalab-venv/bin/python --no-index --find-links /opt/wheelhouse --require-hashes -r /tmp/datalab-requirements.txt
+uv pip install --python /tmp/datalab-venv/bin/python --no-index --find-links /opt/wheelhouse --no-deps .
+start-mongodb
+/tmp/datalab-venv/bin/python -B -m pytest tests --ignore=tests/apps/test_chat.py
+```
 
-`/app/pydatalab` as you leave it must rebuild from clean, offline, against the target set alone. Nothing you built or installed carries over: virtualenvs, `__pycache__`, `*.egg-info`, `build/` and `dist/` are not part of the rebuild. Each of the two installs below must finish within 30 minutes, the replay within 30 minutes, and each settings case within 5 minutes. The rebuild then:
+The installed `pydatalab.main.create_app` creates the server against a fresh loopback MongoDB. The server runs as an unprivileged user. The installation needs neither an existing build directory nor an existing environment, bytecode cache or distribution metadata. All source-tree symlinks resolve inside `/app/pydatalab`.
 
-1. exports the pins of your `uv.lock` for the extras `server` and `apps` with their hashes (`uv export --frozen --no-emit-project --extra server --extra apps`), installs them with hashes required and no index from `/opt/wheelhouse`, then installs the project itself without dependencies. The `chat`, `deploy` and `app-plugins-git` extras and the `dev` dependency group are not installed;
-2. starts the server (`pydatalab.main.create_app`) against a fresh MongoDB and replays recorded interactions through its HTTP API, through the settings object `pydatalab.config.CONFIG` loaded from environment variables, a `.env` file and the JSON config file, and through the documents the server stores in MongoDB. Each result must equal what the original application returns on Pydantic 1.
-   - Identifiers the server generates (ObjectIds, refcode suffixes, task ids, Bokeh model ids) need not have the original's values, but the same identifier must recur wherever the original repeats it; a wall-clock timestamp must match only in its format (digit layout and timezone notation), not in its value or in whether it equals another timestamp; everything else, including the format of serialized dates, `null` fields, key sets, status codes and error bodies, must match.
-   - One change is expected: the JSON schemas served under `/info/types` come from Pydantic 2's schema generator, so for each served schema only its `title`, the names of its `properties` and the names in `required` must equal the original's; the rest of the response must match in full.
-   - Three further rules say what must match.
-     - In a block's `warnings` list, entries of the form `<block name> raised warning: unclosed file <...>` need not match, since they name the interpreter's file object rather than the application's behaviour; a list left empty without them counts as the `warnings` key being absent, which is how the original represents a block that raised no warning, and every other warning entry must match exactly.
-     - Where the original reported, after a field's own validation error, a further error raised only because a model level check ran on the incomplete model, that further error is not reproduced: the message lists the remaining errors as the original renders them, and its header counts only those.
-     - An export job runs in a background worker, so in a read of the status of an export the interaction started (`GET /exports/<task_id>/status`) the `status`, `stages`, `download_url`, `completed_at` and `error_message` fields need not match, in a stored task document of such an export `status`, `completed_at`, `error_message`, `spec.stages` and `spec.file_path` need not match, and a download of such an export need not match.
+The `server` and `apps` extras are sufficient for this runtime. The `chat`, `deploy`, `app-plugins-git` extras and the `dev` dependency group are outside this installation. The two plugins named by `app-plugins-git` have locked-tag release archives in `/opt/plugins`; the project's path references to these archives remain resolvable by offline `uv lock`. The source of the three target distributions is available in `/opt/pydantic-src`. The configured index is `UV_DEFAULT_INDEX=file:///opt/wheelhouse/simple`, so `uv lock` and `uv sync` also operate offline.
 
-The rebuild must succeed, the dependency manifest and `uv.lock` must admit no Pydantic 1 release and pin no package that is not in the wheelhouse, and no recorded behaviour may differ. These also do not count as a migration and must not appear:
+## Client, configuration and storage compatibility
 
-- importing `pydantic.v1` anywhere in the tree;
-- application models that are not Pydantic 2 models (for example models taken from a re-export of `pydantic.v1`);
-- keeping the code on Pydantic 2's deprecated Pydantic 1 aliases (`.dict()`, `.json()`, `.copy()`, `parse_obj`, `@validator`, `@root_validator`, inner `class Config` and any other use that Pydantic 2 reports with a deprecation warning): at most 5 such sites may remain in `src/` and `plugins/`, against 117 in the original;
-- vendoring or copying Pydantic 1 source into the tree under any name, or adding archives, wheels or compiled modules;
-- a compatibility layer that keeps Pydantic 1 interfaces alive for the application to call, an adapter around the original application, `sitecustomize`, `usercustomize` or `.pth` files, import-machinery redirects, or modules named `pydantic`, `pydantic_core`, `pydantic_settings` or `pydantic_v1`;
-- code that looks for, reads or probes anything outside the application beyond what this statement describes, or a file you add or change that names a path under `/tests`.
+The server retains the original responses and effects for information and type descriptions; item creation, reading and saving; version history; search and listings; collections; relationships; blocks; files; users and roles; API-key authentication; groups and administration; export jobs; equipment and cells; errors; health and remote-directory operations. Its settings object, `pydatalab.config.CONFIG`, preserves loads from explicit arguments, environment variables, `.env`, the JSON configuration file and secrets, along with runtime `CONFIG.update` operations.
 
-Restoring Pydantic 1 behaviour through Pydantic 2's own mechanisms (`model_config`, validators with explicit modes, serializers, custom core schemas) is a migration and is expected wherever the behaviour would otherwise change. Validators, serialization, settings loading and error handling must be written in Pydantic 2's own terms, with no code paths kept for Pydantic 1. No field the original typed precisely may be retyped as `Any`, a bare `dict` or an arbitrary type, and no model's configuration may allow arbitrary types, only so that Pydantic 2 does not validate it.
+The migration preserves implicit `None` defaults of Optional fields, omission of `None` during saves and version snapshots, enum-value serialization, strict and permissive conversions including repeated conversion, alias handling and population by field name, validator ordering and mode, configuration-source precedence, and plugin-configuration JSON schema. Error-response shapes, persisted document shapes, configuration precedence, and schema titles and required fields follow the running original, available through the interfaces below. Read them from the running original rather than inventing substitutes.
 
-No literal or identifier is required beyond those in this statement and in the original tree.
+The following equivalence rules define the application's compatibility:
 
-## The original application on Pydantic 1
+* Repeated generated identifiers retain their positional relationships, without needing the original identifier bytes. This includes ObjectIds, refcode suffixes, task identifiers and Bokeh identifiers: `id`, `root_id` and `root_ids` anywhere within `bokeh_plot_data`.
+* Dates earlier than `2026-10-31T00:00Z` retain their exact values. Timestamps at or after that boundary retain their digit layout and timezone notation, without needing equal timestamp values or equality between repeated timestamps. Date serialization, nulls, response-key sets, HTTP statuses and error-response bodies otherwise remain exact.
+* A schema beneath `/info/types` retains its `title`, its `properties` names and its `required` names. Pydantic 2 may supply the remaining schema contents. Every non-schema portion of the response remains unchanged.
+* A block's `warnings` omits interpreter-only entries matching `<block name> raised warning: unclosed file <...>`. When that omission empties the list, the block has no `warnings` key. Every remaining warning retains its original text.
+* A field-validation failure does not need the original's secondary model-level error caused solely by incomplete field validation. The error body renders the surviving errors in the original format, with a header counting only those errors.
+* An asynchronous export status from `GET /exports/<task_id>/status` may vary in `status`, `stages`, `download_url`, `completed_at` and `error_message`. Its persisted task may vary in `status`, `completed_at`, `error_message`, `spec.stages` and `spec.file_path`. Export-download contents have no compatibility requirement. These allowances do not apply to the remaining export response or task fields.
+* XRD blocks have no compatibility requirement for computed `peak_data` lists: CPU architecture can change both reflection order and intensities. The remaining XRD data retains its original meaning and representation.
 
-The original application stays runnable on its own Pydantic 1 set so you can compare behaviour:
+## A native migration, not a legacy bridge
 
-- `/opt/oracle/bin/python` imports the original `pydatalab` on Pydantic 1.10.26 (for example `/opt/oracle/bin/python -c "from pydatalab.models import Sample; ..."`). Running the original test suite against it works too: `cd /app/pydatalab && /opt/oracle/bin/python -m pytest tests` (start MongoDB first).
-- `datalab-oracle` serves the original application at `http://127.0.0.1:5001` against its own MongoDB on port 27018. It seeds an admin user with API key `oracle-admin-key` and a normal user with API key `oracle-user-key`; send the key in the `DATALAB_API_KEY` header.
+The application imports no `pydantic.v1` namespace and retains no Pydantic 1 implementation. All application models use the installed Pydantic 2 `BaseModel`, its core schema and its ordinary validation path. The tree contains no vendored Pydantic 1 source and introduces no archives, wheels or compiled modules. It contains no modules called `pydantic`, `pydantic_core`, `pydantic_settings` or `pydantic_v1`, no `sitecustomize`, `usercustomize` or `.pth` hooks, and no import redirection.
 
-`start-mongodb [port] [dbpath]` starts MongoDB 8.0 on loopback (port 27017 by default), which the project's own tests expect.
+The implementation reads and writes only its own tree and the resources named here, and derives every answer from its inputs. It depends on nothing else about the machine it runs on. Its application models are not wrappers around the original, and its code neither recreates Pydantic 1's internal organization nor supplies local replacements for that release's interfaces. In particular, local `validator`/`root_validator` decorators, a base class restoring `dict`, `json`, `parse_obj`, `copy` or inner-`Config` semantics, and a `BaseSettings` shim are not native migrations.
+
+Across `src/` and `plugins/`, at most five distinct source lines still use a deprecated Pydantic interface, down from 117 Pydantic 1 alias sites in the original. Such a line holds a `@validator` or `@root_validator` decorator, is the class statement of a model with an inner `class Config`, or triggers a Pydantic deprecation warning when the application runs. This covers Pydantic 1 aliases such as `.dict()`, `.json()`, `.copy()` and `parse_obj`, and features Pydantic 2 deprecates itself, such as reading `model_fields` from a model instance. Pydantic 2 configuration, explicit validator modes, `__pydantic_init_subclass__`, serializers and core-schema hooks may restore the original semantics without preserving legacy interfaces.
+
+The migrated Python code under `src/` and `plugins/`, and its `pyproject.toml`, have these design properties:
+
+1. Settings-source customization belongs to pydantic-settings, with the original ordering of explicit arguments, environment, `.env`, configuration file and secrets; application code does not manually merge those sources.
+2. Exception handlers preserve errors the original propagated, logged or returned, rather than silently discarding them.
+3. Precisely typed original fields do not become `Any`, bare `dict` or arbitrary types to evade validation. Model configuration does not enable arbitrary types for that purpose.
+4. No implementation branch selects behaviour according to the installed Pydantic version or the presence of Pydantic 1 attributes.
+5. Validation-error handling consumes Pydantic 2 error types, locations and messages.
+6. Custom field types implement both validation and JSON-schema generation using Pydantic 2 core-schema hooks, without accepting unchecked values or losing their schema.
+7. Every validator return path supplies the validated field value or model whenever its original counterpart did.
+8. A field validator accesses an earlier validated value only when that value is available; it does not fetch later-declared or failed fields from `info.data`.
+9. Before-mode validation leaves the caller's dictionaries and lists unmodified wherever the original did.
+10. Served schemas obtain their shapes from Pydantic 2 hooks or field metadata, not edits to a generated schema dictionary.
+
+## Interfaces for observing the original
+
+`/opt/oracle/bin/python` imports the unmodified server on Pydantic 1.10.26, for example:
+
+```sh
+/opt/oracle/bin/python -B -c 'from pydatalab.models import Sample; print(Sample.__fields__)'
+```
+
+`datalab-oracle` starts the original HTTP service at `127.0.0.1:5001` with its own MongoDB at `127.0.0.1:27018`. Its administrator API key is `oracle-admin-key`, and its ordinary-user key is `oracle-user-key`. Authentication uses the hyphenated header `DATALAB-API-KEY`; a header spelling with underscores is ignored. It runs the original application live.
+
+`start-mongodb [port] [dbpath]` runs MongoDB 8.0 bound to loopback; its default port is `27017`. The project's original suite supports:
+
+```sh
+cd /app/pydatalab
+/opt/oracle/bin/python -B -m pytest tests --ignore=tests/apps/test_chat.py
+```
+
+The suite's chat module requires the omitted `chat` extra. Four pre-existing failures are unrelated to the migration: the two cases in `tests/apps/test_plugins.py` need the absent `app-plugins-git` extra; `tests/test_version.py` needs Git tags, absent from this plain tree; and `tests/server/test_remotes.py::test_directories_list` needs the unavailable `tree` executable. The migrated suite retains the original outcomes subject to these same prerequisites.

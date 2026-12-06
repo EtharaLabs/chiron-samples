@@ -1,12 +1,12 @@
-from enum import Enum
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
+from enum import Enum
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, model_validator, field_validator
 
 from pydatalab.models.entries import EntryReference
 from pydatalab.models.items import Item
 from pydatalab.models.utils import CellStatus, Constituent
-
 
 # from pydatalab.logger import LOGGER
 
@@ -38,15 +38,15 @@ class Cell(Item):
     cell_format: CellFormat | None = None
     """The form factor of the cell, e.g., coin, pouch, in situ or otherwise."""
 
-    cell_format_description: str | None = None
+    cell_format_description: DocumentString | None = None
     """Additional human-readable description of the cell form factor, e.g., 18650, AMPIX, CAMPIX"""
 
-    cell_preparation_description: str | None = None
+    cell_preparation_description: DocumentString | None = None
 
     characteristic_mass: float | None = None
     """The characteristic mass of the cell in milligrams. Can be used to normalize capacities."""
 
-    characteristic_chemical_formula: str | None = None
+    characteristic_chemical_formula: DocumentString | None = None
     """The chemical formula of the active material. Can be used to calculated molar mass in g/mol for normalizing capacities."""
 
     characteristic_molar_mass: float | None = Field(None, validate_default=True)
@@ -63,13 +63,12 @@ class Cell(Item):
     status: CellStatus = Field(default=CellStatus.ACTIVE)
     """The status of the cells, indicating its current state."""
 
-    @field_validator("characteristic_molar_mass", mode="before")
+    @field_validator('characteristic_molar_mass', mode='before')
     def set_molar_mass(cls, v, info):
-        values = info.data
         from periodictable import formula
 
         if not v:
-            chemical_formula = values.get("characteristic_chemical_formula")
+            chemical_formula = info.data.get("characteristic_chemical_formula")
 
             if chemical_formula:
                 try:

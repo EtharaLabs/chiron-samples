@@ -1,11 +1,12 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from pydantic import ConfigDict
+from pydantic import BaseModel
 
-from pydatalab.models.base import DataLabModel as BaseModel
 from pydatalab.models.blocks import DataBlockResponse
 
 
 class NMRMetadata(BaseModel):
-    nucleus: str
+    nucleus: DocumentString
     """The nucleus being observed in the NMR experiment (e.g., '1H', '13C', etc.)."""
 
     acquisition_parameters: dict | None = None
@@ -29,25 +30,25 @@ class NMRMetadata(BaseModel):
     recycle_delay: float | None = None
     """The recycle delay in seconds used during the NMR experiment."""
 
-    nscans: int | None = None
+    nscans: DocumentInt | None = None
     """The number of scans used during the NMR experiment."""
 
     CNST31: float | None = None
     """Bruker-specific constant (CNST31), typically the J-coupling constant in Hz used in experiments like DEPT or HSQC."""
 
-    processed_data_shape: tuple[int, ...] | None = None
+    processed_data_shape: tuple[DocumentInt, ...] | None = None
     """Tuple representing the shape of the processed NMR data array."""
 
-    probe_name: str | None = None
+    probe_name: DocumentString | None = None
     """Name of the probe used in the NMR experiment."""
 
-    pulse_program_name: str | None = None
+    pulse_program_name: DocumentString | None = None
     """Name of the pulse program used in the NMR experiment."""
 
-    title: str | None = None
+    title: DocumentString | None = None
     """Title or description of the NMR experiment."""
 
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(coerce_numbers_to_str=True, extra='forbid')
 
 
 class NMRModel(DataBlockResponse):

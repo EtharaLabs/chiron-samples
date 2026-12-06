@@ -1,3 +1,4 @@
+from pydatalab.validation_errors import exception_message
 """This module provides a convenience wrapper for loading all
 'app' blocks, which may or may not be available.
 
@@ -13,7 +14,7 @@ from pydatalab.blocks import COMMON_BLOCKS
 
 
 def _check_error(e):
-    if "circular" in str(e):
+    if "circular" in exception_message(e):
         raise ImportError(e) from e
 
 

@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 import os
 import warnings
 from pathlib import Path
@@ -13,7 +14,7 @@ from pydatalab.file_utils import get_file_info_by_id
 
 
 class FTIRBlock(DataBlock):
-    accepted_file_extensions: tuple[str, ...] = (".asp", ".txt")
+    accepted_file_extensions: tuple[DocumentString, ...] = ('.asp', '.txt')
     blocktype = "ftir"
     name = "FTIR"
     description = (

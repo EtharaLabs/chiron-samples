@@ -1,5 +1,7 @@
-from typing import Any
+from pydatalab.validation_errors import exception_message
+from pydatalab.serialization import json_fallback
 import json
+from typing import Any
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user
@@ -7,8 +9,10 @@ from werkzeug.exceptions import BadRequest
 
 from pydatalab.config import CONFIG
 from pydatalab.permissions import active_users_or_get_only
-from pydatalab.remote_filesystems import get_directory_structure, get_directory_structures
-from pydatalab.validation import validation_message
+from pydatalab.remote_filesystems import (
+    get_directory_structure,
+    get_directory_structures,
+)
 
 
 def _check_invalidate_cache(args: dict[str, str]) -> bool | None:
@@ -62,7 +66,7 @@ def list_remote_directories():
                 {
                     "status": "error",
                     "title": "Invalid Argument",
-                    "detail": validation_message(e),
+                    "detail": exception_message(e),
                 }
             ),
             400,
@@ -74,7 +78,7 @@ def list_remote_directories():
 
     response = {}
     response["meta"] = {}
-    response["meta"]["remotes"] = [json.loads(d.model_dump_json()) for d in CONFIG.REMOTE_FILESYSTEMS]
+    response["meta"]["remotes"] = [json.loads(d.model_dump_json(fallback=json_fallback, )) for d in CONFIG.REMOTE_FILESYSTEMS]
     if all_directory_structures:
         oldest_update = min(d["last_updated"] for d in all_directory_structures)
         response["meta"]["oldest_cache_update"] = oldest_update.isoformat()
@@ -111,7 +115,7 @@ def get_remote_directory(remote_id: str):
                 {
                     "status": "error",
                     "title": "Invalid Argument",
-                    "detail": validation_message(e),
+                    "detail": exception_message(e),
                 }
             ),
             400,
@@ -137,7 +141,7 @@ def get_remote_directory(remote_id: str):
 
     response: dict[str, Any] = {}
     response["meta"] = {}
-    response["meta"]["remote"] = json.loads(d.model_dump_json())
+    response["meta"]["remote"] = json.loads(d.model_dump_json(fallback=json_fallback, ))
     response["data"] = directory_structure
 
     return jsonify(response), 200

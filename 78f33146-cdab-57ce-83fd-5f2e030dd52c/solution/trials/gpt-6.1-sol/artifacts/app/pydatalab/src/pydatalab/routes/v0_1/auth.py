@@ -1,23 +1,24 @@
+from pydatalab.serialization import json_fallback
 """This module implements functionality for authenticating users
 via OAuth2 providers and JWT, and associating these identities
 with their local accounts.
 
 """
 
-from hashlib import sha512
 import datetime
 import json
 import os
 import re
 import secrets
+from hashlib import sha512
 
+import jwt
 from bson import ObjectId
 from flask import Blueprint, Response, g, jsonify, redirect, request
 from flask_dance.consumer import OAuth2ConsumerBlueprint, oauth_authorized
 from flask_login import current_user, login_user
 from flask_login.utils import LocalProxy
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound
-import jwt
 
 from pydatalab.config import CONFIG
 from pydatalab.errors import UserRegistrationForbidden
@@ -28,7 +29,6 @@ from pydatalab.models.people import AccountStatus, Identity, IdentityType, Perso
 from pydatalab.mongo import flask_mongo, insert_pydantic_model_fork_safe
 from pydatalab.permissions import ApiKey, authenticate, exclude_api_key
 from pydatalab.send_email import send_mail
-
 
 KEY_LENGTH: int = 32
 LINK_EXPIRATION: datetime.timedelta = datetime.timedelta(hours=1)
@@ -1058,7 +1058,7 @@ def redirect_to_ui(blueprint, token):  # pylint: disable=unused-argument
 def get_authenticated_user_info():
     """Returns metadata associated with the currently authenticated user."""
     if current_user.is_authenticated:
-        current_user_response = json.loads(current_user.person.model_dump_json())
+        current_user_response = json.loads(current_user.person.model_dump_json(fallback=json_fallback, ))
         current_user_response["role"] = current_user.role.value
         return jsonify(current_user_response), 200
     else:

@@ -1,3 +1,4 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 """This module implements functionality around the Flask-login manager,
 for retrieving the authenticated user for a session and their identities.
 
@@ -26,7 +27,7 @@ class LoginUser(UserMixin):
 
     """
 
-    id: str
+    id: DocumentString
     person: Person
     role: UserRole
 

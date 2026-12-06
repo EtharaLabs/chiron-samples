@@ -1,8 +1,8 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from pydantic import ConfigDict
-from pydantic import Field
+from pydantic import BaseModel, Field
 
-from pydatalab.models.base import DataLabModel as BaseModel
-from pydatalab.models.utils import PyObjectId
+from pydatalab.models.utils import JSON_ENCODERS, PyObjectId
 
 
 class DataBlockResponse(BaseModel):
@@ -13,22 +13,22 @@ class DataBlockResponse(BaseModel):
     where possible.
     """
 
-    blocktype: str
+    blocktype: DocumentString
     """The type of the block."""
 
-    block_id: str
+    block_id: DocumentString
     """A shorthand random ID for the block."""
 
-    item_id: str | None = None
+    item_id: DocumentString | None = None
     """The item that the block is attached to, if any."""
 
-    collection_id: str | None = None
+    collection_id: DocumentString | None = None
     """The collection that the block is attached to, if any."""
 
-    title: str | None = None
+    title: DocumentString | None = None
     """The title of the block, if any."""
 
-    freeform_comment: str | None = None
+    freeform_comment: DocumentString | None = None
     """A freeform comment for the block, if any."""
 
     file_id: PyObjectId | None = None
@@ -37,13 +37,13 @@ class DataBlockResponse(BaseModel):
     file_ids: list[PyObjectId] | None = None
     """A list of file IDs associated with the block, if any."""
 
-    errors: list[str] | None = None
+    errors: list[DocumentString] | None = None
     """Any errors that occurred during block processing."""
 
-    warnings: list[str] | None = None
+    warnings: list[DocumentString] | None = None
     """Any warnings that occurred during block processing."""
 
-    b64_encoded_image: dict[str, str] | None = Field(None, json_schema_extra={'datalab_exclude_from_db': True, 'datalab_exclude_from_load': True})
+    b64_encoded_image: dict[DocumentString, DocumentString] | None = Field(None, json_schema_extra={'datalab_exclude_from_db': True, 'datalab_exclude_from_load': True})
     """Any base64-encoded image data associated with the block, keyed by `file_id`."""
 
     bokeh_plot_data: dict | None = Field(None, json_schema_extra={'datalab_exclude_from_db': True, 'datalab_exclude_from_load': True})
@@ -59,4 +59,4 @@ class DataBlockResponse(BaseModel):
     """Any structured metadata associated with the block, for example,
     experimental acquisition parameters."""
 
-    model_config = ConfigDict(populate_by_name=True, extra='allow')
+    model_config = ConfigDict(coerce_numbers_to_str=True, populate_by_name=True, extra='allow')

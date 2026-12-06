@@ -1,14 +1,14 @@
 from __future__ import annotations
-
-from enum import Enum
+from pydatalab.validation_types import DocumentInt, DocumentString
 from typing import Literal
 
-from pydantic import EmailStr as PydanticEmailStr
-from pydantic import Field, field_validator
+from enum import Enum
+
 import bson
 import bson.errors
+from pydantic import ConfigDict, BaseModel, Field, field_validator
+from pydantic import EmailStr as PydanticEmailStr
 
-from pydatalab.models.base import DataLabModel as BaseModel
 from pydatalab.models.entries import Entry
 from pydatalab.models.utils import HumanReadableIdentifier, PyObjectId, UserRole
 
@@ -28,25 +28,25 @@ class Identity(BaseModel):
     and associated with a given user.
 
     """
+    model_config = ConfigDict(coerce_numbers_to_str=True)
 
     identity_type: IdentityType
     """The type or provider of the identity."""
 
-    identifier: str
+    identifier: DocumentString
     """The identifier for the identity, e.g., an email address, an ORCID, a GitHub user ID."""
 
-    name: str = Field(..., validate_default=True)
+    name: DocumentString
     """The name associated with the identity to be exposed in free-text searches over people, e.g., an institutional username, a GitHub username."""
 
     verified: bool = Field(False, validate_default=True)
     """Whether the identity has been verified (by some means, e.g., OAuth2 or email)"""
 
-    display_name: str | None = None
+    display_name: DocumentString | None = None
     """The user's display name associated with the identity, also to be exposed in free text searches."""
 
-    @field_validator("name", mode="before")
+    @field_validator('name', mode='before')
     def add_missing_name(cls, v, info):
-        values = info.data
         """If the identity is created without a free-text 'name', then
         for certain providers, populate this field so that it can appear
         in the free text index, e.g., an ORCID, or an institutional username
@@ -54,14 +54,14 @@ class Identity(BaseModel):
 
         """
         if v is None:
-            if values["identity_type"] == IdentityType.ORCID:
-                return values["identifier"]
-            if values["identity_type"] == IdentityType.EMAIL:
-                return values["identifier"].split("@")[0]
+            if info.data.get("identity_type") == IdentityType.ORCID and "identifier" in info.data:
+                return info.data["identifier"]
+            if info.data.get("identity_type") == IdentityType.EMAIL and "identifier" in info.data:
+                return info.data["identifier"].split("@")[0]
 
         return v
 
-    @field_validator("verified", mode="before")
+    @field_validator('verified', mode='before')
     def add_missing_verification(cls, v):
         """Fills in missing value for `verified` if not given."""
         if not v:
@@ -69,40 +69,30 @@ class Identity(BaseModel):
         return v
 
 
-class DisplayName(str):
-    """A nonempty display name, trimmed and limited to 150 characters."""
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source, handler):
-        from pydantic_core import core_schema
-        return core_schema.str_schema(strip_whitespace=True, min_length=1, max_length=150,
-                                      coerce_numbers_to_str=True)
+class DisplayName(HumanReadableIdentifier):
+    """A constrained string less than 150 characters long but with
+    non-empty content, intended to be entered by the user.
 
-    def __new__(cls, value):
-        from pydantic import TypeAdapter
-        return TypeAdapter(cls).validate_python(value)
+    """
+
+    max_length = 150
+    min_length = 1
+    strip_whitespace = True
+
+    regex = r".*"
 
 
 class EmailStr(PydanticEmailStr):
+    """A constrained string that represents a valid email address,
+    using pydantic's EmailStr type but with validators accesible outside
+    of models for partial validation.
+
+    """
+
     max_length = 1000
 
     def __new__(cls, value):
-        from pydantic import TypeAdapter
-        return TypeAdapter(cls).validate_python(value)
-
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source, handler):
-        from pydantic_core import core_schema, PydanticCustomError
-        schema = super().__get_pydantic_core_schema__(source, handler)
-        def check_email(value, validate):
-            try:
-                return validate(str(value) if isinstance(value, bool) else value)
-            except ValueError as exc:
-                from pydantic import ValidationError
-                if isinstance(exc, ValidationError) and all(e['type'] == 'string_type' for e in exc.errors()):
-                    raise
-                raise PydanticCustomError('email', 'value is not a valid email address') from exc
-        return core_schema.no_info_wrap_validator_function(check_email, schema)
-
+        return cls._validate(value)
 
 
 class AccountStatus(str, Enum):
@@ -136,13 +126,13 @@ class Group(Entry):
     display_name: DisplayName | None = Field(None)
     """The chosen display name for the group"""
 
-    description: str | None = Field(None)
+    description: DocumentString | None = Field(None)
     """A description of the group"""
 
-    managers: list[PyObjectId | dict] = Field(validate_default=True, default_factory=list)
+    managers: list[PyObjectId | dict] = Field(default_factory=list, validate_default=True)
     """A list of user IDs that can manage this group."""
 
-    @field_validator("members", mode="before")
+    @field_validator('members', mode='before')
     def cast_members_to_people(cls, v):
         """Casts members to list of people if not None."""
         if v is not None:
@@ -150,7 +140,7 @@ class Group(Entry):
 
         return v
 
-    @field_validator("managers", mode="before")
+    @field_validator('managers', mode='before')
     def cast_managers_to_people(cls, v):
         """Casts managers to list of people if not None."""
         if v and isinstance(v[0], dict):
@@ -178,7 +168,7 @@ class Person(Entry):
     contact_email: EmailStr | None = Field(None)
     """In the case of multiple *verified* email identities, this email will be used as the primary contact."""
 
-    gravatar_hash: str | None = Field(None)
+    gravatar_hash: DocumentString | None = Field(None)
     """MD5 hash used by the frontend to fetch a Gravatar avatar without exposing the raw email."""
 
     managers: list[PyObjectId] | None = Field(None, validate_default=True)
@@ -193,14 +183,14 @@ class Person(Entry):
     account_status: AccountStatus = Field(AccountStatus.UNVERIFIED)
     """The status of the user's account."""
 
-    @field_validator("type", mode="before")
+    @field_validator('type', mode='before')
     def add_missing_type(cls, v):
         """Fill in missing `type` field if not provided."""
         if v is None:
             v = "people"
         return v
 
-    @field_validator("type", mode="before")
+    @field_validator('type', mode='before')
     def set_default_type(cls, _):
         return "people"
 

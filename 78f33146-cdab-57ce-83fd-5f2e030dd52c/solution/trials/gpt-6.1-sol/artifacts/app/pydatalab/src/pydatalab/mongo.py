@@ -1,17 +1,16 @@
-from functools import lru_cache
-from typing import Any
 import atexit
 import hashlib
 import re
+from functools import lru_cache
+from typing import Any
 
-from flask_pymongo import PyMongo
-from pymongo.errors import ConnectionFailure
 import pymongo
+from flask_pymongo import PyMongo
+from pydantic import BaseModel
+from pymongo.errors import ConnectionFailure
 
 from pydatalab.logger import LOGGER
 from pydatalab.models import ITEM_MODELS
-from pydatalab.models.base import DataLabModel as BaseModel
-
 
 __all__ = (
     "flask_mongo",
@@ -39,11 +38,11 @@ ITEMS_FTS_FIELDS: set[str] = set().union(
     *(
         {
             f
-            for f, p in model.model_json_schema(by_alias=False)["properties"].items()
+            for f, schema in model.model_json_schema(by_alias=False)["properties"].items()
+            for p in schema.get("anyOf", [schema])
             if (
-                (p.get("type") == "string" or any(branch.get("type") == "string" for branch in p.get("anyOf", [])))
-                and p.get("format") not in ("date-time", "uuid")
-                and not any(branch.get("format") in ("date-time", "uuid") for branch in p.get("anyOf", []))
+                p.get("type") == "string"
+                and p.get("format", schema.get("format")) not in ("date-time", "uuid")
                 and f != "type"
             )
         }

@@ -1,4 +1,4 @@
-from pydatalab.models.base import DataLabModel as BaseModel
+from pydantic import BaseModel
 
 from pydatalab.models.cells import Cell
 from pydatalab.models.collections import Collection

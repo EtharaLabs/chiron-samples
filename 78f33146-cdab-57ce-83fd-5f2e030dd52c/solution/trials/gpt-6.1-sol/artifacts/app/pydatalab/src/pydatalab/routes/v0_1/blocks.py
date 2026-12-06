@@ -1,13 +1,14 @@
-from datetime import datetime, timedelta, timezone
+from pydatalab.validation_errors import exception_message
 import contextlib
 import json
 import traceback
 import uuid
+from datetime import datetime, timedelta, timezone
 
+import gridfs
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_user
 from werkzeug.exceptions import BadRequest, NotFound, NotImplemented
-import gridfs
 
 from pydatalab.apps import BLOCK_TYPES
 from pydatalab.blocks.base import DataBlock
@@ -18,8 +19,6 @@ from pydatalab.mongo import flask_mongo, get_database
 from pydatalab.permissions import active_users_or_get_only, get_default_permissions
 from pydatalab.scheduler import task_scheduler
 from pydatalab.utils import CustomJSONEncoder
-from pydatalab.validation import validation_message
-
 
 _app = None
 """Module-level reference to the Flask app, set once at blueprint registration.
@@ -120,7 +119,7 @@ def _process_block_async(
         except Exception as e:
             LOGGER.exception("Task %s: failed with error: %s", task_id, e)
             add_stage(
-                f"Error during processing: {validation_message(e)}",
+                f"Error during processing: {exception_message(e)}",
                 level="error",
                 traceback=traceback.format_exc(),
             )
@@ -129,7 +128,7 @@ def _process_block_async(
                 {
                     "$set": {
                         "status": TaskStatus.ERROR,
-                        "error_message": validation_message(e),
+                        "error_message": exception_message(e),
                         "completed_at": datetime.now(tz=timezone.utc),
                     }
                 },
@@ -196,7 +195,7 @@ def _cleanup_stale_tasks():
                     bucket.delete(grid_file._id)
                     deleted_files += 1
                 except Exception as e:
-                    LOGGER.error("Error deleting GridFS file for task %s: %s", task_id, validation_message(e))
+                    LOGGER.error("Error deleting GridFS file for task %s: %s", task_id, exception_message(e))
 
         # Delete the task documents
         result = flask_mongo.db.tasks.delete_many(

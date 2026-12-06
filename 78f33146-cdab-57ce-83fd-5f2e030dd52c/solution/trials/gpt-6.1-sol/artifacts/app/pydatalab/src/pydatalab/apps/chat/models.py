@@ -1,14 +1,14 @@
+from pydatalab.validation_types import DocumentInt, DocumentString
 from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel, ParrotFakeChatModel
 from langchain_openai import ChatOpenAI
-from pydantic import Field
-
-from pydatalab.models.base import DataLabModel as BaseModel
+from pydantic import ConfigDict, BaseModel, Field
 
 
 class ModelCard(BaseModel):
-    name: str
-    context_window: int
+    model_config = ConfigDict(coerce_numbers_to_str=True)
+    name: DocumentString
+    context_window: DocumentInt
     input_cost_usd_per_MTok: float
     output_cost_usd_per_MTok: float
     chat_client: type[BaseChatModel] | None = Field(None, exclude=True)
