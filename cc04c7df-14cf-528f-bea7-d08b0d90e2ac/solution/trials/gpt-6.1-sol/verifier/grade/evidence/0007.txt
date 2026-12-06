@@ -1,12 +1,16 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/RequestPojo.java (changed against State A) ===
-@@
-24  | 
-25  | package me.zodac.folding.api;
-26  | 
-   -| /**
-   -|  * Marker interface for POJOs are sent in a REST request to the service.
-   -|  */
-27 +| 
-28  | public interface RequestPojo {
-29  | 
-30  | }
+=== submission file: src/main/java/me/zodac/folding/db/postgres/gen/Indexes.java (added against State A) ===
+@@ lines 27-40 of 40
+27 +|     // -------------------------------------------------------------------------
+28 +|     // INDEX definitions
+29 +|     // -------------------------------------------------------------------------
+30 +| 
+31 +|     public static final Index INDEX_HARDWARE_ID = Internal.createIndex(DSL.name("index_hardware_id"), Hardware.HARDWARE, new OrderField[] { Hardware.HARDWARE.HARDWARE_ID }, false);
+32 +|     public static final Index INDEX_MONTHLY_RESULTS = Internal.createIndex(DSL.name("index_monthly_results"), MonthlyResults.MONTHLY_RESULTS, new OrderField[] { MonthlyResults.MONTHLY_RESULTS.UTC_TIMESTAMP }, false);
+33 +|     public static final Index INDEX_RETIRED_USER_STATS = Internal.createIndex(DSL.name("index_retired_user_stats"), RetiredUserStats.RETIRED_USER_STATS, new OrderField[] { RetiredUserStats.RETIRED_USER_STATS.RETIRED_USER_ID, RetiredUserStats.RETIRED_USER_STATS.UTC_TIMESTAMP }, false);
+34 +|     public static final Index INDEX_TEAM_ID = Internal.createIndex(DSL.name("index_team_id"), Teams.TEAMS, new OrderField[] { Teams.TEAMS.TEAM_ID }, false);
+35 +|     public static final Index INDEX_USER_ID = Internal.createIndex(DSL.name("index_user_id"), Users.USERS, new OrderField[] { Users.USERS.USER_ID }, false);
+36 +|     public static final Index INDEX_USER_INITIAL_STATS = Internal.createIndex(DSL.name("index_user_initial_stats"), UserInitialStats.USER_INITIAL_STATS, new OrderField[] { UserInitialStats.USER_INITIAL_STATS.USER_ID, UserInitialStats.USER_INITIAL_STATS.UTC_TIMESTAMP }, false);
+37 +|     public static final Index INDEX_USER_OFFSET_TC_STATS = Internal.createIndex(DSL.name("index_user_offset_tc_stats"), UserOffsetTcStats.USER_OFFSET_TC_STATS, new OrderField[] { UserOffsetTcStats.USER_OFFSET_TC_STATS.USER_ID, UserOffsetTcStats.USER_OFFSET_TC_STATS.UTC_TIMESTAMP }, false);
+38 +|     public static final Index INDEX_USER_TC_STATS_HOURLY = Internal.createIndex(DSL.name("index_user_tc_stats_hourly"), UserTcStatsHourly.USER_TC_STATS_HOURLY, new OrderField[] { UserTcStatsHourly.USER_TC_STATS_HOURLY.USER_ID, UserTcStatsHourly.USER_TC_STATS_HOURLY.UTC_TIMESTAMP }, false);
+39 +|     public static final Index INDEX_USER_TOTAL_STATS = Internal.createIndex(DSL.name("index_user_total_stats"), UserTotalStats.USER_TOTAL_STATS, new OrderField[] { UserTotalStats.USER_TOTAL_STATS.USER_ID, UserTotalStats.USER_TOTAL_STATS.UTC_TIMESTAMP }, false);
+40 +| }

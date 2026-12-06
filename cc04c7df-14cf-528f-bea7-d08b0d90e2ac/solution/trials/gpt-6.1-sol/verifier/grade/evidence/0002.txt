@@ -1,10 +1,27 @@
-=== submission file: ci/pmd-ruleset.xml (changed against State A) ===
-@@
-109  | 
-110  |     <rule ref="category/java/multithreading.xml">
-111  |         <!-- False positives in TeamCompetitionStatsEndpoint#getCategoryLeaderboard() -->
-   -|         <!-- No need for concurrency in a @RequestScoped EJB, certainly not for an internal function -->
-112 +|         <!-- No need for concurrency in an internal operation, certainly not for an internal function -->
-113  |         <exclude name="UseConcurrentHashMap"/>
-114  |     </rule>
-115  | 
+=== submission file: scripts/TestRunner.java (added against State A) ===
+1 +| import java.lang.reflect.*;
+2 +| import java.util.*;
+3 +| import org.junit.jupiter.api.*;
+4 +| /** Runs the repository's simple lifecycle-based tests without an unavailable Maven provider. */
+5 +| public class TestRunner {
+6 +|     static void call(Method m,Object instance) throws Throwable {
+7 +|         m.setAccessible(true);
+8 +|         try { m.invoke(Modifier.isStatic(m.getModifiers()) ? null : instance); }
+9 +|         catch (InvocationTargetException e) { throw e.getCause(); }
+10 +|     }
+11 +|     static void lifecycle(Class<?> cls,Object instance,Class<? extends java.lang.annotation.Annotation> annotation) throws Throwable {
+12 +|         for(Method m:cls.getDeclaredMethods()) if(m.isAnnotationPresent(annotation)) call(m,instance);
+13 +|     }
+14 +|     public static void main(String[] names) throws Throwable {
+15 +|         int count=0,failed=0;
+16 +|         for(String name:names) {
+17 +|             Class<?> cls=Class.forName(name);
+18 +|             Constructor<?> constructor=cls.getDeclaredConstructor(); constructor.setAccessible(true);
+19 +|             lifecycle(cls,null,BeforeAll.class);
+20 +|             List<Method> tests=new ArrayList<>();
+21 +|             for(Method m:cls.getDeclaredMethods()) if(m.isAnnotationPresent(Test.class)) tests.add(m);
+22 +|             tests.sort(Comparator.comparingInt(m -> m.isAnnotationPresent(Order.class) ? m.getAnnotation(Order.class).value() : Integer.MAX_VALUE));
+23 +|             for(Method m:tests) {
+24 +|                 Object instance=constructor.newInstance();
+25 +|                 try { lifecycle(cls,instance,BeforeEach.class); call(m,instance); count++; }
+26 +|                 catch(Throwable e) { failed++; System.err.println(name+"."+m.getName()+": "+e); e.printStackTrace(); }

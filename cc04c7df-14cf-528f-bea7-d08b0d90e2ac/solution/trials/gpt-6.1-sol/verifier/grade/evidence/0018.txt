@@ -1,15 +1,31 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/state/WriteRequired.java (changed against State A) ===
-@@
-30  | import java.lang.annotation.RetentionPolicy;
-31  | import java.lang.annotation.Target;
-32  | 
-   -| /**
-   -|  * Marker annotation defining a function that will perform {@link OperationType#WRITE} operations on the system.
-   -|  *
-   -|  * <p>
-   -|  * To be used to check against a {@link SystemState}.
-   -|  */
-33 +| 
-34  | @Documented
-35  | @Retention(RetentionPolicy.RUNTIME)
-36  | @Target(ElementType.METHOD)
+=== submission file: src/main/java/me/zodac/folding/web/WebConfiguration.java (added against State A) ===
+@@ lines 2-30 of 76
+2 +| import java.util.*;
+3 +| import javax.servlet.http.*;
+4 +| import org.springframework.context.annotation.*;
+5 +| import org.springframework.web.servlet.*;
+6 +| import org.springframework.web.method.HandlerMethod;
+7 +| import org.springframework.http.converter.*;
+8 +| import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+9 +| import com.fasterxml.jackson.databind.*;
+10 +| import me.zodac.folding.service.api.FoldingStatsCore;
+11 +| import me.zodac.folding.api.util.*;
+12 +| import me.zodac.folding.api.state.*;
+13 +| import me.zodac.folding.state.SystemStateManager;
+14 +| @Configuration
+15 +| public class WebConfiguration implements org.springframework.web.servlet.config.annotation.WebMvcConfigurer {
+16 +|     @Bean public org.springframework.boot.web.server.WebServerFactoryCustomizer<org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory> server() {
+17 +|         return factory -> {
+18 +|             factory.addContextCustomizers(context -> context.setIgnoreAnnotations(true));
+19 +|             factory.addConnectorCustomizers(connector -> {
+20 +|                 connector.setProperty("relaxedPathChars", "<>[\\]^`{|}");
+21 +|                 connector.setProperty("relaxedQueryChars", "<>[\\]^`{|}");
+22 +|                 connector.setProperty("encodedSolidusHandling", "decode");
+23 +|             });
+24 +|         };
+25 +|     }
+26 +|     @Bean public org.springframework.beans.factory.SmartInitializingSingleton bodyMediaMatching(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping mappings) {
+27 +|         return () -> mappings.getHandlerMethods().keySet().forEach(mapping -> {
+28 +|             if (!mapping.getConsumesCondition().isEmpty()) mapping.getConsumesCondition().setBodyRequired(true);
+29 +|         });
+30 +|     }

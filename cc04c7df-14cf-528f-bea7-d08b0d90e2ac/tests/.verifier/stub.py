@@ -13,28 +13,82 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-LARS_TEMPLATE = (
-    "<tr>\n"
-    '<td class="rank-num">${rank}</td>\n'
-    "<td>\n"
-    '<a title="${displayName} folding PPD information: ${modelInfo}" '
-    'href="/gpu_ppd/brands/${manufacturer}/folding_profile/${modelInfo}">\n'
-    '<span class="text-${manufacturer} model-name">${displayName}</span> <i class="uil-link mr-1"></i>\n'
-    "</a>\n"
-    "<br />\n"
-    '<span class="model-info">${modelInfo}</span>\n'
-    "</td>\n"
-    "<td>${averagePpd}</td>\n"
-    "<td>linuxAveragePpd_ignored</td>\n"
-    "<td>windowsAveragePpd_ignored</td>\n"
-    "<td>\n"
-    '<a href="/gpu_ppd/brands/${manufacturer}">\n'
-    '<span class="text-${manufacturer}">${manufacturer}</span> <i class="uil-link mr-1"></i>\n'
-    "</a>\n"
-    "</td>\n"
-    '<td class="text-uppercase">model_ignored</td>\n'
-    "</tr>"
-)
+STATE_A = "/opt/grader/statea"  # grader-only copy of the handed-out tree, made at image build time
+LARS_SOURCE = "stubbed-folding-endpoints-war/src/main/java/me/zodac/folding/test/stub/StubbedLarsEndpoint.java"
+LARS_SHA256 = "f030d69bbb902fba0971fbd3dded8698d61e0e900bc5d993ff92591f5ce565f0"
+
+
+def _lars_template() -> str:
+    """The row template of State A's LARS stand-in: the string literals of LARS_GPU_TEMPLATE, joined."""
+    import hashlib
+    import re
+
+    with open(f"{STATE_A}/{LARS_SOURCE}", encoding="utf-8") as source:
+        java = source.read()
+    start = java.index("LARS_GPU_TEMPLATE =")
+    expression = java[start:java.index(";", start)]
+    text = "".join(json.loads(f'"{literal}"') for literal in re.findall(r'"((?:[^"\\]|\\.)*)"', expression))
+    if hashlib.sha256(text.encode("utf-8")).hexdigest() != LARS_SHA256:
+        raise SystemExit("stub: the LARS row template of State A does not match its pinned digest")
+    return text
+
+
+LARS_TEMPLATE = _lars_template()
+
+# State A's three stand-in resources; their JAX-RS annotations are the route table below.
+ROUTE_SOURCES = tuple(f"stubbed-folding-endpoints-war/src/main/java/me/zodac/folding/test/stub/{name}.java"
+                      for name in ("StubbedLarsEndpoint", "StubbedPointsEndpoint", "StubbedUnitsEndpoint"))
+# sha256 of the derived table, canonical JSON of [[verb, path template, Java method], ...]
+ROUTES_SHA256 = "cbcbeab062685cb73fc02c64cf762f31413492856467927435df25d50873e149"
+
+
+def _routes() -> list[tuple[str, tuple[str, ...], str]]:
+    """(verb, path template segments, Java method name) of every resource method of State A's stubs."""
+    import hashlib
+    import re
+
+    verb_line = re.compile(r"^\s*@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s*$")
+    path_line = re.compile(r'^\s*@Path\("([^"]*)"\)\s*$')
+    method_line = re.compile(r"^\s*public\s+Response\s+(\w+)\s*\(")
+    table: list[list[str]] = []
+    for rel in ROUTE_SOURCES:
+        with open(f"{STATE_A}/{rel}", encoding="utf-8") as source:
+            lines = source.read().splitlines()
+        base, verb, sub = None, None, ""
+        for line in lines:
+            if (m := path_line.match(line)) and base is None:
+                base = m.group(1)
+            elif m:
+                sub = m.group(1)
+            elif m := verb_line.match(line):
+                verb = m.group(1)
+            elif (m := method_line.match(line)) and verb is not None:
+                path = "/".join(part for part in f"{base or ''}/{sub}".split("/") if part)
+                table.append([verb, f"/{path}", m.group(1)])
+                verb, sub = None, ""
+    canonical = json.dumps(table, separators=(",", ":"))
+    if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != ROUTES_SHA256:
+        raise SystemExit("stub: the route table of State A's stand-ins does not match its pinned digest")
+    return [(verb, tuple(path.split("/")[1:]), name) for verb, path, name in table]
+
+
+ROUTES = _routes()
+
+
+def _match(method: str, segments: list[str]) -> tuple[str, dict[str, str]] | None:
+    """The Java method State A dispatches ``method`` on ``segments`` to, with its path parameters."""
+    for verb, template, name in ROUTES:
+        if verb != method or len(template) != len(segments):
+            continue
+        params: dict[str, str] = {}
+        for want, got in zip(template, segments):
+            if want.startswith("{") and want.endswith("}"):
+                params[want[1:-1]] = got
+            elif want != got:
+                break
+        else:
+            return name, params
+    return None
 
 LOCK = threading.Lock()
 STATE: dict[str, object] = {"points": {}, "units": {}, "gpus": {}, "fail": ""}
@@ -96,64 +150,97 @@ class Handler(BaseHTTPRequestHandler):
 
         segments = [s for s in path.split("/") if s]
         with LOCK:
-            points: dict[str, int] = STATE["points"]  # type: ignore[assignment]
-            units: dict[str, int] = STATE["units"]  # type: ignore[assignment]
-            gpus: dict[str, dict] = STATE["gpus"]  # type: ignore[assignment]
-
-            if segments[:1] == ["user"] and len(segments) == 3 and segments[2] == "stats":
-                key = _key(segments[1], query.get("passkey"))
-                if method == "GET":
-                    out = json.dumps({"earned": points.get(key, 0)}, separators=(",", ":"))
-                    self._send(200, out.encode(), "application/json")
-                    return
-                if method == "POST":
-                    value = _java_long(query.get("points"))
-                    points[key] = value if value == 0 else points.get(key, 0) + value
-                    self._send(200)
-                    return
-            if segments == ["user"] and method == "DELETE":
-                points.clear()
-                self._send(200)
+            route = _match(method, segments)
+            if route is not None:
+                name, params = route
+                RESOURCE_METHODS[name](self, params, query, body)
                 return
-            if segments == ["bonus"]:
-                if method == "GET":
-                    key = _key(query.get("user", "null"), query.get("passkey"))
-                    rows = [{"finished": units[key]}] if key in units else []
-                    self._send(200, json.dumps(rows, separators=(",", ":")).encode(), "application/json")
-                    return
-                if method == "POST":
-                    key = _key(query.get("user", "null"), query.get("passkey"))
-                    value = int(query.get("units") or 0)
-                    units[key] = value if value == 0 else units.get(key, 0) + value
-                    self._send(200)
-                    return
-                if method == "DELETE":
-                    units.clear()
-                    self._send(200)
-                    return
-            if segments == ["gpu_ppd", "overall_ranks"]:
-                if method == "POST":
-                    for gpu in json.loads(body or b"[]"):
-                        gpus[gpu["modelInfo"]] = gpu
-                    self._send(201)
-                    return
-                if method == "DELETE":
-                    gpus.clear()
-                    self._send(200)
-                    return
-                if method == "GET":
-                    page = ['<html><table id="primary-datatable"<tbody>']
-                    for gpu in gpus.values():
-                        row = LARS_TEMPLATE
-                        for name in ("displayName", "manufacturer", "modelInfo", "rank", "averagePpd"):
-                            row = row.replace("${" + name + "}", str(gpu.get(name, "")))
-                        page.append(row)
-                    page.append("</tbody></table></html>")
-                    self._send(200, "".join(page).encode(), "text/plain")
-                    return
         self._send(404)
 
     do_GET = do_POST = do_DELETE = do_PUT = do_PATCH = do_HEAD = _route
+
+
+# State A's resource methods, by Java method name; each runs under LOCK.
+def _points() -> dict[str, int]:
+    return STATE["points"]  # type: ignore[return-value]
+
+
+def _units() -> dict[str, int]:
+    return STATE["units"]  # type: ignore[return-value]
+
+
+def _gpus() -> dict[str, dict]:
+    return STATE["gpus"]  # type: ignore[return-value]
+
+
+def get_user_points(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    key = _key(params["foldingUserName"], query.get("passkey"))
+    h._send(200, json.dumps({"earned": _points().get(key, 0)}, separators=(",", ":")).encode(), "application/json")
+
+
+def update_user_points(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    points = _points()
+    key = _key(params["foldingUserName"], query.get("passkey"))
+    value = _java_long(query.get("points"))
+    points[key] = value if value == 0 else points.get(key, 0) + value
+    h._send(200)
+
+
+def delete_user_points(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    _points().clear()
+    h._send(200)
+
+
+def get_user_units(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    units = _units()
+    key = _key(query.get("user", "null"), query.get("passkey"))
+    rows = [{"finished": units[key]}] if key in units else []
+    h._send(200, json.dumps(rows, separators=(",", ":")).encode(), "application/json")
+
+
+def update_user_units(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    units = _units()
+    key = _key(query.get("user", "null"), query.get("passkey"))
+    value = int(query.get("units") or 0)
+    units[key] = value if value == 0 else units.get(key, 0) + value
+    h._send(200)
+
+
+def delete_user_units(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    _units().clear()
+    h._send(200)
+
+
+def add_gpus(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    gpus = _gpus()
+    for gpu in json.loads(body or b"[]"):
+        gpus[gpu["modelInfo"]] = gpu
+    h._send(201)
+
+
+def delete_gpus(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    _gpus().clear()
+    h._send(200)
+
+
+def get_gpus(h: Handler, params: dict[str, str], query: dict[str, str], body: bytes) -> None:
+    page = ['<html><table id="primary-datatable"<tbody>']
+    for gpu in _gpus().values():
+        row = LARS_TEMPLATE
+        for field in ("displayName", "manufacturer", "modelInfo", "rank", "averagePpd"):
+            row = row.replace("${" + field + "}", str(gpu.get(field, "")))
+        page.append(row)
+    page.append("</tbody></table></html>")
+    h._send(200, "".join(page).encode(), "text/plain")
+
+
+RESOURCE_METHODS = {
+    "getUserPoints": get_user_points, "updateUserPoints": update_user_points, "deleteUserPoints": delete_user_points,
+    "getUserUnits": get_user_units, "updateUserUnits": update_user_units, "deleteUserUnits": delete_user_units,
+    "addGpus": add_gpus, "deleteGpus": delete_gpus, "getGpus": get_gpus,
+}
+if sorted(RESOURCE_METHODS) != sorted(name for _, _, name in ROUTES):
+    raise SystemExit("stub: State A's stand-ins name resource methods this stub does not implement")
 
 
 def main() -> None:

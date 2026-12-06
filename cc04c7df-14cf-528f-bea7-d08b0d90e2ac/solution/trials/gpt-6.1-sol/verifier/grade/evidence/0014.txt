@@ -1,23 +1,31 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/state/OperationType.java (changed against State A) ===
-@@
-24  | 
-25  | package me.zodac.folding.api.state;
-26  | 
-   -| /**
-   -|  * Simple ENUM defining the types of executions that can be performed on the system by a {@link SystemState}.
-   -|  */
-27 +| 
-28  | public enum OperationType {
-29  | 
-   -|     /**
-   -|      * The system can perform <b>READ</b> operations.
-   -|      */
-30 +|     
-31  |     READ,
-32  | 
-   -|     /**
-   -|      * The system can perform <b>WRITE</b> operations.
-   -|      */
-33 +|     
-34  |     WRITE
-35  | }
+=== submission file: src/main/java/me/zodac/folding/service/tc/scheduled/StatsScheduler.java (added against State A) ===
+@@ lines 27-35 of 128
+27 +| import static java.lang.Boolean.parseBoolean;
+28 +| 
+29 +| import java.util.Collection;
+30 +| import me.zodac.folding.api.state.ParsingState;
+31 +| import me.zodac.folding.api.state.SystemState;
+32 +| import me.zodac.folding.api.tc.Team;
+33 +| import me.zodac.folding.api.tc.User;
+34 +| import me.zodac.folding.api.util.EnvironmentVariableUtils;
+35 +| import me.zodac.folding.api.util.ProcessingType;
+@@ lines 43-61 of 128
+43 +| 
+44 +| @org.springframework.stereotype.Service
+45 +| public class StatsScheduler {
+46 +| 
+47 +|     private static final Logger LOGGER = LogManager.getLogger();
+48 +|     private static final boolean IS_STATS_SCHEDULED_PARSING_ENABLED =
+49 +|         parseBoolean(EnvironmentVariableUtils.getOrDefault("ENABLE_STATS_SCHEDULED_PARSING", "false"));
+50 +| 
+51 +|     // Default is to run every hour at 55 minutes past the hour
+52 +|     private static final String STATS_PARSING_SCHEDULE_HOUR = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_HOUR", "*");
+53 +|     private static final String STATS_PARSING_SCHEDULE_MINUTE = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_MINUTE", "55");
+54 +|     private static final String STATS_PARSING_SCHEDULE_SECOND = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_SECOND", "0");
+55 +|     private static final String STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH =
+56 +|         EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH", "3");
+57 +|     private static final String STATS_PARSING_SCHEDULE_LAST_DAY_OF_MONTH =
+58 +|         EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_LAST_DAY_OF_MONTH", "31");
+59 +| 
+60 +|     @org.springframework.beans.factory.annotation.Autowired
+61 +|     @org.springframework.context.annotation.Lazy

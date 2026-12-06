@@ -62,6 +62,6 @@ class InvalidUrlTest {
 
         assertThat(redirectLocation)
             .as("Expected redirect to go to home page: " + response.body() + ", " + response.headers())
-            .isEqualTo("http://frontend_dev");
+            .isEqualTo(System.getProperty("testRedirectUrl", "http://frontend.example"));
     }
 }

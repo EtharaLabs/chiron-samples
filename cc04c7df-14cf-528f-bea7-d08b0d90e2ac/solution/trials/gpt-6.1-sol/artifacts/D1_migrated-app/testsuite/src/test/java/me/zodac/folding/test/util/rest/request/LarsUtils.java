@@ -27,7 +27,7 @@ package me.zodac.folding.test.util.rest.request;
 import static me.zodac.folding.api.util.EncodingUtils.encodeBasicAuthentication;
 import static me.zodac.folding.test.util.TestAuthenticationData.ADMIN_USER;
 import static me.zodac.folding.test.util.TestConstants.FOLDING_URL;
-import static me.zodac.folding.test.util.TestConstants.TEST_STUB_URL;
+import static me.zodac.folding.test.util.TestConstants.TEST_SERVICE_URL;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -86,7 +86,7 @@ public final class LarsUtils {
     public static void addGpusToLarsDb(final LarsGpu... larsGpus) throws FoldingRestException {
         final HttpRequest request = HttpRequest.newBuilder()
             .POST(HttpRequest.BodyPublishers.ofString(RestUtilConstants.GSON.toJson(Set.of(larsGpus))))
-            .uri(URI.create(TEST_STUB_URL + "/gpu_ppd/overall_ranks"))
+            .uri(URI.create(TEST_SERVICE_URL + "/gpu_ppd/overall_ranks"))
             .header(RestHeader.CONTENT_TYPE.headerName(), ContentType.JSON.contentType())
             .build();
 
@@ -113,7 +113,7 @@ public final class LarsUtils {
     public static void deleteAllGpusFromLarsDb() throws FoldingRestException {
         final HttpRequest request = HttpRequest.newBuilder()
             .DELETE()
-            .uri(URI.create(TEST_STUB_URL + "/gpu_ppd/overall_ranks/"))
+            .uri(URI.create(TEST_SERVICE_URL + "/gpu_ppd/overall_ranks/"))
             .header(RestHeader.CONTENT_TYPE.headerName(), ContentType.JSON.contentType())
             .header(RestHeader.AUTHORIZATION.headerName(), encodeBasicAuthentication(ADMIN_USER.userName(), ADMIN_USER.password()))
             .build();

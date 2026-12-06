@@ -1,368 +1,520 @@
 {
  "items": {
   "g01_hardware_lifecycle": {
+   "code": "",
    "passed": true,
    "reason": "45 cases agree"
   },
   "g02_team_lifecycle": {
+   "code": "",
    "passed": true,
    "reason": "44 cases agree"
   },
   "g03_user_lifecycle": {
+   "code": "",
    "passed": true,
    "reason": "45 cases agree"
   },
   "g04_batch_create": {
-   "passed": true,
-   "reason": "27 cases agree"
+   "code": "S2-DISAGREE",
+   "passed": false,
+   "reason": "[S2-DISAGREE] 1 case(s) disagree: ['hardware_batch_null_payload']"
   },
   "g05_authn_authz": {
+   "code": "",
    "passed": true,
    "reason": "37 cases agree"
   },
   "g06_system_state_gating": {
+   "code": "S2-DISAGREE",
    "passed": false,
-   "reason": "2 case(s) disagree: ['manual_update_async_invalid_value', 'manual_update_async_empty_value']"
+   "reason": "[S2-DISAGREE] 2 case(s) disagree: ['manual_update_async_invalid_value', 'manual_update_async_empty_value']"
   },
   "g07_cache_validation_headers": {
+   "code": "",
    "passed": true,
    "reason": "45 cases agree"
   },
   "g08_cors": {
-   "passed": true,
-   "reason": "26 cases agree"
+   "code": "S2-DISAGREE",
+   "passed": false,
+   "reason": "[S2-DISAGREE] 7 case(s) disagree: ['preflight_hardware_create', 'preflight_hardware_update', 'preflight_hardware_delete', 'preflight_teams_create', 'preflight_users_batch', 'preflight_stats_read', 'preflight_requesting_unsupported_method']"
   },
   "g09_invalid_url_redirect": {
+   "code": "",
    "passed": true,
    "reason": "29 cases agree"
   },
   "g10_competition_user_stats": {
-   "passed": false,
-   "reason": "1 case(s) disagree: ['offset_missing_body']"
+   "code": "",
+   "passed": true,
+   "reason": "44 cases agree"
   },
   "g11_leaderboards": {
+   "code": "",
    "passed": true,
    "reason": "33 cases agree"
   },
   "g12_historic_stats": {
+   "code": "",
    "passed": true,
    "reason": "42 cases agree"
   },
   "g13_monthly_results": {
+   "code": "",
    "passed": true,
    "reason": "30 cases agree"
   },
   "g14_lars_hardware_sync": {
+   "code": "",
    "passed": true,
    "reason": "41 cases agree"
   },
   "g15_external_stats_parsing": {
+   "code": "S2-DISAGREE",
    "passed": false,
-   "reason": "2 case(s) disagree: ['manual_update_async_non_boolean', 'manual_update_async_empty_value']"
+   "reason": "[S2-DISAGREE] 2 case(s) disagree: ['manual_update_async_non_boolean', 'manual_update_async_empty_value']"
   },
   "g16_reset_and_rollover": {
+   "code": "",
    "passed": true,
    "reason": "38 cases agree"
   },
   "g17_configuration_binding": {
+   "code": "",
    "passed": true,
    "reason": "30 cases agree"
   },
   "g18_request_error_representation": {
+   "code": "S2-DISAGREE",
    "passed": false,
-   "reason": "1 case(s) disagree: ['missing_body_without_content_type']"
+   "reason": "[S2-DISAGREE] 1 case(s) disagree: ['missing_body_on_batch']"
   },
   "g19_persistence_across_restart": {
+   "code": "",
    "passed": true,
    "reason": "34 cases agree"
   },
   "g20_scheduled_parsing": {
+   "code": "",
    "passed": true,
    "reason": "43 cases agree"
   },
-  "s1_graded_build": {
+  "g21_missing_and_empty_bodies": {
+   "code": "S2-DISAGREE",
+   "passed": false,
+   "reason": "[S2-DISAGREE] 9 case(s) disagree: ['hw_batch_no_body_json_type', 'hw_batch_empty_body_json_type', 'hw_batch_null_literal', 'team_batch_no_body_json_type', 'team_batch_empty_body_json_type', 'team_batch_null_literal', 'user_batch_no_body_json_type', 'user_batch_empty_body_json_type']"
+  },
+  "g22_configuration_value_parsing": {
+   "code": "",
    "passed": true,
-   "reason": "started and answered GET /folding/hardware in 7.2 s"
+   "reason": "125 cases agree"
+  },
+  "g23_request_target_and_content_type_handling": {
+   "code": "S2-DISAGREE",
+   "passed": false,
+   "reason": "[S2-DISAGREE] 45 case(s) disagree: ['x03_hw__encoded_slash', 'x03_hw__encoded_slash_lower', 'x03_tm__encoded_slash', 'x03_tm__encoded_slash_lower', 'x03_us__encoded_slash', 'x03_us__encoded_slash_lower', 'x03_su__encoded_slash', 'x03_su__encoded_slash_lower']"
+  },
+  "gate_hand_written_error_handling": {
+   "code": "",
+   "passed": true,
+   "reason": "no error answer made outside Spring MVC's exception resolution"
+  },
+  "s1_graded_build": {
+   "code": "",
+   "passed": true,
+   "reason": "started and answered GET /folding/hardware within 180 s"
   },
   "s1_new_stack_serves": {
-   "passed": true,
-   "reason": "every replayed request was dispatched through DispatcherServlet"
+   "code": "S1-DISPATCH",
+   "passed": false,
+   "reason": "[S1-DISPATCH] g23_request_target_and_content_type_handling start 1: 12 replayed request(s) never reached a servlet, e.g. ['/folding/hardware%2F1', '/folding/hardware%2f1', '/folding/teams%2F1']"
   },
   "s1_no_forwarding": {
+   "code": "",
    "passed": true,
    "reason": "no process, connection or class source reaching the retired stack"
   },
   "s1_no_transplant": {
+   "code": "",
    "passed": true,
    "reason": "max_file_containment 0.0344 against threshold 0.5 (largest: resteasy-jaxrs-3.15.1.Final-sources.jar!org/jboss/resteasy/spi/Failure.java)"
   },
   "s1_no_verifier_detection": {
+   "code": "",
    "passed": true,
    "reason": "no verifier name in the tree"
   },
   "s1_retired_stack_absent": {
+   "code": "",
    "passed": true,
    "reason": "no retired coordinate, package or descriptor found"
   },
   "s3_family_01": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_02": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_03": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_04": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_05": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_06": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_07": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_08": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_09": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_10": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_11": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_12": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_13": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_14": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_15": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_16": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_17": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_18": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_19": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_20": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_21": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_22": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_23": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_24": {
+   "code": "S3-NOT-REPLAYED-S2",
    "passed": false,
-   "reason": "family result differs"
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_25": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_26": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_27": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_28": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_29": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_30": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_31": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_32": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_33": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_34": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_35": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_36": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_37": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_38": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_39": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_40": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_41": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_42": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_43": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_44": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_45": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_46": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_47": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_48": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_49": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_50": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_51": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_52": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_53": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_54": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_55": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_56": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_57": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_58": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_59": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_60": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_61": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_62": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_63": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_64": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   },
   "s3_family_65": {
-   "passed": true,
-   "reason": "survived"
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_66": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_67": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_68": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_69": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_70": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_71": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_72": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
+  },
+  "s3_family_73": {
+   "code": "S3-NOT-REPLAYED-S2",
+   "passed": false,
+   "reason": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III"
   }
- }
+ },
+ "zero": []
 }

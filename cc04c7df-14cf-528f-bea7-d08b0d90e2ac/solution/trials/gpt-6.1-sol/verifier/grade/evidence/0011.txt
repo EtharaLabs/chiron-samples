@@ -1,32 +1,71 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/exception/DatabaseConnectionException.java (changed against State A) ===
-@@
-24  | 
-25  | package me.zodac.folding.api.exception;
-26  | 
-   -| /**
-   -|  * {@link RuntimeException} used when an error occurs opening or closing a database connection.
-   -|  *
-   -|  * <p>
-   -|  * In general, I'm not a fan of {@link RuntimeException}s since I think they should be handled at some level, same as
-   -|  * a checked {@link Exception}. However, to keep method signatures clean for others who might be reading this codebase,
-   -|  * I'll live with it.
-   -|  *
-   -|  * <p>
-   -|  * It does mean we need to ensure that our boundaries (schedules EJBs, REST request handlers, etc.) are at least handling
-   -|  * generic {@link Exception}s, or even handling this one explicitly.
-   -|  */
-27 +| 
-28  | public class DatabaseConnectionException extends RuntimeException {
-29  | 
-30  |     private static final long serialVersionUID = 2662806281406745266L;
-31  | 
-   -|     /**
-   -|      * Constructor taking in an error message and a cause {@link Throwable}.
-   -|      *
-   -|      * @param message   the error message
-   -|      * @param throwable the cause {@link Throwable}
-   -|      */
-32 +|     
-33  |     public DatabaseConnectionException(final String message, final Throwable throwable) {
-34  |         super(message, throwable);
-35  |     }
+=== submission file: src/main/java/me/zodac/folding/rest/endpoint/UserEndpoint.java (added against State A) ===
+@@ lines 60-68 of 342
+60 +| 
+61 +| @org.springframework.web.bind.annotation.RestController
+62 +| public class UserEndpoint {
+63 +| 
+64 +|     private static final Logger LOGGER = LogManager.getLogger();
+65 +| 
+66 +|     @org.springframework.beans.factory.annotation.Autowired
+67 +|     private javax.servlet.http.HttpServletRequest uriContext;
+68 +| 
+@@ lines 74-82 of 342
+74 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users", method=org.springframework.web.bind.annotation.RequestMethod.POST, produces="application/json", consumes="application/json")
+75 +|     @WriteRequired
+76 +|     @me.zodac.folding.web.RequiredRoles("admin")
+77 +|     public org.springframework.http.ResponseEntity<String> create(@org.springframework.web.bind.annotation.RequestBody(required=false) final UserRequest userRequest) {
+78 +|         LOGGER.debug("POST request received to create user at '{}' with request: {}", uriContext::getRequestURL, () -> userRequest);
+79 +| 
+80 +|         final ValidationResult<User> validationResult = validateCreate(userRequest);
+81 +|         if (validationResult.isFailure()) {
+82 +|             return ValidationFailureResponseMapper.map(validationResult);
+@@ lines 101-109 of 342
+101 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users/batch", method=org.springframework.web.bind.annotation.RequestMethod.POST, produces="application/json", consumes="application/json")
+102 +|     @WriteRequired
+103 +|     @me.zodac.folding.web.RequiredRoles("admin")
+104 +|     public org.springframework.http.ResponseEntity<String> createBatchOf(@org.springframework.web.bind.annotation.RequestBody(required=false) final Collection<UserRequest> userRequests) {
+105 +|         LOGGER.debug("POST request received to create {} users at '{}' with request: {}", userRequests::size, uriContext::getRequestURL,
+106 +|             () -> userRequests);
+107 +| 
+108 +|         final Collection<User> validUsers = new ArrayList<>(userRequests.size() / 2);
+109 +|         final Collection<ValidationFailure> failedValidationResponses = new ArrayList<>(userRequests.size() / 2);
+@@ lines 157-165 of 342
+157 +|     
+158 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users", method=org.springframework.web.bind.annotation.RequestMethod.GET, produces="application/json")
+159 +|     @ReadRequired
+160 +|     public org.springframework.http.ResponseEntity<String> getAll(final org.springframework.web.context.request.ServletWebRequest request) {
+161 +|         LOGGER.debug("GET request received for all users at '{}'", uriContext::getRequestURL);
+162 +| 
+163 +|         try {
+164 +|             final Collection<User> elements = foldingStatsCore.getAllUsersWithoutPasskeys();
+165 +|             return cachedOk(elements, request, untilNextMonthUtc(ChronoUnit.SECONDS));
+@@ lines 172-180 of 342
+172 +|     
+173 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users/{userId}", method=org.springframework.web.bind.annotation.RequestMethod.GET, produces="application/json")
+174 +|     @ReadRequired
+175 +|     public org.springframework.http.ResponseEntity<String> getById(@org.springframework.web.bind.annotation.PathVariable("userId") final String userId, final org.springframework.web.context.request.ServletWebRequest request) {
+176 +|         LOGGER.debug("GET request for user received at '{}'", uriContext::getRequestURL);
+177 +| 
+178 +|         try {
+179 +|             final IdResult idResult = IntegerParser.parsePositive(userId);
+180 +|             if (idResult.isFailure()) {
+@@ lines 200-208 of 342
+200 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users/{userId}", method=org.springframework.web.bind.annotation.RequestMethod.PUT, produces="application/json", consumes="application/json")
+201 +|     @WriteRequired
+202 +|     @me.zodac.folding.web.RequiredRoles("admin")
+203 +|     public org.springframework.http.ResponseEntity<String> updateById(@org.springframework.web.bind.annotation.PathVariable("userId") final String userId, @org.springframework.web.bind.annotation.RequestBody(required=false) final UserRequest userRequest) {
+204 +|         LOGGER.debug("PUT request for user received at '{}'", uriContext::getRequestURL);
+205 +| 
+206 +|         if (userRequest == null) {
+207 +|             LOGGER.error("No payload provided");
+208 +|             return nullRequest();
+@@ lines 253-261 of 342
+253 +|     @org.springframework.web.bind.annotation.RequestMapping(path="/users/{userId}", method=org.springframework.web.bind.annotation.RequestMethod.DELETE, produces="application/json")
+254 +|     @WriteRequired
+255 +|     @me.zodac.folding.web.RequiredRoles("admin")
+256 +|     public org.springframework.http.ResponseEntity<String> deleteById(@org.springframework.web.bind.annotation.PathVariable("userId") final String userId) {
+257 +|         LOGGER.debug("DELETE request for user received at '{}'", uriContext::getRequestURL);
+258 +| 
+259 +|         try {
+260 +|             final IdResult idResult = IntegerParser.parsePositive(userId);
+261 +|             if (idResult.isFailure()) {

@@ -31,10 +31,8 @@ public class TestConstants {
 
     // URL
     public static final String TEST_IP_ADDRESS = System.getProperty("testIpAddress", "127.0.0.1"); // NOPMD - IP address is only for tests
-    public static final String TEST_SERVICE_URL = "http://" + TEST_IP_ADDRESS + ":" + System.getProperty("testPort", "8080");
-    public static final String FOLDING_URL = TEST_SERVICE_URL + "/folding";
-
-    public static final String TEST_STUB_URL = System.getProperty("stubUrl", "http://127.0.0.1:8081");
+    public static final String TEST_SERVICE_URL = "http://" + TEST_IP_ADDRESS + ":8081";
+    public static final String FOLDING_URL = System.getProperty("testFoldingUrl", "http://" + TEST_IP_ADDRESS + ":8080/folding");
 
     // ID
     public static final int NON_EXISTING_ID = 9_999;

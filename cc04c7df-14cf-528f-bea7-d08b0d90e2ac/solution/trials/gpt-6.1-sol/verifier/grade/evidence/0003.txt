@@ -1,34 +1,20 @@
-=== submission file: docker-compose-dev.yml (changed against State A) ===
-@@
-30  |   backend_dev:
-31  |     build:
-32  |       context: .
-   -|       dockerfile: docker/wildfly/Dockerfile
-   -|       args:
-   -|         ADMIN_USERNAME: "root"
-   -|         ADMIN_PASSWORD: "shroot"
-   -|         DEPLOYMENT_TYPE: "test"
-   -|         NEXUS_URL: "${NEXUS_URL}"
-33 +|       dockerfile: docker/spring/Dockerfile
-34  |     container_name: backend_dev
-35  |     hostname: backend-dev # Using a dash as Java's URI builder will fail with an underscore
-36  |     environment:
-37  |       # Container configuration
-   -|       JAVA_OPTS: -Xms512m -Xmx2g -Djava.net.preferIPv4Stack=true
-38 +|       JAVA_TOOL_OPTIONS: -Xms512m -Xmx2g -Djava.net.preferIPv4Stack=true
-39  |       # External URL configuration
-   -|       LARS_URL_ROOT: "http://backend-dev:8080"
-   -|       STATS_URL_ROOT: "http://backend-dev:8080"
-40 +|       LARS_URL_ROOT: "${LARS_URL_ROOT}"
-41 +|       STATS_URL_ROOT: "${STATS_URL_ROOT}"
-42  |       REDIRECT_URL: "http://frontend_dev"
-43  |       # NOTE: The monthly reset, result storage and LARS update will always occur at 23:57 on the last day of the month
-44  |       ENABLE_LARS_HARDWARE_UPDATE: "false"
-@@
-66  |     ports:
-67  |       # For test env, we expose the HTTP endpoint, not HTTPS
-68  |       - "8081:8080"
-   -|       - "9991:9990"
-69  | 
-70  |   database_dev:
-71  |     build:
+=== submission file: src/main/java/me/zodac/folding/FoldingApplication.java (added against State A) ===
+@@ lines 2-19 of 23
+2 +| 
+3 +| import org.springframework.boot.SpringApplication;
+4 +| import org.springframework.boot.autoconfigure.SpringBootApplication;
+5 +| import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+6 +| import org.springframework.scheduling.annotation.EnableAsync;
+7 +| import org.springframework.scheduling.annotation.EnableScheduling;
+8 +| 
+9 +| @SpringBootApplication(exclude=DataSourceAutoConfiguration.class)
+10 +| @EnableAsync
+11 +| @EnableScheduling
+12 +| public class FoldingApplication {
+13 +|     public static void main(String[] args) {
+14 +|         SpringApplication app = new SpringApplication(FoldingApplication.class);
+15 +|         org.springframework.core.env.StandardEnvironment environment=new org.springframework.core.env.StandardEnvironment();
+16 +|         environment.getPropertySources().remove(org.springframework.core.env.StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+17 +|         environment.getPropertySources().remove(org.springframework.core.env.StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+18 +|         environment.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("packagedConfiguration", java.util.Map.of("spring.config.location", "classpath:/application.properties")));
+19 +|         app.setEnvironment(environment);

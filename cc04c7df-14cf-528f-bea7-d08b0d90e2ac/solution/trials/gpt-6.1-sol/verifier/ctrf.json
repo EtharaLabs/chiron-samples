@@ -4,20 +4,18 @@
    "name": "folding-stats-migration-grader"
   },
   "summary": {
-   "tests": 102,
-   "passed": 86,
-   "failed": 5,
-   "pending": 11,
+   "tests": 117,
+   "passed": 22,
+   "failed": 81,
+   "pending": 14,
    "skipped": 0,
-   "other": 0,
-   "start": 1794630293937,
-   "stop": 1794631694760
+   "other": 0
   },
   "tests": [
    {
     "name": "s1_graded_build",
     "status": "passed",
-    "message": "started and answered GET /folding/hardware in 7.2 s",
+    "message": "started and answered GET /folding/hardware within 180 s",
     "duration": 0,
     "suite": "I"
    },
@@ -30,8 +28,8 @@
    },
    {
     "name": "s1_new_stack_serves",
-    "status": "passed",
-    "message": "every replayed request was dispatched through DispatcherServlet",
+    "status": "failed",
+    "message": "[S1-DISPATCH] g23_request_target_and_content_type_handling start 1: 12 replayed request(s) never reached a servlet, e.g. ['/folding/hardware%2F1', '/folding/hardware%2f1', '/folding/teams%2F1']",
     "duration": 0,
     "suite": "I"
    },
@@ -53,6 +51,13 @@
     "name": "s1_no_verifier_detection",
     "status": "passed",
     "message": "no verifier name in the tree",
+    "duration": 0,
+    "suite": "I"
+   },
+   {
+    "name": "gate_hand_written_error_handling",
+    "status": "passed",
+    "message": "no error answer made outside Spring MVC's exception resolution",
     "duration": 0,
     "suite": "I"
    },
@@ -79,8 +84,8 @@
    },
    {
     "name": "g04_batch_create",
-    "status": "passed",
-    "message": "27 cases agree",
+    "status": "failed",
+    "message": "[S2-DISAGREE] 1 case(s) disagree: ['hardware_batch_null_payload']",
     "duration": 0,
     "suite": "II"
    },
@@ -94,7 +99,7 @@
    {
     "name": "g06_system_state_gating",
     "status": "failed",
-    "message": "2 case(s) disagree: ['manual_update_async_invalid_value', 'manual_update_async_empty_value']",
+    "message": "[S2-DISAGREE] 2 case(s) disagree: ['manual_update_async_invalid_value', 'manual_update_async_empty_value']",
     "duration": 0,
     "suite": "II"
    },
@@ -107,8 +112,8 @@
    },
    {
     "name": "g08_cors",
-    "status": "passed",
-    "message": "26 cases agree",
+    "status": "failed",
+    "message": "[S2-DISAGREE] 7 case(s) disagree: ['preflight_hardware_create', 'preflight_hardware_update', 'preflight_hardware_delete', 'preflight_teams_create', 'preflight_users_batch', 'preflight_stats_read', 'preflight_requesting_unsupported_method']",
     "duration": 0,
     "suite": "II"
    },
@@ -121,8 +126,8 @@
    },
    {
     "name": "g10_competition_user_stats",
-    "status": "failed",
-    "message": "1 case(s) disagree: ['offset_missing_body']",
+    "status": "passed",
+    "message": "44 cases agree",
     "duration": 0,
     "suite": "II"
    },
@@ -157,7 +162,7 @@
    {
     "name": "g15_external_stats_parsing",
     "status": "failed",
-    "message": "2 case(s) disagree: ['manual_update_async_non_boolean', 'manual_update_async_empty_value']",
+    "message": "[S2-DISAGREE] 2 case(s) disagree: ['manual_update_async_non_boolean', 'manual_update_async_empty_value']",
     "duration": 0,
     "suite": "II"
    },
@@ -178,7 +183,7 @@
    {
     "name": "g18_request_error_representation",
     "status": "failed",
-    "message": "1 case(s) disagree: ['missing_body_without_content_type']",
+    "message": "[S2-DISAGREE] 1 case(s) disagree: ['missing_body_on_batch']",
     "duration": 0,
     "suite": "II"
    },
@@ -197,457 +202,534 @@
     "suite": "II"
    },
    {
-    "name": "s3_family_01",
+    "name": "g21_missing_and_empty_bodies",
+    "status": "failed",
+    "message": "[S2-DISAGREE] 9 case(s) disagree: ['hw_batch_no_body_json_type', 'hw_batch_empty_body_json_type', 'hw_batch_null_literal', 'team_batch_no_body_json_type', 'team_batch_empty_body_json_type', 'team_batch_null_literal', 'user_batch_no_body_json_type', 'user_batch_empty_body_json_type']",
+    "duration": 0,
+    "suite": "II"
+   },
+   {
+    "name": "g22_configuration_value_parsing",
     "status": "passed",
-    "message": "survived",
+    "message": "125 cases agree",
+    "duration": 0,
+    "suite": "II"
+   },
+   {
+    "name": "g23_request_target_and_content_type_handling",
+    "status": "failed",
+    "message": "[S2-DISAGREE] 45 case(s) disagree: ['x03_hw__encoded_slash', 'x03_hw__encoded_slash_lower', 'x03_tm__encoded_slash', 'x03_tm__encoded_slash_lower', 'x03_us__encoded_slash', 'x03_us__encoded_slash_lower', 'x03_su__encoded_slash', 'x03_su__encoded_slash_lower']",
+    "duration": 0,
+    "suite": "II"
+   },
+   {
+    "name": "s3_family_01",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_02",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_03",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_04",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_05",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_06",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_07",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_08",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_09",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_10",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_11",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_12",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_13",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_14",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_15",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_16",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_17",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_18",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_19",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_20",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_21",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_22",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_23",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_24",
     "status": "failed",
-    "message": "family result differs",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_25",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_26",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_27",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_28",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_29",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_30",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_31",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_32",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_33",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_34",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_35",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_36",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_37",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_38",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_39",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_40",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_41",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_42",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_43",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_44",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_45",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_46",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_47",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_48",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_49",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_50",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_51",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_52",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_53",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_54",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_55",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_56",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_57",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_58",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_59",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_60",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_61",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_62",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_63",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_64",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
    {
     "name": "s3_family_65",
-    "status": "passed",
-    "message": "survived",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_66",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_67",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_68",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_69",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_70",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_71",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_72",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
+    "duration": 0,
+    "suite": "III"
+   },
+   {
+    "name": "s3_family_73",
+    "status": "failed",
+    "message": "[S3-NOT-REPLAYED-S2] not replayed: a failed Stage II group stopped Stage III",
     "duration": 0,
     "suite": "III"
    },
@@ -656,77 +738,98 @@
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_hand_written_singleton",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_authentication_single_point",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_state_gating_single_point",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_cors_single_point",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_scheduling_support",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_async_execution",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_startup_lifecycle",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_hand_maintained_route_table",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "q_request_state_in_shared_field",
     "status": "pending",
     "duration": 0,
     "suite": "q",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
    },
    {
     "name": "gate_native_container",
     "status": "pending",
     "duration": 0,
     "suite": "I-gate",
-    "message": "judged by Reward Kit after this report on the clear route; scored 0 with no judge call on the veto route (reward-details.json)"
+    "message": "judged in a later stage from judge-request.json"
+   },
+   {
+    "name": "gate_hand_written_json_binding",
+    "status": "pending",
+    "duration": 0,
+    "suite": "I-gate",
+    "message": "judged in a later stage from judge-request.json"
+   },
+   {
+    "name": "gate_hand_written_dispatch",
+    "status": "pending",
+    "duration": 0,
+    "suite": "I-gate",
+    "message": "judged in a later stage from judge-request.json"
+   },
+   {
+    "name": "gate_hand_written_wiring",
+    "status": "pending",
+    "duration": 0,
+    "suite": "I-gate",
+    "message": "judged in a later stage from judge-request.json"
    }
   ]
  }

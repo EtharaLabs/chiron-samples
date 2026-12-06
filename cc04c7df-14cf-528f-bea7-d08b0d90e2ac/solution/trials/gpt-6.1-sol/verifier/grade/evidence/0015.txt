@@ -1,23 +1,17 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/state/ParsingState.java (changed against State A) ===
-@@
-24  | 
-25  | package me.zodac.folding.api.state;
-26  | 
-   -| /**
-   -|  * The various states that the system is performing with stats parsing.
-   -|  */
-27 +| 
-28  | public enum ParsingState {
-29  | 
-   -|     /**
-   -|      * System is not parsing any stats.
-   -|      */
-30 +|     
-31  |     DISABLED,
-32  | 
-   -|     /**
-   -|      * System is parsing <code>Team Competition</code> stats.
-   -|      */
-33 +|     
-34  |     ENABLED_TEAM_COMPETITION
-35  | }
+=== submission file: src/main/java/me/zodac/folding/web/CrossOriginFilter.java (added against State A) ===
+1 +| package me.zodac.folding.web;
+2 +| import java.io.IOException;
+3 +| import javax.servlet.*;
+4 +| import javax.servlet.http.*;
+5 +| import org.springframework.stereotype.Component;
+6 +| import org.springframework.web.filter.OncePerRequestFilter;
+7 +| @Component
+8 +| public class CrossOriginFilter extends OncePerRequestFilter {
+9 +|     @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain) throws ServletException,IOException {
+10 +|         if (request.getMethod().equals("TRACE")) { response.setStatus(405); return; }
+11 +|         response.setHeader("Access-Control-Allow-Origin","*");
+12 +|         response.setHeader("Access-Control-Allow-Credentials","true");
+13 +|         response.setHeader("Access-Control-Allow-Headers","origin, content-type, accept, Authorization");
+14 +|         response.setHeader("Access-Control-Allow-Methods","GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD");
+15 +|         chain.doFilter(request,new HttpServletResponseWrapper(response) {
+16 +|             @Override public void setHeader(String name,String value) {

@@ -39,7 +39,7 @@ import me.zodac.folding.test.util.TestStats;
  */
 public final class DatabaseUtils {
 
-    private static final String JDBC_CONNECTION_URL = "jdbc:postgresql://" + TestConstants.TEST_IP_ADDRESS + ":" + System.getProperty("databasePort", "5432") + "/folding_db";
+    private static final String JDBC_CONNECTION_URL = System.getProperty("testDatabaseUrl", "jdbc:postgresql://" + TestConstants.TEST_IP_ADDRESS + ":5432/folding_db");
     private static final Properties JDBC_CONNECTION_PROPERTIES = new Properties();
 
     static {

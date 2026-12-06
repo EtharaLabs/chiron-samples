@@ -1,0 +1,440 @@
+{
+ "id": "s3_family_66",
+ "source": "f105_integer_fields_given_fractional_or_huge_numbers",
+ "steps": [
+  {
+   "case": "setup_hardware",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHw",
+     "displayName": "BaseHw",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeam"
+    }
+   }
+  },
+  {
+   "case": "ppd_one_point_zero",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw1\",\"displayName\":\"IntHw1\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":100.0}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "ppd_fractional",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw2\",\"displayName\":\"IntHw2\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":100.5}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "ppd_exponent",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw3\",\"displayName\":\"IntHw3\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":1e2}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "ppd_past_long_range",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw4\",\"displayName\":\"IntHw4\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":9223372036854775808}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "hardware_id_past_int_range",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser1\", \"displayName\": \"IntUser1\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 2147483648, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "team_id_one_point_zero",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser2\", \"displayName\": \"IntUser2\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 1, \"teamId\": 1.0, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "team_id_minus_zero",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser3\", \"displayName\": \"IntUser3\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 1, \"teamId\": -0, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    }
+   }
+  },
+  {
+   "case": "list_hardware",
+   "http": {
+    "method": "GET",
+    "path": "/hardware"
+   }
+  },
+  {
+   "case": "list_users",
+   "http": {
+    "method": "GET",
+    "path": "/users"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHw",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHw",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHw\",\n  \"displayName\": \"BaseHw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "163",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeam"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeam\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "39",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "ppd_one_point_zero",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw1\",\"displayName\":\"IntHw1\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":100.0}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "ppd_fractional",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw2\",\"displayName\":\"IntHw2\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":100.5}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "ppd_exponent",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw3\",\"displayName\":\"IntHw3\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":1e2}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "ppd_past_long_range",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"hardwareName\":\"IntHw4\",\"displayName\":\"IntHw4\",\"hardwareMake\":\"NVIDIA\",\"hardwareType\":\"GPU\",\"multiplier\":1.0,\"averagePpd\":9223372036854775808}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "hardware_id_past_int_range",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser1\", \"displayName\": \"IntUser1\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 2147483648, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareId&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "team_id_one_point_zero",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser2\", \"displayName\": \"IntUser2\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 1, \"teamId\": 1.0, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamId&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "team_id_minus_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"IntUser3\", \"displayName\": \"IntUser3\", \"passkey\": \"ProbePasskey12345678901234567890\", \"category\": \"NVIDIA_GPU\", \"hardwareId\": 1, \"teamId\": -0, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json"
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"IntUser3\",\n    \"displayName\": \"IntUser3\",\n    \"passkey\": \"ProbePasskey12345678901234567890\",\n    \"category\": \"NVIDIA_GPU\",\n    \"hardwareId\": 1,\n    \"teamId\": 0,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"Field 'teamId' must be one of: [1: BaseTeam]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "310",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "list_hardware",
+   "compare": "full",
+   "cache_rule": "clock",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"BaseHw\",\n    \"displayName\": \"BaseHw\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429189",
+     "connection": "close",
+     "content-length": "185",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "etag": "\"-141242001\"",
+     "x-total-count": "1"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "list_users",
+   "compare": "full",
+   "cache_rule": "clock",
+   "request": {
+    "method": "GET",
+    "path": "/users"
+   },
+   "response": {
+    "body": "[]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429189",
+     "connection": "close",
+     "content-length": "2",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "etag": "\"0\"",
+     "x-total-count": "0"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "Integer and long request fields given 1.0, 1.5, an exponent, a value one past the type's range and minus zero."
+}

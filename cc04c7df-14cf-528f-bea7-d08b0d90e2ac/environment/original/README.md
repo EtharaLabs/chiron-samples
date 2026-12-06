@@ -13,11 +13,8 @@ Use it to observe the behaviour your migration must keep.
    application answers under `http://127.0.0.1:<port>/folding`, the stubs under
    `http://127.0.0.1:<port>/`. Any of the application's environment variables you export are
    passed through; the rest default to the values the script prints in its header.
-3. The original `testsuite` module (`/app/testsuite`) runs its integration tests against a running
-   server; its own build resolves from the original set
-   (`-Dmaven.repo.local=<copy of /opt/m2/original>`).
 
-To reproduce the fixed clock for either application, start the JVM with
-`LD_PRELOAD=/opt/faketime/libfaketime-nopthread.so.1`, `FAKETIME="@2026-03-15 11:00:00"`,
+To run either application at a fixed date and time, start the JVM with
+`LD_PRELOAD=/opt/faketime/libfaketime-nopthread.so.1`, `FAKETIME="@<yyyy-mm-dd hh:mm:ss>"`,
 `FAKETIME_DONT_FAKE_MONOTONIC=1` and `NO_FAKE_STAT=1` in its environment. This build of libfaketime
 leaves the JVM's thread timing alone; the distribution build makes the JVM spin.

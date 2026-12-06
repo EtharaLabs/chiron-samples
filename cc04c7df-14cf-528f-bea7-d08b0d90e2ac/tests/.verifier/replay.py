@@ -30,6 +30,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+# Seconds any helper command may run before the grader stops waiting.
+HELPER_SECONDS = 900
+
 ADMIN = ("root", "shroot")
 READ_ONLY = ("root2", "shroot2")
 # Headers that belong to the recorded contract when State A sends them. Content-Type is
@@ -157,20 +160,23 @@ def cache_control_problems(recorded: str | None, actual: str | None, rule: str |
     want, got = _directives(recorded), _directives(actual)
     if set(want) != set(got):
         return [f"cache-control directives {sorted(got)} != recorded {sorted(want)}"]
+    # The directives State A sent with a delta-seconds argument (RFC 9111 section 1.2.2) are the ones a
+    # clock rule can govern; every other directive must match its recorded argument exactly.
+    seconds = [name for name in want if want[name] is not None and want[name].isdigit()]
     problems = [f"cache-control {name}={got[name]!r} != recorded {want[name]!r}"
-                for name in want if name != "max-age" and want[name] != got[name]]
-    if "max-age" in want:
+                for name in want if name not in seconds and want[name] != got[name]]
+    for name in seconds:
         if rule == "clock" and window is not None:
             low = until_next_month(window[1]) - CACHE_SLACK_SECONDS
             high = until_next_month(window[0]) + CACHE_SLACK_SECONDS
             try:
-                ok = low <= int(got["max-age"] or "") <= high
+                ok = low <= int(got[name] or "") <= high
             except ValueError:
                 ok = False
             if not ok:
-                problems.append(f"cache-control max-age {got['max-age']!r} outside State A's rule [{low}, {high}]")
-        elif want["max-age"] != got["max-age"]:
-            problems.append(f"cache-control max-age {got['max-age']!r} != recorded {want['max-age']!r}")
+                problems.append(f"cache-control {name} {got[name]!r} outside State A's rule [{low}, {high}]")
+        elif want[name] != got[name]:
+            problems.append(f"cache-control {name} {got[name]!r} != recorded {want[name]!r}")
     return problems
 
 
@@ -225,14 +231,21 @@ def run(
     psql: Callable[[str], None],
     restart: Callable[[dict[str, str] | None], None],
     reset: Callable[[dict[str, str] | None], None] | None = None,
-    clock_offset: Callable[[], float] = lambda: 0.0,
+    app_now: Callable[[], float] | None = None,
     recorded: dict[str, Any] | None = None,
+    catch_up: Callable[[], float] | None = None,
 ) -> dict[str, Any]:
-    """Replay ``scenario``; with ``recorded`` compare, else return a fresh transcript."""
+    """Replay ``scenario``; with ``recorded`` compare, else return a fresh transcript.
+
+    ``catch_up`` (appctl.App.parse_catch_up) extends a sleep that directly follows a start.
+    """
     env: dict[str, str] = {}
     cases: list[dict[str, Any]] = []
+    caught_up: list[dict[str, Any]] = []
     want = {c["case"]: c for c in (recorded or {}).get("cases", [])}
-    for step in scenario["steps"]:
+    started = False
+    for index, step in enumerate(scenario["steps"]):
+        after_start, started = started, "reset" in step or bool(step.get("restart"))
         if "stub" in step:
             send(stub, _subst(step["stub"], env))
             continue
@@ -249,15 +262,21 @@ def run(
             continue
         if "sleep" in step:
             time.sleep(float(step["sleep"]))
+            extra = catch_up() if after_start and catch_up is not None else 0.0
+            if extra > 0:
+                time.sleep(extra)
+                caught_up.append({"step": index, "seconds": round(extra, 3)})
             continue
         spec = _subst(step["http"], env)
-        t_send = time.time()
+        # the application's clock just before the request and just after its answer, read where a
+        # clock rule governs the recorded answer (and for every case of a fresh transcript)
+        timed = app_now is not None and (recorded is None or want.get(step["case"], {}).get("cache_rule") == "clock")
+        t_send = app_now() if timed else None
         try:
             got = send(base, spec)
         except OSError as error:  # connection refused, reset or timed out
             got = Response(0, {}, f"transport error: {error}")
-        offset = clock_offset()
-        window = (t_send + offset, time.time() + offset)
+        window = (t_send, app_now()) if timed and t_send is not None else None
         for var, selector in step.get("capture", {}).items():
             try:
                 env[var] = _pick(got, selector)
@@ -268,7 +287,7 @@ def run(
             "request": spec,
             "compare": step.get("compare", "full"),
             "response": {"status": got.status, "headers": got.headers, "body": got.body},
-            "clock_window": list(window),
+            "clock_window": list(window) if window is not None else None,
         }
         if recorded is not None:
             target = want.get(step["case"])
@@ -277,7 +296,7 @@ def run(
         cases.append(row)
         if _creates_users(spec, got):
             time.sleep(USER_CREATE_SETTLE_SECONDS)
-    result: dict[str, Any] = {"id": scenario["id"], "cases": cases}
+    result: dict[str, Any] = {"id": scenario["id"], "cases": cases, "parse_catch_up": caught_up}
     if recorded is not None:
         result["agrees"] = bool(cases) and all(c["agrees"] for c in cases) and len(cases) == len(want)
     return result
@@ -286,5 +305,5 @@ def run(
 def psql_runner(dsn: str) -> Callable[[str], None]:
     def _run(statement: str) -> None:
         subprocess.run(["psql", dsn, "-v", "ON_ERROR_STOP=1", "-q", "-c", statement],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, timeout=HELPER_SECONDS)
     return _run

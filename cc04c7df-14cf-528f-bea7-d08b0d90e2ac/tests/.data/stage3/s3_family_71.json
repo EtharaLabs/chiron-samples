@@ -1,0 +1,154 @@
+{
+ "id": "s3_family_71",
+ "source": "f029_accept_on_methods_without_produces",
+ "steps": [
+  {
+   "case": "manual_update_accept_xml",
+   "http": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=false",
+    "headers": {
+     "Accept": "application/xml"
+    },
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "manual_reset_accept_text",
+   "http": {
+    "method": "POST",
+    "path": "/stats/manual/reset",
+    "headers": {
+     "Accept": "text/plain"
+    },
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "manual_save_accept_xml",
+   "http": {
+    "method": "POST",
+    "path": "/results/manual/save",
+    "headers": {
+     "Accept": "application/xml"
+    },
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "manual_update_accept_nonsense",
+   "http": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=false",
+    "headers": {
+     "Accept": "not/a-type"
+    },
+    "auth": "admin"
+   },
+   "compare": "status"
+  }
+ ],
+ "cases": [
+  {
+   "case": "manual_update_accept_xml",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "headers": {
+     "Accept": "application/xml"
+    },
+    "method": "POST",
+    "path": "/stats/manual/update?async=false"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "manual_reset_accept_text",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "headers": {
+     "Accept": "text/plain"
+    },
+    "method": "POST",
+    "path": "/stats/manual/reset"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "manual_save_accept_xml",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "headers": {
+     "Accept": "application/xml"
+    },
+    "method": "POST",
+    "path": "/results/manual/save"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "manual_update_accept_nonsense",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "headers": {
+     "Accept": "not/a-type"
+    },
+    "method": "POST",
+    "path": "/stats/manual/update?async=false"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "The three POST methods that declare no @Produces at all (manual update, manual reset, manual save) must not perform content negotiation: an Accept of a type the application never produces must still succeed with an empty body."
+}

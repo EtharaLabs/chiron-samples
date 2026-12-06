@@ -30,15 +30,15 @@ services:
   backend_dev:
     build:
       context: .
-      dockerfile: docker/spring/Dockerfile
+      dockerfile: docker/boot/Dockerfile
     container_name: backend_dev
     hostname: backend-dev # Using a dash as Java's URI builder will fail with an underscore
     environment:
       # Container configuration
-      JAVA_TOOL_OPTIONS: -Xms512m -Xmx2g -Djava.net.preferIPv4Stack=true
+      JAVA_OPTS: -Xms512m -Xmx2g -Djava.net.preferIPv4Stack=true
       # External URL configuration
-      LARS_URL_ROOT: "${LARS_URL_ROOT}"
-      STATS_URL_ROOT: "${STATS_URL_ROOT}"
+      LARS_URL_ROOT: "${LARS_URL_ROOT:-https://folding.lar.systems}"
+      STATS_URL_ROOT: "${STATS_URL_ROOT:-https://api2.foldingathome.org}"
       REDIRECT_URL: "http://frontend_dev"
       # NOTE: The monthly reset, result storage and LARS update will always occur at 23:57 on the last day of the month
       ENABLE_LARS_HARDWARE_UPDATE: "false"

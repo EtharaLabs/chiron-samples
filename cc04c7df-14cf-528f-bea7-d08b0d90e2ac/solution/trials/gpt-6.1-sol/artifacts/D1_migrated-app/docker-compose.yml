@@ -31,12 +31,12 @@ services:
   backend:
     build:
       context: .
-      dockerfile: docker/spring/Dockerfile
+      dockerfile: docker/boot/Dockerfile
     container_name: backend
     hostname: backend
     environment:
       # Container configuration
-      JAVA_TOOL_OPTIONS: -Xms${JAVA_XMS} -Xmx${JAVA_XMX} -Djava.net.preferIPv4Stack=true
+      JAVA_OPTS: -Xms${JAVA_XMS} -Xmx${JAVA_XMX} -Djava.net.preferIPv4Stack=true
       # External URL configuration
       LARS_URL_ROOT: "${LARS_URL_ROOT}"
       STATS_URL_ROOT: "${STATS_URL_ROOT}"
@@ -65,7 +65,9 @@ services:
       JDBC_CONNECTION_USER: "${DB_USER}"
       JDBC_CONNECTION_PASSWORD: "${DB_PASSWORD}"
       JDBC_CONNECTION_DRIVER: "org.postgresql.Driver"
-    interval: 15s
+    healthcheck:
+      test: curl -k --fail http://localhost:8080/folding || exit 1
+      interval: 15s
       timeout: 10s
       retries: 30
     links:
@@ -73,8 +75,11 @@ services:
     networks:
       - production
     ports:
-      - "${HTTPS_BACKEND_PORT}:8080"
+      - "8080:8080"
+
     restart: unless-stopped
+    volumes:
+      - backend_logs:/logs
 
   database:
     build:
@@ -117,3 +122,5 @@ networks:
 volumes:
   # Volume to save the database contents
   database_content:
+  # Volume to save the backend logs in case of a crash
+  backend_logs:

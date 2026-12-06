@@ -1,0 +1,173 @@
+{
+ "id": "s3_family_70",
+ "source": "f002_double_slash_in_path",
+ "steps": [
+  {
+   "case": "setup_hardware",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "ProbeHw",
+     "displayName": "ProbeHw",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "leading_double_slash_collection",
+   "http": {
+    "method": "GET",
+    "path": "//hardware"
+   }
+  },
+  {
+   "case": "double_slash_before_id",
+   "http": {
+    "method": "GET",
+    "path": "/hardware//1"
+   }
+  },
+  {
+   "case": "double_slash_empty_id",
+   "http": {
+    "method": "GET",
+    "path": "/hardware//"
+   }
+  },
+  {
+   "case": "double_slash_before_fields",
+   "http": {
+    "method": "GET",
+    "path": "/hardware//fields?hardwareName=ProbeHw"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "ProbeHw",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "ProbeHw",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"ProbeHw\",\n  \"displayName\": \"ProbeHw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "165",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "leading_double_slash_collection",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "//hardware"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://frontend.example"
+    },
+    "status": 303
+   }
+  },
+  {
+   "case": "double_slash_before_id",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware//1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://frontend.example"
+    },
+    "status": 303
+   }
+  },
+  {
+   "case": "double_slash_empty_id",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware//"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://frontend.example"
+    },
+    "status": 303
+   }
+  },
+  {
+   "case": "double_slash_before_fields",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware//fields?hardwareName=ProbeHw"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://frontend.example"
+    },
+    "status": 303
+   }
+  }
+ ],
+ "probe": "How an empty path segment is routed: //hardware, /hardware//1 and /hardware// - RESTEasy's URI normalisation against the class-level @Path(\"/hardware/\") differs from Spring MVC's AntPathMatcher/PathPatternParser treatment of empty segments."
+}

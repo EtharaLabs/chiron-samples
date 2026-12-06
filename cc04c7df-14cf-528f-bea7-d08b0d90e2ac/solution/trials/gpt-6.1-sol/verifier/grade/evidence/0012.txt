@@ -1,53 +1,34 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/exception/ExternalConnectionException.java (changed against State A) ===
-@@
-24  | 
-25  | package me.zodac.folding.api.exception;
-26  | 
-   -| /**
-   -|  * {@link Exception} for errors when connecting to an external service, or when an unexpected response is returned.
-   -|  */
-27 +| 
-28  | public class ExternalConnectionException extends Exception {
-29  | 
-30  |     private static final long serialVersionUID = 2084075114898438910L;
-31  | 
-   -|     /**
-   -|      * The URL that was unable to be connected to.
-   -|      */
-32 +|     
-33  |     private final String url;
-34  | 
-   -|     /**
-   -|      * Constructor taking in the failing URL and an error message.
-   -|      *
-   -|      * @param url     the URL which was unable to be connected to
-   -|      * @param message the error message
-   -|      */
-35 +|     
-36  |     public ExternalConnectionException(final String url, final String message) {
-37  |         super(message);
-38  |         this.url = url;
-39  |     }
-40  | 
-   -|     /**
-   -|      * Constructor taking in the failing URL, an error message and a cause {@link Throwable}.
-   -|      *
-   -|      * @param url       the URL which was unable to be connected to
-   -|      * @param message   the error message
-   -|      * @param throwable the cause {@link Throwable}
-   -|      */
-41 +|     
-42  |     public ExternalConnectionException(final String url, final String message, final Throwable throwable) {
-43  |         super(message, throwable);
-44  |         this.url = url;
-45  |     }
-46  | 
-   -|     /**
-   -|      * The URL that could not be connected to, causing the {@link ExternalConnectionException} to be thrown.
-   -|      *
-   -|      * @return the failing URL
-   -|      */
-47 +|     
-48  |     public String getUrl() {
-49  |         return url;
-50  |     }
+=== submission file: src/main/java/me/zodac/folding/rest/util/LocalDateTimeGsonTypeAdapter.java (added against State A) ===
+@@ lines 24-55 of 86
+24 +| 
+25 +| package me.zodac.folding.rest.util;
+26 +| 
+27 +| import com.google.gson.JsonDeserializationContext;
+28 +| import com.google.gson.JsonDeserializer;
+29 +| import com.google.gson.JsonElement;
+30 +| import com.google.gson.JsonObject;
+31 +| import com.google.gson.JsonSerializationContext;
+32 +| import com.google.gson.JsonSerializer;
+33 +| import java.lang.reflect.Type;
+34 +| import java.time.LocalDateTime;
+35 +| 
+36 +| 
+37 +| public final class LocalDateTimeGsonTypeAdapter implements JsonDeserializer<LocalDateTime>, JsonSerializer<LocalDateTime> {
+38 +| 
+39 +|     private static final LocalDateTimeGsonTypeAdapter INSTANCE = new LocalDateTimeGsonTypeAdapter();
+40 +| 
+41 +|     private LocalDateTimeGsonTypeAdapter() {
+42 +| 
+43 +|     }
+44 +| 
+45 +|     
+46 +|     public static LocalDateTimeGsonTypeAdapter getInstance() {
+47 +|         return INSTANCE;
+48 +|     }
+49 +| 
+50 +|     @Override
+51 +|     public LocalDateTime deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) {
+52 +|         final JsonObject date = json.getAsJsonObject().get("date").getAsJsonObject();
+53 +|         final JsonObject time = json.getAsJsonObject().get("time").getAsJsonObject();
+54 +| 
+55 +|         final int year = date.get("year").getAsInt();

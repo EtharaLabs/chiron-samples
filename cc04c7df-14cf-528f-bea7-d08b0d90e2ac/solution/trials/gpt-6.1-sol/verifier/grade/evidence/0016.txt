@@ -1,15 +1,16 @@
-=== submission file: folding-stats-api/src/main/java/me/zodac/folding/api/state/ReadRequired.java (changed against State A) ===
-@@
-30  | import java.lang.annotation.RetentionPolicy;
-31  | import java.lang.annotation.Target;
-32  | 
-   -| /**
-   -|  * Marker annotation defining a function that will perform {@link OperationType#READ} operations on the system.
-   -|  *
-   -|  * <p>
-   -|  * To be used to check against a {@link SystemState}.
-   -|  */
-33 +| 
-34  | @Documented
-35  | @Retention(RetentionPolicy.RUNTIME)
-36  | @Target(ElementType.METHOD)
+=== submission file: src/main/java/me/zodac/folding/web/OptionsController.java (added against State A) ===
+1 +| package me.zodac.folding.web;
+2 +| import org.springframework.web.bind.annotation.*;
+3 +| import org.springframework.http.*;
+4 +| @RestController
+5 +| public class OptionsController {
+6 +|     @RequestMapping(path="/debug/caches", method=RequestMethod.OPTIONS)
+7 +|     public ResponseEntity<String> options0() { return ResponseEntity.ok().header("Allow","POST, OPTIONS").header("Content-Type","text/plain;charset=UTF-8").body("POST, OPTIONS"); }
+8 +|     @RequestMapping(path="/debug/lars", method=RequestMethod.OPTIONS)
+9 +|     public ResponseEntity<String> options1() { return ResponseEntity.ok().header("Allow","POST, OPTIONS").header("Content-Type","text/plain;charset=UTF-8").body("POST, OPTIONS"); }
+10 +|     @RequestMapping(path="/hardware", method=RequestMethod.OPTIONS)
+11 +|     public ResponseEntity<String> options2() { return ResponseEntity.ok().header("Allow","HEAD, POST, GET, OPTIONS").header("Content-Type","text/plain;charset=UTF-8").body("HEAD, POST, GET, OPTIONS"); }
+12 +|     @RequestMapping(path="/hardware/batch", method=RequestMethod.OPTIONS)
+13 +|     public ResponseEntity<String> options3() { return ResponseEntity.ok().header("Allow","HEAD, DELETE, POST, GET, OPTIONS, PUT").header("Content-Type","text/plain;charset=UTF-8").body("HEAD, DELETE, POST, GET, OPTIONS, PUT"); }
+14 +|     @RequestMapping(path="/hardware/fields", method=RequestMethod.OPTIONS)
+15 +|     public ResponseEntity<String> options4() { return ResponseEntity.ok().header("Allow","HEAD, DELETE, GET, OPTIONS, PUT").header("Content-Type","text/plain;charset=UTF-8").body("HEAD, DELETE, GET, OPTIONS, PUT"); }
