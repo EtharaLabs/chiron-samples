@@ -14,7 +14,7 @@ ARG SOURCE_DATE_EPOCH=1796256000
 # fetch: runs on the build platform as the base image's own unprivileged user and downloads, for the
 # target architecture, the two wheel sets the base does not carry: the grader's own (Reward Kit and
 # the database driver) and the retired stack's released source for the transplant check.
-FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:27164277150f4472ed61f98cf6f877acb803c21d65e1a09270065b536e9ff3fb AS fetch
+FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24 AS fetch
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG TARGETARCH
 WORKDIR /home/agent/fetch
@@ -68,7 +68,7 @@ PY
 
 # tree: /tests as Reward Kit reads it, laid out with fixed modes (directories 0755, test.sh 0755,
 # every other file 0644) and dated SOURCE_DATE_EPOCH, as the base image's own unprivileged user.
-FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:27164277150f4472ed61f98cf6f877acb803c21d65e1a09270065b536e9ff3fb AS tree
+FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24 AS tree
 ARG SOURCE_DATE_EPOCH
 COPY --chown=1000:1000 test.sh test_output.py judge.toml reward.toml cheat-checks.json /tests/
 COPY --chown=1000:1000 .gate/judge.toml .gate/zero.toml /tests/.gate/
@@ -82,7 +82,7 @@ RUN find /tests -type d -exec chmod 0755 {} + \
 # runtime: the separate verifier. The stage 1 pipeline and its recorded State A answers live under
 # /opt/grader, readable by the grading process alone; /tests holds the sealed declarations. The
 # interpreter, uv, the target wheel set and libfaketime come from the base image unchanged.
-FROM public.ecr.aws/d4u1d3p6/chiron@sha256:27164277150f4472ed61f98cf6f877acb803c21d65e1a09270065b536e9ff3fb AS runtime
+FROM public.ecr.aws/d4u1d3p6/chiron@sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24 AS runtime
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG SOURCE_DATE_EPOCH
 USER root
@@ -118,7 +118,7 @@ LABEL org.opencontainers.image.title="argus-flask-to-fastapi verifier" \
       org.opencontainers.image.revision="8a0367430a024b78caff70cfb7059807b3e127da" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.base.name="public.ecr.aws/d4u1d3p6/chiron" \
-      org.opencontainers.image.base.digest="sha256:27164277150f4472ed61f98cf6f877acb803c21d65e1a09270065b536e9ff3fb"
+      org.opencontainers.image.base.digest="sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24"
 WORKDIR /tests
 ENTRYPOINT []
 CMD ["/bin/bash"]
