@@ -13,7 +13,7 @@ D is the weighted mean of every compiled item at its own verdict (Stage I items,
 - Vetoes (tests/.veto/veto.toml): stage-i (Stage I, k = 1), stage-ii (Stage II, k = 1).
 - Judged gate (tests/.gate/judge.toml): S1-residue.
 - Root weights: test_output 4, judge 1.
-- Judge pins (tests/judge/stages.json): openai/gpt-6-astra, temperature 0, trials 20, pass label pass, mode individual.
+- Judge pins (tests/judge/stages.json): anthropic/claude-sonnet-5-5, temperature 0, trials 20, pass label pass, mode individual.
 
 ## Golden trajectory
 

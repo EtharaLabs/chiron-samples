@@ -10,7 +10,7 @@ Two-stage grade, trinity.judge-stages/v3 (tests/judge/stages.json).
 
 Stage 1 (tests/test.sh, no network, no judge, uid 2002): grade.py grades every compiled item; the compiled veto route (templates/verifier/veto-route.sh byte for byte) zeroes every score when a group of tests/.veto/veto.toml (stage_i, stage_ii; k = 1) fails; otherwise rewardkit writes reward.json with reward = compiled = test_output, and request.py has written judge-request.json for Stage 2. detail.json beside reward.json (schema folding-stats.detail/v2) carries the reward file it read under reward_file and names the code of every zero (S1-EMPTY, a Stage I check id, a Stage II group id); a fault leaves reward_file null and names its code.
 
-Stage 2: the pinned judge (openai/gpt-6-astra, codex (ADR 0445)) scores the judged items of tests/judge.toml and the gates of tests/.gate/judge.toml.
+Stage 2: the pinned judge (anthropic/claude-sonnet-5-5, keyproxy (Anthropic API)) scores the judged items of tests/judge.toml and the gates of tests/.gate/judge.toml.
 
 Stage 3 (tests/combine.sh): reward = compiled = (test_output x 4 + judge x 1) / 5; a vetoed compiled map zeroes reward and compiled; a gate judged fail zeroes reward (C-GATE) and keeps compiled; reward.json also carries test_output, judge and zeroed.
 
