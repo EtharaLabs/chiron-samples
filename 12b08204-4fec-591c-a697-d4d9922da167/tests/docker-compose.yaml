@@ -15,51 +15,6 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
     entrypoint: ["/opt/python/bin/python3", "-I", "-B", "-S", "-c"]
     command:
-      - |
-        import json, os, pathlib, socket, struct, sys, time
-
-        rendezvous = "/tmp/argus-verifier.sock"
-        channel = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        deadline = time.monotonic() + 130
-        while True:
-            try:
-                channel.connect(rendezvous)
-                break
-            except (FileNotFoundError, ConnectionRefusedError):
-                if time.monotonic() >= deadline:
-                    raise
-                time.sleep(0.05)
-        _, uid, _ = struct.unpack("@iII", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
-        if uid != 1001 or socket.if_nameindex() != [(1, "lo")] or os.geteuid() != 1000:
-            raise RuntimeError("worker boundary was not established")
-        channel.settimeout(15)
-        with channel.makefile("rb", buffering=0) as source:
-            def read_exact(size):
-                data = bytearray()
-                deadline = time.monotonic() + 15
-                while len(data) < size:
-                    channel.settimeout(max(0.001, deadline - time.monotonic()))
-                    chunk = source.read(size - len(data))
-                    if not chunk or time.monotonic() > deadline:
-                        raise RuntimeError("incomplete worker support frame")
-                    data.extend(chunk)
-                return data
-            magic, kind, size = struct.unpack("!4sBI", read_exact(9))
-            if magic != b"ARG1" or kind != 2 or not 0 < size <= 262144:
-                raise RuntimeError("invalid worker support frame")
-            support = json.loads(read_exact(size))
-        allowed = {"client.py", "probe.py", "rig.py", "worker_guard.py", "worker_process.py",
-                   "worker_rpc.py", "worker_snapshot.py", "worker_supervisor.py",
-                   "worker_transfer.py", "worker_wire.py"}
-        if not isinstance(support, dict) or set(support) != allowed:
-            raise RuntimeError("unexpected worker support files")
-        base = pathlib.Path("/var/tmp/argus-support")
-        base.mkdir(mode=0o700)
-        for name, content in support.items():
-            (base / name).write_text(content, encoding="utf-8")
-        sys.path.insert(0, str(base))
-        from worker_supervisor import run
-        with channel:
-            run(channel)
+      - "import json, os, pathlib, socket, struct, sys, time\n\nrendezvous = \"/tmp/argus-verifier.sock\"\nchannel = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\ndeadline = time.monotonic() + 130\nwhile True:\n    try:\n        channel.connect(rendezvous)\n        break\n    except (FileNotFoundError, ConnectionRefusedError):\n        if time.monotonic() >= deadline:\n            raise\n        time.sleep(0.05)\n_, uid, _ = struct.unpack(\"@iII\", channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))\nif uid != 1001 or socket.if_nameindex() != [(1, \"lo\")] or os.geteuid() != 1000:\n    raise RuntimeError(\"worker boundary was not established\")\nchannel.settimeout(15)\nwith channel.makefile(\"rb\", buffering=0) as source:\n    def read_exact(size):\n        data = bytearray()\n        deadline = time.monotonic() + 15\n        while len(data) < size:\n            channel.settimeout(max(0.001, deadline - time.monotonic()))\n            chunk = source.read(size - len(data))\n            if not chunk or time.monotonic() > deadline:\n                raise RuntimeError(\"incomplete worker support frame\")\n            data.extend(chunk)\n        return data\n    magic, kind, size = struct.unpack(\"!4sBI\", read_exact(9))\n    if magic != b\"ARG1\" or kind != 2 or not 0 < size <= 262144:\n        raise RuntimeError(\"invalid worker support frame\")\n    support = json.loads(read_exact(size))\nallowed = {\"client.py\", \"probe.py\", \"rig.py\", \"worker_guard.py\", \"worker_process.py\",\n           \"worker_rpc.py\", \"worker_snapshot.py\", \"worker_supervisor.py\",\n           \"worker_transfer.py\", \"worker_wire.py\"}\nif not isinstance(support, dict) or set(support) != allowed:\n    raise RuntimeError(\"unexpected worker support files\")\nbase = pathlib.Path(\"/var/tmp/argus-support\")\nbase.mkdir(mode=0o700)\nfor name, content in support.items():\n    (base / name).write_text(content, encoding=\"utf-8\")\nsys.path.insert(0, str(base))\nfrom worker_supervisor import run\nwith channel:\n    run(channel)\n"
 volumes:
   worker-ipc: {}
