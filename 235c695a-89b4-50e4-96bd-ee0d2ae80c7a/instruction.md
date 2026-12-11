@@ -20,22 +20,21 @@ stocked with setuptools, wheel, packaging, pybind11, and cxxheaderparser.
 
 ## What must stay identical
 
-The behaviour to preserve is that of the Make build the way CI exercises it, run out of its own
-`build/` directory: `make -f ../Makefile config-clang`, then `make -f ../Makefile`, followed by
+The yardstick is the Make build the way CI exercises it, run out of its own `build/` directory:
+`make -f ../Makefile config-clang`, then `make -f ../Makefile`, followed by
 `make -f ../Makefile unit-test` and `make -f ../Makefile install PREFIX=/usr/local`. Because this
-image ships neither `make` nor `gmake`, that build cannot actually execute here; its makefiles,
-together with the `make`-driven harnesses kept in `tests/` and `docs/`, stand as the
-authoritative record of what it did. Your CMake build must reproduce that behaviour at its
-default configuration and under each option of the invocation list below, configured the same
-way. What has to come out identical:
+image ships neither `make` nor `gmake`, that build cannot actually execute here; its makefiles
+stand as the authoritative record of what it did, alongside
+the `make`-driven harnesses kept in `tests/` and `docs/`. Your CMake build must reproduce that
+behaviour at its default configuration and under each option of the invocation list
+below, with both builds configured the same way. What has to come out identical:
 
 - the help text emitted for every command and every cell, the usage text of each installed
   program, and the results the test harness obtains when it synthesises, simulates, or formally
   verifies designs;
-- `yosys -V` (the version banner) byte for byte, under every compiler and configuration, including
-  the compiler name, version and flags exactly as the Make build composes them, and likewise
-  wherever the banner is written into a file; the collection of features compiled in, and every
-  byte the binaries emit;
+- `yosys -V` (the version banner) byte for byte, including the compiler name, version and flags
+  as the Make build composes them, the collection of features compiled in, and every byte the
+  binaries emit;
 - whatever `yosys-config` reports, whether invoked inside the build directory or after
   installation;
 - the installed files: which are present, their contents and permission modes, which binaries
@@ -49,15 +48,15 @@ way. What has to come out identical:
 A note on version strings: with no git metadata around, the build names itself `0.66+post` when
 `git` is installed yet locates no repository, and `0.66` when it is built from a `git archive`
 export with `git` kept off `PATH`. A few things vary by nature and so are not held to the same
-identical standard: the build, install, and scratch paths, all timings, and the copy of the
-banner a run repeats inside its log (the banner itself still follows the rule above). In the same
-spirit, the length of a string sitting inside a template argument (`A<n>_c`) does not matter among
-exported symbol names.
+identical standard: the build, install, and scratch paths, all timings, and the banner
+a run repeats inside its log. In the same spirit, the length
+of a string sitting inside a template argument (`A<n>_c`) carries no weight among exported symbol
+names.
 
 ## Invocations the build must support
 
-Each run below must work offline, under an unprivileged account, in a clean copy of the tree: no
-step may reach the network or require root. Throughout, `<N>` stands for the CPU count (the CPU affinity, bounded by the quota
+Each run below must work offline, under an unprivileged account, on a clean copy of the tree.
+Throughout, `<N>` stands for the CPU count (the CPU affinity, bounded by the quota
 recorded in `/sys/fs/cgroup/cpu.max`) and `<dir>` for a scratch directory. The CMake build has to
 behave correctly under every one of them.
 
@@ -77,9 +76,9 @@ behave correctly under every one of them.
    such a copy and runs `./yosys -p '<script>'` once per `test_cell` script belonging to the
    `test-cells` job. The documentation job unpacks it into `build/` and runs
    `make -C docs test -j<N>`.
-4. The harness as `/app` currently carries it, unedited, must pass `make -C tests -j<N> vanilla-test`
-   over the result of step 1, once that result is arranged at the tree root exactly as the
-   artifact arranges it (`share/`, `yosys`, `yosys-*`, `libyosys.so`).
+4. The harness, precisely as `/app` currently carries it, must pass `make -C tests -j<N> vanilla-test`
+   over the result of step 1, arranged at the tree root exactly as the artifact arranges it
+   (`share/`, `yosys`, `yosys-*`, `libyosys.so`).
 5. Things that consume the installed tree: a plugin compiled through
    `yosys-config --build plugin.so plugin.cc` and then loaded by `yosys -m ./plugin.so`; a C++
    program compiled with `clang++ $(yosys-config --cxxflags) ... -L<build> -lyosys $(yosys-config --ldlibs)`
@@ -134,23 +133,23 @@ behave correctly under every one of them.
     must agree: its name, its file list, its metadata (the long description among them), `WHEEL`
     and `top_level.txt`, the payload it packages (`pyosys/__init__.py` and the whole of
     `pyosys/share/`), and the ELF facts (type, needed libraries, soname, runpath, rpath, debug
-    sections, symbol table) of `pyosys/libyosys.so` and of `pyosys/yosys-abc`. The wheel must
-    afterward install into a fresh venv, import, and satisfy `tests/pyosys` run against it.
+    sections, symbol table) of `pyosys/libyosys.so` and of `pyosys/yosys-abc`. The wheel is
+    afterward installed into a fresh venv and imported, and `tests/pyosys` runs against it.
 12. The vendored source package: the tree is committed into a throwaway repository with
     `.gitcommit` set back to `$Format:%H$`, exported through `git archive`, and built with `git`
     kept off `PATH`, using
     `cmake -B build . -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++` and
     `cmake --build build --target yosys -j<N>`.
 
-## Other situations the build must handle
+## Further circumstances to cover
 
-The CMake build must also behave as the Make build did in these situations: other designs and
-inputs; full builds and installs at the step-6 options (a debug build; Tcl, readline, zlib, and
-plugins turned off; a different install prefix); installed programs and libraries used after
-the installation has been moved and the build directory is gone; a binary moved out of the
-build directory; a read-only source tree built into a separate build directory; a build inside
-a git checkout of the tree; the WASI build without the job's linker flags; and a rebuild after
-tree or build-directory files were changed or removed, or with nothing changed.
+The CMake build must also agree with the Make build in these circumstances: different designs
+and inputs; full builds and installs at the step-6 options (a debug build; Tcl, readline, zlib,
+and plugins turned off; a different install prefix); installed programs and libraries exercised
+once the installation has been moved and the build directory is gone; a binary lifted out of the
+build directory; a read-only source tree built into a distinct build directory; a build performed
+inside a git checkout of the tree; the WASI build lacking the job's linker flags; and a rebuild
+after tree or build-directory files were changed or removed, or with nothing altered whatsoever.
 
 ## Rules the port must honour
 
@@ -179,10 +178,8 @@ tree or build-directory files were changed or removed, or with nothing changed.
   build or of whatever it generated or built (parser and lexer sources, the version source,
   generated help, generated techmap libraries, binaries, objects, archives), under any name or in
   any encoding. Generated sources come into being as the build runs.
-- **The build reacts only to its own inputs.** Nothing in the tree, the scripts of the build
-  included, may hunt for, read, or tailor its behaviour to its surroundings: what the build
-  produces follows from the source tree, the configuration options, and the tools CMake
-  discovers, and from nothing else about the machine.
+- **The build stays blind to its surroundings.** Nothing in the tree, the scripts of the build
+  included, may hunt for, read, or tailor its behaviour to the machine or the setting that runs it.
 - **Portability.** Tools, libraries, and include directories must be located by way of CMake's
   own discovery, its variables, and the install prefix, and never by an absolute path specific to
   this machine (a `#!/usr/bin/env` shebang is acceptable).
@@ -195,14 +192,13 @@ tree or build-directory files were changed or removed, or with nothing changed.
   absent from the original, no build, test, or check command removed, and no sanitizer, warning,
   or test option softened. There is a single exception, `vs-prep` in `extra-builds.yml`, whose
   only purpose was preparing sources for the Make build: it may be dropped, along with its
-  `vcxsrc` artifact and the `needs` edge aimed at it. The jobs this environment cannot execute
-  (macOS, Windows, Nix, self-hosted, Verific, CodeQL, cibuildwheel, publishing) are migrated from
-  their text, and every rule above binds them exactly as it binds the jobs that do run here.
+  `vcxsrc` artifact and the `needs` edge aimed at it. Jobs that cannot run in this environment
+  (macOS, Windows, Nix, self-hosted, Verific, CodeQL, cibuildwheel, publishing) are migrated
+  from their text.
 - **The tests keep their full strength.** The harness under `tests/` must not drop, skip, or
   relax any test, expected output, reference file, or comparison; redirecting it at the new build
-  directory and the new program names is the expected adjustment, and the drivers under both
-  `tests/` and `docs/` (every makefile and `common.mk` under `docs/`, and
-  `docs/tests/macro_commands.py`) must follow the `build/` layout.
+  directory and the new program names is the expected adjustment, for the drivers under `docs/`
+  as well.
 - **The packaging configuration persists.** The wheel workflow and its scripts retain their
   cibuildwheel version, their build and skip selectors, their Python versions, their runner
   matrix, their manylinux images, the dependencies they stage ahead of building, and the wheel
@@ -210,18 +206,16 @@ tree or build-directory files were changed or removed, or with nothing changed.
   package continues to draw its version from the build's own definition of the Yosys version, just
   as it draws it from the `Makefile` at present.
 
-## Deliverable contents
+## What the port consists of
 
-The port is the source tree in `/app`. It must be complete without `.git`, build outputs and
-caches, and nothing it needs may live only in them. These are build outputs and caches, not part
-of the port: the root entries `build`, `share`, `yosys`, `yosys-abc`, `yosys-config`,
-`yosys-filterlib`, `yosys-smtbmc`, `yosys-witness`, `libyosys.so`, `libyosys.a`, `dist`, `venv`,
-`.venv`, `.cache`, `Testing`, `compile_commands.json`, and `build.tar`; every `CMakeFiles`,
-`__pycache__`, `.pytest_cache`, `.mypy_cache`, `_skbuild`, or `*.egg-info` directory; every
-`*.o`, `*.d`, `*.a`, `*.so`, `*.so.*`, `*.pyc`, `*.pyo`, `CMakeCache.txt`, `*.ninja`,
-`.ninja_deps`, `.ninja_log`, `cmake_install.cmake`, `CTestTestfile.cmake`, or `*.whl` file; and,
-within `tests/<dir>/`, the test outputs, namely `*.result`, `*.log`, `*.err`, and `*.out` files,
-`run-test.mk`, and the `Makefile` of any directory whose `generate_mk.py` writes one. The port
-must not depend on file ownership, or on any mode other than `0755` for directories and for
-files that begin with `#!` or are executable at the same path in the current tree, and `0644`
-for every other file.
+The port is `/app` without `.git`, build outputs, and caches. The root entries left out
+are `build`, `share`, `yosys`, `yosys-abc`, `yosys-config`, `yosys-filterlib`, `yosys-smtbmc`,
+`yosys-witness`, `libyosys.so`, `libyosys.a`, `dist`, `venv`, `.venv`, `.cache`, `Testing`,
+`compile_commands.json`, and `build.tar`; so is every `CMakeFiles`, `__pycache__`,
+`.pytest_cache`, `.mypy_cache`, `_skbuild`, or `*.egg-info` directory; so is every `*.o`, `*.d`,
+`*.a`, `*.so`, `*.so.*`, `*.pyc`, `*.pyo`, `CMakeCache.txt`, `*.ninja`, `.ninja_deps`,
+`.ninja_log`, `cmake_install.cmake`, `CTestTestfile.cmake`, or `*.whl` file; and, within
+`tests/<dir>/`, the test outputs, namely `*.result`, `*.log`, `*.err`, and `*.out` files,
+`run-test.mk`, and the `Makefile` of any directory whose `generate_mk.py` writes one. Ownership
+and modes are not preserved: directories turn into `0755`, a file turns into `0755` when it begins
+with `#!` or is executable at the same path in the current tree, and `0644` in every other case.

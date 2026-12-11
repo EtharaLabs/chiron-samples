@@ -10,7 +10,7 @@ ARG SOURCE_DATE_EPOCH=1796256000
 
 # The grading files, laid out with their final modes and dates in a build stage. The final stage
 # makes them root-owned.
-FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:29810257e9b4cd0ec947ed519450ce95c86dbaeabf142fe0146b504fe776e8bb AS grader-files
+FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:10778b97d7933c4ff557677894102e60b0229c461f26fb8ae485701578c1bc10 AS grader-files
 ARG SOURCE_DATE_EPOCH
 COPY --chown=10001:10001 .grader/engine /out/opt/grader/engine
 COPY --chown=10001:10001 .grader/expect /out/opt/grader/expect
@@ -26,10 +26,10 @@ RUN find /out/opt/grader /tests -type d -exec chmod 0700 {} + \
  && chmod 0700 /tests/test.sh \
  && find /out/opt/grader /tests -exec touch --no-dereference --date="@${SOURCE_DATE_EPOCH}" {} +
 
-FROM public.ecr.aws/d4u1d3p6/chiron@sha256:29810257e9b4cd0ec947ed519450ce95c86dbaeabf142fe0146b504fe776e8bb
+FROM public.ecr.aws/d4u1d3p6/chiron@sha256:10778b97d7933c4ff557677894102e60b0229c461f26fb8ae485701578c1bc10
 ARG SOURCE_DATE_EPOCH
 USER root
-LABEL org.opencontainers.image.base.digest="sha256:29810257e9b4cd0ec947ed519450ce95c86dbaeabf142fe0146b504fe776e8bb" \
+LABEL org.opencontainers.image.base.digest="sha256:10778b97d7933c4ff557677894102e60b0229c461f26fb8ae485701578c1bc10" \
       org.opencontainers.image.base.name="public.ecr.aws/d4u1d3p6/chiron" \
       org.opencontainers.image.licenses="ISC" \
       org.opencontainers.image.revision="8125af88d61c61dc47c23537abb32e87bd1206e8" \

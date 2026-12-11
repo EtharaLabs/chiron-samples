@@ -1,5 +1,0 @@
-execute_process(COMMAND "${PYTHON}" ${ARGS} OUTPUT_FILE "${OUTPUT}" RESULT_VARIABLE status)
-if(NOT status EQUAL 0)
-  file(REMOVE "${OUTPUT}")
-  message(FATAL_ERROR "Generator failed: ${ARGS}")
-endif()

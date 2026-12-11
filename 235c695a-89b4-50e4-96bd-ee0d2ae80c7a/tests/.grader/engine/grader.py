@@ -29,6 +29,73 @@ CLANG = ["-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++"]
 BINARIES = ["yosys", "yosys-abc", "yosys-filterlib"]
 SYMBOL_LITERAL = re.compile(r"A[0-9]+_c")
 TRIPLET = {"aarch64": "aarch64-linux-gnu", "x86_64": "x86_64-linux-gnu"}[os.uname().machine]
+# The task's declared CPUs (task.toml), the job count every grader build step runs with.
+WHEEL_JOBS = 8
+# The body of the cmake and ninja wrappers in the wheel step's PATH. `cmake --build` loses every
+# job count it was given (its own -j and --parallel, and the native tool's -j and -l after `--`)
+# and gets --parallel JOBS; ninja loses its -j and -l and gets -jJOBS; any other call is unchanged.
+WHEEL_SHIM = r'''import os
+import re
+import sys
+
+NATIVE = re.compile(r"-[jl][0-9.]*|--(jobs|load-average|max-load)(=.*)?")
+VALUE = re.compile(r"[0-9]+(\.[0-9]*)?")
+
+
+def native(args):
+    kept, i = [], 0
+    while i < len(args):
+        arg = args[i]
+        i += 1
+        if NATIVE.fullmatch(arg) is None:
+            kept.append(arg)
+        elif arg in ("-j", "-l", "--jobs", "--load-average", "--max-load") and i < len(args) and VALUE.fullmatch(args[i]):
+            i += 1
+    return kept
+
+
+def cmake(args):
+    cut = args.index("--") if "--" in args else len(args)
+    if "--build" not in args[:cut]:
+        return args
+    kept, i = [], 0
+    while i < cut:
+        arg = args[i]
+        i += 1
+        if arg in ("-j", "--parallel"):
+            if i < cut and not args[i].startswith("-"):
+                i += 1
+        elif not arg.startswith(("-j", "--parallel")):
+            kept.append(arg)
+    return [*kept, "--parallel", JOBS, *args[cut:cut + 1], *native(args[cut + 1:])]
+
+
+def ninja(args):
+    return ["-j" + JOBS, *native(args)]
+'''
+
+
+def wheel_shim(shim: Path, path: str) -> Path:
+    """The wheel step's wrapper directory: a cmake and a ninja that run WHEEL_JOBS jobs.
+
+    The wheel build is the one build whose job count the submission's build backend picks (one job
+    per host CPU, from setup.py), so the outcome would follow the host's core count rather than the
+    task's CPUs. Each wrapper execs the real tool found on `path`; a tool `path` lacks gets none.
+    """
+    shim.mkdir(parents=True, exist_ok=True)
+    shim.chmod(0o755)
+    python = shutil.which("python3", path=path)
+    for tool in ("cmake", "ninja"):
+        real = shutil.which(tool, path=path)
+        if python is None or real is None:
+            continue
+        wrapper = shim / tool
+        wrapper.write_text(
+            f"#!{python} -I\n{WHEEL_SHIM}\nJOBS = \"{WHEEL_JOBS}\"\nREAL = {real!r}\nos.execv(REAL, [REAL, *{tool}(sys.argv[1:])])\n",
+            encoding="utf-8",
+        )
+        wrapper.chmod(0o755)
+    return shim
 
 
 class Grader:
@@ -634,8 +701,10 @@ class Grader:
         # the wheel is built with the macOS job's compiler, clang, so no build file needs editing.
         env = {"PIP_NO_INDEX": "1", "PIP_FIND_LINKS": "/opt/wheelhouse", "PIP_DISABLE_PIP_VERSION_CHECK": "1",
                "CC": "clang", "CXX": "clang++"}
+        shim = wheel_shim(self.work / "wheel" / "shim", self.run.path)
+        build_env = {**env, "PATH": f"{shim}:{self.run.path}", "CMAKE_BUILD_PARALLEL_LEVEL": str(WHEEL_JOBS)}
         with self.guard():
-            built = self.step("wheel-build", ["python3", "-m", "pip", "wheel", "--no-index", "--find-links", "/opt/wheelhouse", "--no-deps", "-w", str(dist), "."], src, env, timeout=7200)
+            built = self.step("wheel-build", ["python3", "-m", "pip", "wheel", "--no-index", "--find-links", "/opt/wheelhouse", "--no-deps", "-w", str(dist), "."], src, build_env, timeout=7200)
         self.case(g, "build-exit", str(built.rc))
         wheels = sorted(dist.glob("*.whl"))
         self.case(g, "wheel-files", "\n".join(p.name for p in wheels))

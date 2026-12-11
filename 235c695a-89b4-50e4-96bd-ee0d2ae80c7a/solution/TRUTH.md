@@ -1,6 +1,6 @@
 <!-- FORGE-CANARY-BEGIN -->
-<!-- FORGE-CANARY-SLOT-1: 074083ea3fbafd3483b8234c8bb24e14e049b68a41a5cf8fb362e2e451f43b0c -->
-<!-- FORGE-CANARY-SLOT-2: 2afa927b5b0aebdd79f19649ed9baa56a9b43ba2b8a8e20b6b65f1fd78fbf428 -->
+<!-- FORGE-CANARY-SLOT-1: 0000000000000000000000000000000000000000000000000000000000000000 -->
+<!-- FORGE-CANARY-SLOT-2: 0000000000000000000000000000000000000000000000000000000000000000 -->
 <!-- FORGE-CANARY-END -->
 
 GENERATED SECTION. DO NOT HAND-EDIT.
@@ -72,7 +72,7 @@ Every asset names its payload, its modality, who sees it, how it is made, what p
 - Pin ubuntu: ubuntu:24.04@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852
 - Pin alpine: alpine:3@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a
 - Pin frontend: docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
-- Pin environment_index: public.ecr.aws/d4u1d3p6/chiron@sha256:29810257e9b4cd0ec947ed519450ce95c86dbaeabf142fe0146b504fe776e8bb
+- Pin environment_index: public.ecr.aws/d4u1d3p6/chiron@sha256:10778b97d7933c4ff557677894102e60b0229c461f26fb8ae485701578c1bc10
 - Licence: each Ubuntu package's /usr/share/doc/<package>/copyright, shipped in the image
 - Licence: MPL-2.0 AND MIT (the Alpine ca-certificates-bundle package, used only at build time)
 - Licence: Apache-2.0 (the BuildKit Dockerfile frontend)
