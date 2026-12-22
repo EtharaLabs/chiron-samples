@@ -1,0 +1,6430 @@
+{
+ "id": "s3_family_77",
+ "source": "m04_update_fields",
+ "steps": [
+  {
+   "case": "setup_hardware_1",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": null,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": true,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareName_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": false,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareName_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": 0,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": 1,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": -1,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": 1.5,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": 100.0,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "7",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": " ",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "word",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": [],
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareName_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": [
+      "x"
+     ],
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_displayName_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": null,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": true,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_displayName_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": false,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_displayName_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": 0,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": 1,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": -1,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": 1.5,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": 100.0,
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "7",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": " ",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "word",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_displayName_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": [],
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_displayName_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": [
+      "x"
+     ],
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareMake_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": null,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": true,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareMake_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": false,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareMake_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 0,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 1,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": -1,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 1.5,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 100.0,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "7",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": " ",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "word",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": [],
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareMake_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": [
+      "x"
+     ],
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareType_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": null,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": true,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareType_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": false,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareType_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": 0,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": 1,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": -1,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": 1.5,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": 100.0,
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "7",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": " ",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "word",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": [],
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_hardwareType_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": [
+      "x"
+     ],
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": null,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": true,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": false,
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": -1,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.5,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 100.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": "7",
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": "",
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": " ",
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": "word",
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": [],
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": [
+      "x"
+     ],
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_empty_object",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": {},
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_multiplier_object",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": {
+      "a": 1
+     },
+     "averagePpd": 100
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_null",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": null
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_true",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": true
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_false",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": false
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 0
+    }
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 1
+    }
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": -1
+    }
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 1.5
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100.0
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": "7"
+    }
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": ""
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": " "
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": "word"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": []
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_array",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": [
+      "x"
+     ]
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_object",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": {}
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_hardware_averagePpd_object",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": {
+      "a": 1
+     }
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamName_null",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": null,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_true",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": true,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamName_false",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": false,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamName_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": 0,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": 1,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": -1,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": 1.5,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": 100.0,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "7",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": " ",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_word",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "word",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamName_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": [],
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamName_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": [
+      "x"
+     ],
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamDescription_null",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": null,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_true",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": true,
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamDescription_false",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": false,
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamDescription_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": 0,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": 1,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": -1,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": 1.5,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": 100.0,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "7",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": " ",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_word",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "word",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": [],
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamDescription_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": [
+      "x"
+     ],
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_teamDescription_empty_object",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": {},
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_teamDescription_object",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": {
+      "a": 1
+     },
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_null",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": null
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_true",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": true
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_forumLink_false",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": false
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_forumLink_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": 0
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": 1
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": -1
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": 1.5
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": 100.0
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_numeric_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "7"
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_empty_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": ""
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_blank_string",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": " "
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_word",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "word"
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_empty_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": []
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_forumLink_array",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": [
+      "x"
+     ]
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "update_team_forumLink_empty_object",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": {}
+    }
+   }
+  },
+  {
+   "case": "update_team_forumLink_object",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "case": "read_hardware_after",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/2"
+   }
+  },
+  {
+   "case": "read_team_after",
+   "http": {
+    "method": "GET",
+    "path": "/teams/2"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHwOne",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "169",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamOne"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "514",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": null,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "223",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": true,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": false,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": 0,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"0\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": 1,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"1\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": -1,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"-1\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "159",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": 1.5,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"1.5\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "160",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": 100.0,
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"100.0\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "162",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "7",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"7\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": " ",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \" \",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "word",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"word\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "161",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": [],
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareName_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": [
+      "x"
+     ],
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": null,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'displayName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "223",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": true,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": false,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": 0,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"0\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": 1,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"1\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": -1,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"-1\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "159",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": 1.5,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"1.5\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "160",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": 100.0,
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"100.0\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "162",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "7",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"7\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "158",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'displayName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": " ",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \" \",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'displayName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "word",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"word\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "161",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_displayName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": [],
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;displayName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_displayName_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": [
+      "x"
+     ],
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;displayName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": null,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": true,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": false,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 0,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"0\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "273",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 1,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"1\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "273",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": -1,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"-1\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "274",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 1.5,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"1.5\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "275",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": 100.0,
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"100.0\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "277",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "7",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"7\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "273",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "272",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": " ",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \" \",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "273",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "word",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"word\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "276",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": [],
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareMake&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareMake_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": [
+      "x"
+     ],
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareMake&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": null,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "238",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": true,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": false,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": 0,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"0\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "263",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": 1,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"1\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "263",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": -1,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"-1\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": 1.5,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"1.5\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": 100.0,
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"100.0\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "267",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "7",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"7\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "263",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "262",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": " ",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \" \",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "263",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "word",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"word\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "266",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": [],
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareType&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_hardwareType_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": [
+      "x"
+     ],
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareType&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": null
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": true
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": false
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 0.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'multiplier' must be 1.00 or higher\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "259",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": -1
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": -1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'multiplier' must be 1.00 or higher\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "260",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.5
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.5,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 100.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 100.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "168",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": "7"
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 7.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_empty_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": ""
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Error deserialize JSON value into type: class java.lang.Double.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": " "
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Error deserialize JSON value into type: class java.lang.Double.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_word",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": "word"
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Error deserialize JSON value into type: class java.lang.Double.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": []
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Can&#x27;t deserialize JSON array into: double",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "229",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": [
+      "x"
+     ]
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Can&#x27;t deserialize JSON array into: double",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "229",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": {}
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Cannot create instance of a class: double, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_multiplier_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": {
+      "a": 1
+     }
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Cannot create instance of a class: double, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": null,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": true,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": false,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 0,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 0\n  },\n  \"errors\": [\n    \"Field 'averagePpd' must be 1 or higher\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "254",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 1,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "164",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": -1,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": -1\n  },\n  \"errors\": [\n    \"Field 'averagePpd' must be 1 or higher\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_fraction",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 1.5,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_exponent",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100.0,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": "7",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 7\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "164",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": "",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": " ",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_word",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": "word",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": [],
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "227",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": [
+      "x"
+     ],
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "227",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": {},
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "253",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_hardware_averagePpd_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": {
+      "a": 1
+     },
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "253",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": null
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "161",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": true
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": false
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 0
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"0\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 1
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"1\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": -1
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"-1\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "103",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 1.5
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"1.5\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "104",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 100.0
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"100.0\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "106",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "7"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"7\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": ""
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "181",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": " "
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \" \",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "182",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "word"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"word\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "105",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": []
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamName_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": [
+      "x"
+     ]
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamDescription_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": null,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "86",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": true,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamDescription_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": false,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamDescription_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 0,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"0\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 1,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"1\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": -1,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"-1\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "113",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 1.5,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"1.5\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "114",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 100.0,
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"100.0\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "116",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "7",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"7\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "86",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": " ",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "86",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "word",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"word\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "115",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": [],
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamDescription&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "250",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamDescription_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": [
+      "x"
+     ],
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamDescription&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "250",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_teamDescription_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": {},
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "86",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_teamDescription_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": {
+      "a": 1
+     },
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "86",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_forumLink_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": null,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_forumLink_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": true,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": false,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 0,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"0\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '0'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "176",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 1,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"1\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '1'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "176",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": -1,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"-1\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '-1'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "178",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 1.5,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"1.5\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '1.5'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "180",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 100.0,
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"100.0\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '100.0'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "184",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "7",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"7\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '7'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "176",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_forumLink_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": " ",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_forumLink_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "word",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"word\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: 'word'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "182",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": [],
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;forumLink&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": [
+      "x"
+     ],
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;forumLink&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "update_team_forumLink_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": {},
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "update_team_forumLink_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": {
+      "a": 1
+     },
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "read_hardware_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 7\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429185",
+     "connection": "close",
+     "content-length": "164",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "etag": "\"-1158175710\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "read_team_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/teams/2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429185",
+     "connection": "close",
+     "content-length": "68",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "etag": "\"-1937372036\""
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "Every field of the hardware and team update bodies given each JSON type in turn; then both resources read back."
+}

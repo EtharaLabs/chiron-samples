@@ -1,0 +1,8 @@
+target_sources(yosys_objs PRIVATE techlibs/efinix/synth_efinix.cc)
+target_sources(yosys_objs PRIVATE techlibs/efinix/efinix_fixcarry.cc)
+yosys_share_file(share/efinix techlibs/efinix/cells_map.v)
+yosys_share_file(share/efinix techlibs/efinix/arith_map.v)
+yosys_share_file(share/efinix techlibs/efinix/cells_sim.v)
+yosys_share_file(share/efinix techlibs/efinix/brams_map.v)
+yosys_share_file(share/efinix techlibs/efinix/gbuf_map.v)
+yosys_share_file(share/efinix techlibs/efinix/brams.txt)

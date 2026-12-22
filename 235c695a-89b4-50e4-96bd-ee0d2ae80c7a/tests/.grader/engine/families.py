@@ -75,7 +75,7 @@ GIT_ENV = {
 
 
 def run(g: Grader, selected: list[str]) -> None:
-    """Run the hosts the selected families need, in order. Nothing reads the clock (ADR 0058)."""
+    """Run the hosts the selected families need, in order. Nothing reads the clock."""
     wanted = [f for f in FAMILIES if f in selected]
     if wanted:
         # Installed consumers resolve the real prefix; placing B0 there again is idempotent.

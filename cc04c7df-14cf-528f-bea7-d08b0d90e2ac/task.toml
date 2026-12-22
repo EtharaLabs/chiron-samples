@@ -1,6 +1,8 @@
 schema_version = "1.4"
 reward_type = "bounded_continuous"
 
+# The grader copies /app without git metadata, build trees, caches, IDE state or archives. /app is a
+# git repository in the agent image, and the grader never reads git metadata (grade.py strips .git).
 [[artifacts]]
 source = "/app"
 destination = "D1_migrated-app"
@@ -19,6 +21,8 @@ exclude = [
     "*.war",
     "*.ear",
     "*.log",
+    ".venv",
+    "venv",
 ]
 
 [task]
@@ -48,6 +52,7 @@ keywords = [
 ]
 
 [metadata]
+harbor_release = "0.24.0"
 null_floor = 0.0
 discrimination_weight = 1.0
 platforms = ["linux/amd64", "linux/arm64"]
@@ -68,16 +73,20 @@ gpus = 0
 workdir = "/app"
 
 [verifier]
-timeout_sec = 10800.0
+timeout_sec = 21600.0
 user = "2002:2002"
 environment_mode = "separate"
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 
+# The judge key is not declared here: a runner passes it at run time with
+# `harbor run --ve 'OPENAI_API_KEY=${OPENAI_API_KEY}'`. Without it the reward is the compiled score alone.
 [verifier.env]
 LITELLM_LOCAL_MODEL_COST_MAP = "True"
 
 [verifier.environment]
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 build_timeout_sec = 3600.0
 cpus = 4
 memory_mb = 8192

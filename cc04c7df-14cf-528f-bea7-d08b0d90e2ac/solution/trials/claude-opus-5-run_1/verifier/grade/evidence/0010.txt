@@ -1,0 +1,31 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/StateInterceptor.java (added against State A) ===
+@@ lines 36-44 of 91
+36 +| import me.zodac.folding.state.SystemStateManager;
+37 +| import org.apache.logging.log4j.LogManager;
+38 +| import org.apache.logging.log4j.Logger;
+39 +| import org.springframework.stereotype.Component;
+40 +| import org.springframework.web.method.HandlerMethod;
+41 +| import org.springframework.web.servlet.HandlerInterceptor;
+42 +| 
+43 +| /**
+44 +|  * {@link HandlerInterceptor} that intercepts all requests and verifies that the system is in a valid {@link me.zodac.folding.api.state.SystemState}
+@@ lines 48-66 of 91
+48 +|  * If a function is annotated with {@link ReadRequired} and the current {@link me.zodac.folding.api.state.SystemState} does not allow
+49 +|  * {@link OperationType#READ} operations, or is annotated with {@link WriteRequired} and the current
+50 +|  * {@link me.zodac.folding.api.state.SystemState} does not allow {@link OperationType#WRITE} operations, we return a
+51 +|  * <b>503_SERVICE_UNAVAILABLE</b> response.
+52 +|  *
+53 +|  * @see SystemStateManager
+54 +|  */
+55 +| @Component
+56 +| public class StateInterceptor implements HandlerInterceptor {
+57 +| 
+58 +|     private static final Logger LOGGER = LogManager.getLogger();
+59 +| 
+60 +|     @Override
+61 +|     public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler) throws IOException {
+62 +|         LOGGER.debug("Checking system state for REST request at '{}'", request.getRequestURL());
+63 +| 
+64 +|         try {
+65 +|             return validateSystemState(response, handler);
+66 +|         } catch (final Exception e) {

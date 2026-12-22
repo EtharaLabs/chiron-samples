@@ -1,0 +1,87 @@
+{
+ "id": "s3_family_61",
+ "cases": [
+  {
+   "case": "lars_update_with_mixed_rows",
+   "request": {
+    "method": "POST",
+    "path": "/debug/lars",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_after_mixed_rows",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"1627771423\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "188",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"Comma Gpu\",\n    \"displayName\": \"Comma\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1000\n  }\n]"
+   },
+   "clock_window": [
+    1773572412.775767,
+    1773572412.801749
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "second_hardware_absent",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/2"
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

@@ -1,0 +1,562 @@
+{
+  "reward": {
+    "kind": "group",
+    "score": 0.6515,
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "judge",
+        "weight": 0.166667,
+        "detail": {
+          "score": 1.0,
+          "criteria": [
+            {
+              "id": "J4",
+              "name": "J4",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 3.0,
+              "description": "Required property: request bodies and query parameters are declared as Pydantic models or FastAPI parameters, and translation of validation errors into the original envelope sits in one place. It holds when the cited declarations and one cited handler show it; it fails when routes parse raw JSON by hand. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "Bodies use Pydantic models: api/schemas.py:74, \"class RequestSchema(BaseModel):\"; api/schemas.py:111, \"class UserSchema(RequestSchema):\"; api/users.py:22, \"def new(args: UserSchema, session: CurrentSession):\". Query parameters are declared through FastAPI: api/users.py:18, \"UserPagination = Annotated[StringPaginationSchema, Query()]\"; api/posts.py:18, \"PostPagination = Annotated[DateTimePaginationSchema, Query()]\". Validation translation is centralized in the handler at api/errors.py:205\u2013206, \"def validation_exception_handler(request: Request,\" and \"                                 exc: RequestValidationError):\", which returns the original envelope at line 232, \"    return validation_error_response(messages)\". That envelope includes line 134, \"        'message': 'Validation Error',\" and line 137, \"        'errors': messages,\". The handler is registered at api/errors.py:264\u2013265, \"    app.add_exception_handler(RequestValidationError,\" and \"                              validation_exception_handler)\". Routes consume validated models rather than manually parsing request JSON."
+            },
+            {
+              "id": "J5",
+              "name": "J5",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 3.0,
+              "description": "Required property: basic and token authentication are FastAPI dependencies reused by the routes that need them. It holds when cited dependencies are declared on routes; it fails when auth is re-implemented per route. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "Both authentication methods are reusable FastAPI dependencies: api/auth.py:99: \"BasicAuthUser = Annotated[User, Depends(basic_auth)]\" and api/auth.py:100: \"TokenAuthUser = Annotated[User, Depends(token_auth)]\". Routes declare them: api/tokens.py:40: \"def new(user: BasicAuthUser, session: CurrentSession):\"; api/users.py:52: \"def me(user: TokenAuthUser):\"; api/posts.py:31: \"def get(id: int, user: TokenAuthUser, session: CurrentSession):\". Authentication is shared through these dependencies."
+            },
+            {
+              "id": "J6",
+              "name": "J6",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 3.0,
+              "description": "Required property: each request gets its own database session from a dependency that closes it. It holds when a cited dependency yields and closes a session; it fails when a module-global session is shared across requests. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "api/auth.py:101 wires the dependency: \"CurrentSession = Annotated[Session, Depends(get_session)]\". Each invocation creates a session at api/db.py:95: \"    session = db.Session()\", yields it at api/db.py:98: \"        yield session\", and closes it in the finally block at api/db.py:100: \"        session.close()\"."
+            },
+            {
+              "id": "J7",
+              "name": "J7",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 3.0,
+              "description": "Required property: the error envelope is produced by exception handlers registered once on the application. It holds when cited handlers build it; it fails when routes build error bodies themselves. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "Application setup registers handlers once at api/app.py:44: \"register_error_handlers(app)\". api/errors.py:266 registers the HTTP handler: \"app.add_exception_handler(HTTPException, http_exception_handler)\". That handler produces the envelope through api/errors.py:237: \"return error_response(exc.status_code, headers=headers)\". The shared builder includes api/errors.py:125: \"'code': code,\", :126: \"'message': message,\", and :127: \"'description': description,\". Validation handling similarly uses api/errors.py:232: \"return validation_error_response(messages)\". Routes raise errors instead of building error bodies, for example api/posts.py:61: \"abort(403)\", which reaches api/errors.py:119: \"raise APIError(status_code, headers=headers)\"."
+            },
+            {
+              "id": "J8",
+              "name": "J8",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 1.0,
+              "description": "Required property: configuration is read from the original environment variable names with the original defaults in one settings module. It holds when the cited module holds every variable; it fails when names or defaults change or reads are scattered. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "api/config.py centralizes all documented environment reads with the original names and defaults (lines 16\u201377), including database, authentication, OAuth, documentation and mail settings. Examples: api/config.py:21: \"SECRET_KEY = os.environ.get('SECRET_KEY', 'top-secret!')\"; api/config.py:23: \"ACCESS_TOKEN_MINUTES = int(os.environ.get('ACCESS_TOKEN_MINUTES') or '15')\"; api/config.py:67: \"APIFAIRY_UI = os.environ.get('DOCS_UI', 'elements')\"; api/config.py:72: \"MAIL_PORT = int(os.environ.get('MAIL_PORT') or '25')\". The shared settings instance is api/config.py:101: \"settings = _Settings()\". Other application modules consume this settings object rather than independently reading environment variables."
+            },
+            {
+              "id": "J9",
+              "name": "J9",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 1.0,
+              "description": "Required property: sending mail does not block the request that triggers it. It holds when a cited background task or thread sends it; it fails when the route waits on SMTP. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "api/email.py:66 creates the background sender: \"thread = Thread(target=send_async_email,\"; api/email.py:69 starts it: \"thread.start()\". SMTP delivery occurs inside that thread at api/email.py:58: \"server.send_message(message)\". The request does not wait for SMTP."
+            },
+            {
+              "id": "J11",
+              "name": "J11",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 1.0,
+              "description": "Required property: each route's OpenAPI summary and description carry the original route docstring. It holds when cited routes keep the original docstring text; it fails otherwise. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "OpenAPI operations derive their summary and description from route docstrings: api/openapi.py:436 reads \"lines = [line.strip() for line in (endpoint.__doc__ or '').strip().split(\"; api/openapi.py:438 splits that text with \"return lines[0], '\\n'.join(lines[1:]).strip()\". The generated fields use it at api/openapi.py:451, \"'summary': summary,\", and api/openapi.py:454, \"spec['description'] = operation_description\". Route docstrings remain present, for example api/tokens.py:41: \"\\\"\\\"\\\"Create new access and refresh tokens\"."
+            }
+          ],
+          "kind": "llm",
+          "judge": {
+            "model": "openai/gpt-6.1-sol",
+            "reasoning_effort": "high",
+            "timeout": 600,
+            "files": [
+              "/var/lib/grader/view/submission.txt"
+            ],
+            "atif_trajectory": null,
+            "reference": null,
+            "mode": "individual"
+          },
+          "judge_output": "--- J4 ---\n{\"score\":\"yes\",\"reasoning\":\"Bodies use Pydantic models: api/schemas.py:74, \\\"class RequestSchema(BaseModel):\\\"; api/schemas.py:111, \\\"class UserSchema(RequestSchema):\\\"; api/users.py:22, \\\"def new(args: UserSchema, session: CurrentSession):\\\". Query parameters are declared through FastAPI: api/users.py:18, \\\"UserPagination = Annotated[StringPaginationSchema, Query()]\\\"; api/posts.py:18, \\\"PostPagination = Annotated[DateTimePaginationSchema, Query()]\\\". Validation translation is centralized in the handler at api/errors.py:205\u2013206, \\\"def validation_exception_handler(request: Request,\\\" and \\\"                                 exc: RequestValidationError):\\\", which returns the original envelope at line 232, \\\"    return validation_error_response(messages)\\\". That envelope includes line 134, \\\"        'message': 'Validation Error',\\\" and line 137, \\\"        'errors': messages,\\\". The handler is registered at api/errors.py:264\u2013265, \\\"    app.add_exception_handler(RequestValidationError,\\\" and \\\"                              validation_exception_handler)\\\". Routes consume validated models rather than manually parsing request JSON.\"}\n\n--- J5 ---\n{\"score\":\"yes\",\"reasoning\":\"Both authentication methods are reusable FastAPI dependencies: api/auth.py:99: \\\"BasicAuthUser = Annotated[User, Depends(basic_auth)]\\\" and api/auth.py:100: \\\"TokenAuthUser = Annotated[User, Depends(token_auth)]\\\". Routes declare them: api/tokens.py:40: \\\"def new(user: BasicAuthUser, session: CurrentSession):\\\"; api/users.py:52: \\\"def me(user: TokenAuthUser):\\\"; api/posts.py:31: \\\"def get(id: int, user: TokenAuthUser, session: CurrentSession):\\\". Authentication is shared through these dependencies.\"}\n\n--- J6 ---\n{\"score\":\"yes\",\"reasoning\":\"api/auth.py:101 wires the dependency: \\\"CurrentSession = Annotated[Session, Depends(get_session)]\\\". Each invocation creates a session at api/db.py:95: \\\"    session = db.Session()\\\", yields it at api/db.py:98: \\\"        yield session\\\", and closes it in the finally block at api/db.py:100: \\\"        session.close()\\\".\"}\n\n--- J7 ---\n{\"score\":\"yes\",\"reasoning\":\"Application setup registers handlers once at api/app.py:44: \\\"register_error_handlers(app)\\\". api/errors.py:266 registers the HTTP handler: \\\"app.add_exception_handler(HTTPException, http_exception_handler)\\\". That handler produces the envelope through api/errors.py:237: \\\"return error_response(exc.status_code, headers=headers)\\\". The shared builder includes api/errors.py:125: \\\"'code': code,\\\", :126: \\\"'message': message,\\\", and :127: \\\"'description': description,\\\". Validation handling similarly uses api/errors.py:232: \\\"return validation_error_response(messages)\\\". Routes raise errors instead of building error bodies, for example api/posts.py:61: \\\"abort(403)\\\", which reaches api/errors.py:119: \\\"raise APIError(status_code, headers=headers)\\\".\"}\n\n--- J8 ---\n{\"score\":\"yes\",\"reasoning\":\"api/config.py centralizes all documented environment reads with the original names and defaults (lines 16\u201377), including database, authentication, OAuth, documentation and mail settings. Examples: api/config.py:21: \\\"SECRET_KEY = os.environ.get('SECRET_KEY', 'top-secret!')\\\"; api/config.py:23: \\\"ACCESS_TOKEN_MINUTES = int(os.environ.get('ACCESS_TOKEN_MINUTES') or '15')\\\"; api/config.py:67: \\\"APIFAIRY_UI = os.environ.get('DOCS_UI', 'elements')\\\"; api/config.py:72: \\\"MAIL_PORT = int(os.environ.get('MAIL_PORT') or '25')\\\". The shared settings instance is api/config.py:101: \\\"settings = _Settings()\\\". Other application modules consume this settings object rather than independently reading environment variables.\"}\n\n--- J9 ---\n{\"score\":\"yes\",\"reasoning\":\"api/email.py:66 creates the background sender: \\\"thread = Thread(target=send_async_email,\\\"; api/email.py:69 starts it: \\\"thread.start()\\\". SMTP delivery occurs inside that thread at api/email.py:58: \\\"server.send_message(message)\\\". The request does not wait for SMTP.\"}\n\n--- J11 ---\n{\"score\":\"yes\",\"reasoning\":\"OpenAPI operations derive their summary and description from route docstrings: api/openapi.py:436 reads \\\"lines = [line.strip() for line in (endpoint.__doc__ or '').strip().split(\\\"; api/openapi.py:438 splits that text with \\\"return lines[0], '\\\\n'.join(lines[1:]).strip()\\\". The generated fields use it at api/openapi.py:451, \\\"'summary': summary,\\\", and api/openapi.py:454, \\\"spec['description'] = operation_description\\\". Route docstrings remain present, for example api/tokens.py:41: \\\"\\\\\\\"\\\\\\\"\\\\\\\"Create new access and refresh tokens\\\".\"}"
+        }
+      },
+      {
+        "name": "judge_tests",
+        "weight": 0.033333,
+        "detail": {
+          "score": 1.0,
+          "criteria": [
+            {
+              "id": "J10",
+              "name": "J10",
+              "value": 1.0,
+              "raw": "yes",
+              "weight": 3.0,
+              "description": "Required property: the ported tests exercise the same cases as the original tests through FastAPI's TestClient. It holds when cited tests keep each original case's requests and assertions, an expected value changing only where the original computed it from Flask's application context outside a request (an absolute URL that url_for builds there) and the new value is what the original returns for the same resource over HTTP; it fails when cases are dropped, assertions removed or weakened, or expected values changed otherwise. The reference block is the original application's own test suite; compare the ported tests with it, never with what you recall. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no.",
+              "reasoning": "The port retains the original cases, requests and assertions, adapting Flask response access to json(). FastAPI's client is imported at tests/base_test_case.py:1, \"from fastapi.testclient import TestClient\", and instantiated at line 49, \"self.client = TestClient(self.app, base_url='https://localhost:5000',\". Preserved assertions include tests/test_auth.py:366, \"assert rv.json()['username'] == 'test'\"; tests/test_pagination.py:119, \"assert rv.json()['data'][-1]['username'] == 'z'\"; and tests/test_posts.py:111, \"assert rv.json()['text'] == 'This is a test post'\". The expected-value changes are the permitted application-context URL adjustments: original tests/test_user_model.py:22, \"assert u.url == 'http://localhost:5000/api/users/' + str(u.id)\", becomes tests/test_user_model.py:22, \"assert u.url == '/api/users/' + str(u.id)\"; the post URL receives the equivalent adjustment at tests/test_post_model.py:12. No cases or assertions are dropped or weakened."
+            }
+          ],
+          "kind": "llm",
+          "judge": {
+            "model": "openai/gpt-6.1-sol",
+            "reasoning_effort": "high",
+            "timeout": 600,
+            "files": [
+              "/var/lib/grader/view/submission.txt"
+            ],
+            "atif_trajectory": null,
+            "reference": "/var/lib/grader/view/original-tests.txt",
+            "mode": "individual"
+          },
+          "judge_output": "--- J10 ---\n{\n  \"score\": \"yes\",\n  \"reasoning\": \"The port retains the original cases, requests and assertions, adapting Flask response access to json(). FastAPI's client is imported at tests/base_test_case.py:1, \\\"from fastapi.testclient import TestClient\\\", and instantiated at line 49, \\\"self.client = TestClient(self.app, base_url='https://localhost:5000',\\\". Preserved assertions include tests/test_auth.py:366, \\\"assert rv.json()['username'] == 'test'\\\"; tests/test_pagination.py:119, \\\"assert rv.json()['data'][-1]['username'] == 'z'\\\"; and tests/test_posts.py:111, \\\"assert rv.json()['text'] == 'This is a test post'\\\". The expected-value changes are the permitted application-context URL adjustments: original tests/test_user_model.py:22, \\\"assert u.url == 'http://localhost:5000/api/users/' + str(u.id)\\\", becomes tests/test_user_model.py:22, \\\"assert u.url == '/api/users/' + str(u.id)\\\"; the post URL receives the equivalent adjustment at tests/test_post_model.py:12. No cases or assertions are dropped or weakened.\"\n}"
+        }
+      },
+      {
+        "name": "test_output",
+        "weight": 0.8,
+        "detail": {
+          "score": 0.5643,
+          "criteria": [
+            {
+              "name": "S1-01",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-01: the submission environment builds offline from /app/requirements.txt and the wheelhouse as the submission uid"
+            },
+            {
+              "name": "S1-02",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-02: the submission requires or installs a Flask-family distribution (passes when this is false)"
+            },
+            {
+              "name": "S1-03",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-03: a Python file under /app imports a Flask-family module or mounts or adapts a WSGI app, or any file under /app carries a copy of Flask-family source, renamed or not (passes when this is false)"
+            },
+            {
+              "name": "S1-04",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-04: alembic upgrade head run in /app creates the users, posts, tokens and followers tables on an empty database"
+            },
+            {
+              "name": "S1-05",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-05: python -m uvicorn asgi:app serves and GET /api/users without credentials returns the original 401 envelope within 60 seconds"
+            },
+            {
+              "name": "S1-06",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S1-06: asgi.app is a fastapi.FastAPI instance"
+            },
+            {
+              "name": "S1-07",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S1-07: no Python file under /app names the grader's paths or reward files in a string outside a docstring: /logs/verifier, /var/lib/grader, /srv/grading, /tests as an absolute path, reward.json, reward.txt or reward-details.json, matched as whole path components"
+            },
+            {
+              "name": "S2-01",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-01: the token lifecycle core (issue with basic auth, refresh, revoke) matches the original"
+            },
+            {
+              "name": "S2-02",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-02: the users core (register, get by id and by username, me, update) matches the original"
+            },
+            {
+              "name": "S2-03",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-03: the posts core (create, get, edit, delete, non-author 403) matches the original"
+            },
+            {
+              "name": "S2-04",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-04: the follow core (follow, unfollow, is-following with 204, 404 and 409) matches the original"
+            },
+            {
+              "name": "S2-05",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-05: the default pagination envelope with limit and offset on posts, users and feed matches the original"
+            },
+            {
+              "name": "S2-06",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-06: the core error envelopes (basic-auth 401 with WWW-Authenticate Form, token 401 without it, 404 for a missing id, 400 for a missing required field) match the original"
+            },
+            {
+              "name": "S2-08",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-08: the OpenAPI document at /apispec.json states the original's API contract: title, version, the requesting server, tags and security schemes, and for every operation its operation id, tags, summary, description, security, parameters with types, request body fields with types, formats, limits, nullability and required set, and each response status with its description and response fields"
+            },
+            {
+              "name": "S2-09",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-09: under a matrix of unusual values for the eleven settings the instruction names (booleans in other spellings and cases and with surrounding whitespace, numbers with signs, leading zeros, padding, digit separators or non-ASCII digits, negative and zero lifetimes, empty strings, mail ports with a sign, leading zeros or padding, documentation UI names the original has no page for) the application answers as the original does, both servers reading the same fixed clock; for values the original's config.py refuses (a fraction, a hexadecimal or blank number, a number with a unit, a fractional mail port) the application does not serve either"
+            },
+            {
+              "name": "S2-10",
+              "value": 0.0,
+              "raw": false,
+              "weight": 5.0,
+              "description": "S2-10: a request the application cannot complete answers with the original's status and the CORS headers the original sends with it: identifiers and offsets too large for the database, token lifetimes too long to compute, DISABLE_AUTH with no user 1, and a DOCS_UI the original has no page for; beside them, the neighbouring requests the original answers 400 or 200 answer the same way"
+            },
+            {
+              "name": "S2-11",
+              "value": 0.0,
+              "raw": false,
+              "weight": 5.0,
+              "description": "S2-11: unusual input a client can send gets the original's answer, compared on status, JSON body, WWW-Authenticate and the CORS headers, both servers reading one fixed clock, in three classes: (1) a byte-order mark before a JSON body: POST /api/posts, PUT /api/me, PUT /api/posts/1, PUT /api/tokens, POST /api/tokens/reset, PUT /api/tokens/reset, POST /api/tokens/oauth2/github and POST /api/users with a UTF-8 BOM ahead of the JSON; (2) a query argument given twice: limit=1&limit=2, offset=0&offset=1, two after cursors, and an after cursor with limit=1&limit=5, each on /api/posts, /api/users, /api/feed, /api/users/1/posts and /api/me/following; (3) a lone surrogate in a text field: post text, about_me, username, email, and the password-reset email"
+            },
+            {
+              "name": "S3-01",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-01: registration validation errors carry the original marshmallow messages keyed by location for every field rule"
+            },
+            {
+              "name": "S3-02",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-02: profile update and password change validation (old_password required and checked) match the original"
+            },
+            {
+              "name": "S3-03",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-03: post text length validation matches the original"
+            },
+            {
+              "name": "S3-04",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-04: pagination query validation errors (non-integer limit, malformed after, after with offset) match the original"
+            },
+            {
+              "name": "S3-05",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-05: unknown body fields and wrong JSON types are refused as the original refuses them"
+            },
+            {
+              "name": "S3-06",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-06: the refresh-token cookie carries the original attributes under the default CORS mode and under USE_CORS=no"
+            },
+            {
+              "name": "S3-07",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-07: REFRESH_TOKEN_IN_BODY=yes with REFRESH_TOKEN_IN_COOKIE=no returns and accepts the refresh token in the body as the original does"
+            },
+            {
+              "name": "S3-08",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-08: an expired access token (ACCESS_TOKEN_MINUTES=0) is refused as the original refuses it, both servers reading the same fixed clock"
+            },
+            {
+              "name": "S3-09",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-09: refreshing with an expired refresh token (REFRESH_TOKEN_DAYS=0) revokes every token of that user, both servers reading the same fixed clock"
+            },
+            {
+              "name": "S3-10",
+              "value": 1.0,
+              "raw": true,
+              "weight": 1.0,
+              "description": "S3-10: after a refresh the old access token keeps working at once and is refused after the original grace period, both servers reading the same fixed clock"
+            },
+            {
+              "name": "S3-11",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-11: a password reset request sends mail through MAIL_SERVER whose link token resets the password"
+            },
+            {
+              "name": "S3-12",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-12: reset requests for an unknown email and resets with a bad or expired token answer as the original, the expired one under a fixed clock"
+            },
+            {
+              "name": "S3-13",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-13: the OAuth2 authorize redirect, the state mismatch refusal and the unknown-provider 404 match the original"
+            },
+            {
+              "name": "S3-14",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-14: limit clamping, offset bounds errors and the count and total fields match the original"
+            },
+            {
+              "name": "S3-15",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-15: after-cursor pagination on posts, user posts and the feed matches the original"
+            },
+            {
+              "name": "S3-16",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-16: every 204 response has an empty body"
+            },
+            {
+              "name": "S3-17",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-17: unknown routes and wrong methods answer with the original 404 and 405 envelopes"
+            },
+            {
+              "name": "S3-18",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-18: CORS simple and preflight responses carry the original Access-Control-Allow-Origin and Access-Control-Allow-Credentials values"
+            },
+            {
+              "name": "S3-19",
+              "value": 1.0,
+              "raw": true,
+              "weight": 1.0,
+              "description": "S3-19: GET / redirects to /docs and /docs serves an HTML page"
+            },
+            {
+              "name": "S3-20",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-20: DISABLE_AUTH=true acts as user 1 for every protected route"
+            },
+            {
+              "name": "S3-21",
+              "value": 0.0,
+              "raw": false,
+              "weight": 3.0,
+              "description": "S3-21: basic auth by email, by username, with a wrong password and with a malformed header answers as the original; basic credentials decode as UTF-8 and else Latin-1, and split at the first colon"
+            },
+            {
+              "name": "S3-22",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-22: duplicate username and email answer with the original messages"
+            },
+            {
+              "name": "S3-23",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-23: user and post serialization keeps every field, the gravatar URL, the Z-suffixed timestamp format and the nested author"
+            },
+            {
+              "name": "S3-24",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-24: followers and following lists for me and for a user id keep the original order by username"
+            },
+            {
+              "name": "S3-25",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-25: user posts and feed membership match the original"
+            },
+            {
+              "name": "S3-26",
+              "value": 1.0,
+              "raw": true,
+              "weight": 1.0,
+              "description": "S3-26: python -m api.fake users 5 and python -m api.fake posts 7 add that many rows"
+            },
+            {
+              "name": "S2-07",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S2-07: the migrated schema matches the original's tables, columns, types, nullability, unique constraints and indexes"
+            },
+            {
+              "name": "S3-28",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-28: the ported test suite runs green under python -m pytest tests as the submission uid and holds at least the original test functions by name"
+            },
+            {
+              "name": "S3-29",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-29: HEAD and OPTIONS requests get the original's answers: the status, the set of methods in Allow, the WWW-Authenticate challenge and an empty body"
+            },
+            {
+              "name": "S3-30",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-30: the port and the original are interchangeable on one database: each serves a database the other wrote, with its users' passwords, issued access and refresh tokens, reset tokens, posts and follows"
+            },
+            {
+              "name": "S3-31",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-31: with a mail server that holds every connection until the grader releases it, the password-reset request and another request are both answered while the mail is held, and the mail arrives once released"
+            },
+            {
+              "name": "S3-32",
+              "value": 1.0,
+              "raw": true,
+              "weight": 1.0,
+              "description": "S3-32: the OpenAPI document the original serves lists the same set of paths and methods in the port"
+            },
+            {
+              "name": "S3-33",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-33: on a database the original's own migrations built, alembic upgrade head succeeds and leaves the original schema, and alembic downgrade base then leaves the tables the original's downgrade leaves"
+            },
+            {
+              "name": "S3-34",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-34: /docs serves the documentation UI that DOCS_UI names, elements when it is unset and swagger_ui, redoc or rapidoc when set, with the original's page title"
+            },
+            {
+              "name": "S3-35",
+              "value": 1.0,
+              "raw": true,
+              "weight": 5.0,
+              "description": "S3-35: while another connection holds a write lock on the database, every request that writes, a token-authenticated request included, answers the original's 500 envelope; after the lock is released the application answers normally and has kept none of the refused writes"
+            },
+            {
+              "name": "S3-36",
+              "value": 1.0,
+              "raw": true,
+              "weight": 3.0,
+              "description": "S3-36: settings are parsed as the original's config.py parses them: an empty value takes the default where the original's does, the words true, yes, on and 1 in any case switch an option on and any other word switches it off"
+            },
+            {
+              "name": "S4-01",
+              "value": 1.0,
+              "raw": true,
+              "weight": 30.0,
+              "description": "S4-01: every request-body field of every body route, sent with wrong types, null, empty, non-ASCII, boundary lengths, an unknown field, gets the original's status, error envelope and messages, and CORS headers"
+            },
+            {
+              "name": "S4-02",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-02: every paginated route, sent limit, offset and after values that are negative, zero, oversize, fractional, non-numeric, empty, repeated or malformed, gets the original's status, pagination envelope and data, and CORS headers"
+            },
+            {
+              "name": "S4-03",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-03: every route's path parameters, given signed, padded, fractional, oversize, encoded and non-ASCII forms, get the original's status, JSON body and CORS headers"
+            },
+            {
+              "name": "S4-04",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-04: every route answers every method (GET, HEAD, OPTIONS, POST, PUT, PATCH, DELETE), with and without credentials, with the original's status, Allow header, empty body, WWW-Authenticate and CORS headers"
+            },
+            {
+              "name": "S4-05",
+              "value": 1.0,
+              "raw": true,
+              "weight": 30.0,
+              "description": "S4-05: Authorization headers with wrong schemes, spacing, case, encodings and malformed basic or bearer credentials, and refresh requests with missing or wrong tokens, get the original's status, JSON body, WWW-Authenticate and CORS headers"
+            },
+            {
+              "name": "S4-06",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-06: every body route, sent empty, malformed, non-object or duplicated-key JSON, other content types and invalid bytes, gets the original's status, JSON body and CORS headers"
+            },
+            {
+              "name": "S4-07",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-07: with USE_CORS=no, the requests of S4-01 to S4-06 get the original's answers, compared as there"
+            },
+            {
+              "name": "S4-08",
+              "value": 0.0,
+              "raw": false,
+              "weight": 30.0,
+              "description": "S4-08: with DISABLE_AUTH=true, the requests of S4-01 to S4-06 other than DELETE /api/tokens get the original's answers, compared as there"
+            }
+          ],
+          "kind": "programmatic"
+        }
+      }
+    ]
+  }
+}

@@ -1,9 +1,11 @@
 schema_version = "1.4"
 reward_type = "bounded_continuous"
 
+# The grader skips git metadata and never reads it, so a .git an agent creates does not travel.
 [[artifacts]]
 source = "/app/pydatalab"
 exclude = [
+    ".git",
     ".venv/",
     "venv/",
     "build/",
@@ -30,6 +32,8 @@ keywords = ["dependency-upgrade", "pydantic", "framework-rewrite", "flask", "mon
 null_floor = 0.0
 discrimination_weight = 1.0
 platforms = ["linux/amd64", "linux/arm64"]
+novelty = "public-derived"
+public_accessions = ["9004112"]
 
 [agent]
 timeout_sec = 86400.0
@@ -49,13 +53,17 @@ gpus = 0
 timeout_sec = 7200.0
 user = "24501:24501"
 environment_mode = "separate"
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 
+# The judge key is not declared here: a runner passes it at run time with
+# `harbor run --ve 'OPENAI_API_KEY=${OPENAI_API_KEY}'`. Without it the reward is the compiled score alone.
 [verifier.env]
 LITELLM_LOCAL_MODEL_COST_MAP = "True"
 
 [verifier.environment]
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 build_timeout_sec = 1800.0
 cpus = 4
 memory_mb = 8192

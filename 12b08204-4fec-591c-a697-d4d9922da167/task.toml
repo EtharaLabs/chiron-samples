@@ -1,9 +1,12 @@
 schema_version = "1.4"
 reward_type = "bounded_continuous"
 
+# The artifacts leave out git metadata: /app is not a repository in the starting tree, but the agent image ships
+# git, and a trial runner's pre-grade reset restores the files git tracks in /app when /app/.git
+# exists. The grader never reads git metadata; it skips .git when it copies /app.
 [[artifacts]]
 source = "/app"
-exclude = [".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"]
+exclude = [".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"]
 
 [task]
 name = "ethara/argus-flask-fastapi"
@@ -52,21 +55,25 @@ storage_mb = 20480
 gpus = 0
 
 [verifier]
-timeout_sec = 3600.0
+timeout_sec = 4800.0
 user = "1001"
 environment_mode = "separate"
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 
 [[verifier.collect]]
 command = "/usr/bin/chmod -R a+rX -- /app"
 user = "1000"
 timeout_sec = 120.0
 
+# The judge key is not declared here: a runner passes it at run time with
+# `harbor run --ve 'OPENAI_API_KEY=${OPENAI_API_KEY}'`. Without it the reward is the compiled score alone.
 [verifier.env]
 LITELLM_LOCAL_MODEL_COST_MAP = "True"
 
 [verifier.environment]
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 build_timeout_sec = 1800.0
 cpus = 4
 memory_mb = 8192

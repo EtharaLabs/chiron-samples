@@ -1,0 +1,5218 @@
+{
+ "id": "s3_family_79",
+ "source": "m06_batch_elements",
+ "steps": [
+  {
+   "case": "setup_hardware_1",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnull",
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": null,
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfalse",
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": false,
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_hardwareName_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardone",
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": 1,
+      "displayName": "BtHwBhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfraction",
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": 1.5,
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnumeric_string",
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "7",
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardblank_string",
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": " ",
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardempty_array",
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": [],
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_displayName_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispnull",
+      "displayName": "BtHwAdispnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispnull",
+      "displayName": null,
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispfalse",
+      "displayName": "BtHwAdispfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispfalse",
+      "displayName": false,
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_displayName_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispone",
+      "displayName": "BtHwAdispone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispone",
+      "displayName": 1,
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispfraction",
+      "displayName": "BtHwAdispfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispfraction",
+      "displayName": 1.5,
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispnumeric_string",
+      "displayName": "BtHwAdispnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispnumeric_string",
+      "displayName": "7",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispblank_string",
+      "displayName": "BtHwAdispblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispblank_string",
+      "displayName": " ",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAdispempty_array",
+      "displayName": "BtHwAdispempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBdispempty_array",
+      "displayName": [],
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_hardwareMake_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnull",
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardnull",
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": null,
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfalse",
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardfalse",
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": false,
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_hardwareMake_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardone",
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardone",
+      "displayName": "BtHwBhardone",
+      "hardwareMake": 1,
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfraction",
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardfraction",
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": 1.5,
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnumeric_string",
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardnumeric_string",
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "7",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardblank_string",
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardblank_string",
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": " ",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardempty_array",
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardempty_array",
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": [],
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_hardwareType_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnull",
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardnull",
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": null,
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfalse",
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardfalse",
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": false,
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_hardwareType_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardone",
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardone",
+      "displayName": "BtHwBhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": 1,
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardfraction",
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardfraction",
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": 1.5,
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardnumeric_string",
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardnumeric_string",
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "7",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardblank_string",
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardblank_string",
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": " ",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAhardempty_array",
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBhardempty_array",
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": [],
+      "multiplier": 1.0,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_multiplier_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultnull",
+      "displayName": "BtHwAmultnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultnull",
+      "displayName": "BtHwBmultnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": null,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_multiplier_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultfalse",
+      "displayName": "BtHwAmultfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultfalse",
+      "displayName": "BtHwBmultfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": false,
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_multiplier_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultone",
+      "displayName": "BtHwAmultone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultone",
+      "displayName": "BtHwBmultone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultfraction",
+      "displayName": "BtHwAmultfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultfraction",
+      "displayName": "BtHwBmultfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.5,
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultnumeric_string",
+      "displayName": "BtHwAmultnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultnumeric_string",
+      "displayName": "BtHwBmultnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": "7",
+      "averagePpd": 100
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultblank_string",
+      "displayName": "BtHwAmultblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultblank_string",
+      "displayName": "BtHwBmultblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": " ",
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_multiplier_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultempty_array",
+      "displayName": "BtHwAmultempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultempty_array",
+      "displayName": "BtHwBmultempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": [],
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_multiplier_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAmultempty_object",
+      "displayName": "BtHwAmultempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBmultempty_object",
+      "displayName": "BtHwBmultempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": {},
+      "averagePpd": 100
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_null",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAavernull",
+      "displayName": "BtHwAavernull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBavernull",
+      "displayName": "BtHwBavernull",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": null
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_false",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverfalse",
+      "displayName": "BtHwAaverfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverfalse",
+      "displayName": "BtHwBaverfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": false
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_one",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverone",
+      "displayName": "BtHwAaverone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverone",
+      "displayName": "BtHwBaverone",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 1
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverfraction",
+      "displayName": "BtHwAaverfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverfraction",
+      "displayName": "BtHwBaverfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 1.5
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAavernumeric_string",
+      "displayName": "BtHwAavernumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBavernumeric_string",
+      "displayName": "BtHwBavernumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": "7"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverblank_string",
+      "displayName": "BtHwAaverblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverblank_string",
+      "displayName": "BtHwBaverblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": " "
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverempty_array",
+      "displayName": "BtHwAaverempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverempty_array",
+      "displayName": "BtHwBaverempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": []
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_averagePpd_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "hardwareName": "BtHwAaverempty_object",
+      "displayName": "BtHwAaverempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": 100
+     },
+     {
+      "hardwareName": "BtHwBaverempty_object",
+      "displayName": "BtHwBaverempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareType": "GPU",
+      "multiplier": 1.0,
+      "averagePpd": {}
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_teamName_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamnull",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": null,
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamName_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamfalse",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": false,
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_teamName_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamone",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": 1,
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamName_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamfraction",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": 1.5,
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamName_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamnumeric_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "7",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamName_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamblank_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": " ",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamName_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamempty_array",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": [],
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_teamDescription_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamnull",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamnull",
+      "teamDescription": null,
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamfalse",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamfalse",
+      "teamDescription": false,
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_teamDescription_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamone",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamone",
+      "teamDescription": 1,
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamfraction",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamfraction",
+      "teamDescription": 1.5,
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamnumeric_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamnumeric_string",
+      "teamDescription": "7",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamblank_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamblank_string",
+      "teamDescription": " ",
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamempty_array",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamempty_array",
+      "teamDescription": [],
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_teamDescription_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAteamempty_object",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBteamempty_object",
+      "teamDescription": {},
+      "forumLink": "https://example.com/forum"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforunull",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforunull",
+      "teamDescription": "d",
+      "forumLink": null
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforufalse",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforufalse",
+      "teamDescription": "d",
+      "forumLink": false
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_forumLink_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforuone",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforuone",
+      "teamDescription": "d",
+      "forumLink": 1
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforufraction",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforufraction",
+      "teamDescription": "d",
+      "forumLink": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforunumeric_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforunumeric_string",
+      "teamDescription": "d",
+      "forumLink": "7"
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforublank_string",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforublank_string",
+      "teamDescription": "d",
+      "forumLink": " "
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_team_forumLink_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforuempty_array",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforuempty_array",
+      "teamDescription": "d",
+      "forumLink": []
+     }
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_team_forumLink_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     {
+      "teamName": "BtTmAforuempty_object",
+      "teamDescription": "d",
+      "forumLink": "https://example.com/forum"
+     },
+     {
+      "teamName": "BtTmBforuempty_object",
+      "teamDescription": "d",
+      "forumLink": {}
+     }
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_empty",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": []
+   }
+  },
+  {
+   "case": "batch_hardware_null_element",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     null
+    ]
+   }
+  },
+  {
+   "case": "batch_hardware_number_element",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     1
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_string_element",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     "x"
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_nested_array",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": [
+     []
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_hardware_object",
+   "http": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "json": {}
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_teams_empty",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": []
+   }
+  },
+  {
+   "case": "batch_teams_null_element",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     null
+    ]
+   }
+  },
+  {
+   "case": "batch_teams_number_element",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     1
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_teams_string_element",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     "x"
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_teams_nested_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": [
+     []
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_teams_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "json": {}
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_users_empty",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": []
+   }
+  },
+  {
+   "case": "batch_users_null_element",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": [
+     null
+    ]
+   }
+  },
+  {
+   "case": "batch_users_number_element",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": [
+     1
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_users_string_element",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": [
+     "x"
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_users_nested_array",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": [
+     []
+    ]
+   },
+   "compare": "status"
+  },
+  {
+   "case": "batch_users_object",
+   "http": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "json": {}
+   },
+   "compare": "status"
+  },
+  {
+   "case": "list_hardware_after",
+   "http": {
+    "method": "GET",
+    "path": "/hardware"
+   }
+  },
+  {
+   "case": "list_teams_after",
+   "http": {
+    "method": "GET",
+    "path": "/teams"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHwOne",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "169",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamOne"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "514",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": null,
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 3,\n      \"hardwareName\": \"BtHwAhardnull\",\n      \"displayName\": \"BtHwAhardnull\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"displayName\": \"BtHwBhardnull\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      },\n      \"errors\": [\n        \"Field 'hardwareName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "543",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": false,
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": 1,
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 4,\n    \"hardwareName\": \"BtHwAhardone\",\n    \"displayName\": \"BtHwAhardone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 5,\n    \"hardwareName\": \"1\",\n    \"displayName\": \"BtHwBhardone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "381",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": 1.5,
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 6,\n    \"hardwareName\": \"BtHwAhardfraction\",\n    \"displayName\": \"BtHwAhardfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 7,\n    \"hardwareName\": \"1.5\",\n    \"displayName\": \"BtHwBhardfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "398",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "7",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 8,\n    \"hardwareName\": \"BtHwAhardnumeric_string\",\n    \"displayName\": \"BtHwAhardnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 9,\n    \"hardwareName\": \"7\",\n    \"displayName\": \"BtHwBhardnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "414",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": " ",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 10,\n      \"hardwareName\": \"BtHwAhardblank_string\",\n      \"displayName\": \"BtHwAhardblank_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"hardwareName\": \" \",\n        \"displayName\": \"BtHwBhardblank_string\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      },\n      \"errors\": [\n        \"Field 'hardwareName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "597",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": [],
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": null,
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 11,\n      \"hardwareName\": \"BtHwAdispnull\",\n      \"displayName\": \"BtHwAdispnull\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"hardwareName\": \"BtHwBdispnull\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      },\n      \"errors\": [\n        \"Field 'displayName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "544",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": false,
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": 1,
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 12,\n    \"hardwareName\": \"BtHwAdispone\",\n    \"displayName\": \"BtHwAdispone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 13,\n    \"hardwareName\": \"BtHwBdispone\",\n    \"displayName\": \"1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "383",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": 1.5,
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 14,\n    \"hardwareName\": \"BtHwAdispfraction\",\n    \"displayName\": \"BtHwAdispfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 15,\n    \"hardwareName\": \"BtHwBdispfraction\",\n    \"displayName\": \"1.5\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "400",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "7",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 16,\n    \"hardwareName\": \"BtHwAdispnumeric_string\",\n    \"displayName\": \"BtHwAdispnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 17,\n    \"hardwareName\": \"BtHwBdispnumeric_string\",\n    \"displayName\": \"7\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "416",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": " ",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 18,\n      \"hardwareName\": \"BtHwAdispblank_string\",\n      \"displayName\": \"BtHwAdispblank_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"hardwareName\": \"BtHwBdispblank_string\",\n        \"displayName\": \" \",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      },\n      \"errors\": [\n        \"Field 'displayName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "596",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_displayName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAdispempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAdispempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": [],
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBdispempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;displayName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": null,
+      "hardwareName": "BtHwBhardnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardnull\",\n      \"displayName\": \"BtHwAhardnull\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 3,\n        \"hardwareName\": \"BtHwAhardnull\",\n        \"displayName\": \"BtHwAhardnull\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardnull\",\n      \"displayName\": \"BtHwBhardnull\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "868",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": false,
+      "hardwareName": "BtHwBhardfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardone",
+      "hardwareMake": 1,
+      "hardwareName": "BtHwBhardone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardone\",\n      \"displayName\": \"BtHwAhardone\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 4,\n        \"hardwareName\": \"BtHwAhardone\",\n        \"displayName\": \"BtHwAhardone\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardone\",\n      \"displayName\": \"BtHwBhardone\",\n      \"hardwareMake\": \"1\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "889",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": 1.5,
+      "hardwareName": "BtHwBhardfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardfraction\",\n      \"displayName\": \"BtHwAhardfraction\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 6,\n        \"hardwareName\": \"BtHwAhardfraction\",\n        \"displayName\": \"BtHwAhardfraction\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardfraction\",\n      \"displayName\": \"BtHwBhardfraction\",\n      \"hardwareMake\": \"1.5\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "921",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "7",
+      "hardwareName": "BtHwBhardnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardnumeric_string\",\n      \"displayName\": \"BtHwAhardnumeric_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 8,\n        \"hardwareName\": \"BtHwAhardnumeric_string\",\n        \"displayName\": \"BtHwAhardnumeric_string\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardnumeric_string\",\n      \"displayName\": \"BtHwBhardnumeric_string\",\n      \"hardwareMake\": \"7\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "955",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": " ",
+      "hardwareName": "BtHwBhardblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardblank_string\",\n      \"displayName\": \"BtHwAhardblank_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 10,\n        \"hardwareName\": \"BtHwAhardblank_string\",\n        \"displayName\": \"BtHwAhardblank_string\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardblank_string\",\n      \"displayName\": \"BtHwBhardblank_string\",\n      \"hardwareMake\": \" \",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "944",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareMake_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": [],
+      "hardwareName": "BtHwBhardempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareMake&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardnull",
+      "hardwareType": null,
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardnull\",\n      \"displayName\": \"BtHwAhardnull\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 3,\n        \"hardwareName\": \"BtHwAhardnull\",\n        \"displayName\": \"BtHwAhardnull\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardnull\",\n      \"displayName\": \"BtHwBhardnull\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "861",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardfalse",
+      "hardwareType": false,
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardone",
+      "hardwareType": 1,
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardone\",\n      \"displayName\": \"BtHwAhardone\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 4,\n        \"hardwareName\": \"BtHwAhardone\",\n        \"displayName\": \"BtHwAhardone\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardone\",\n      \"displayName\": \"BtHwBhardone\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"1\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "882",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardfraction",
+      "hardwareType": 1.5,
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardfraction\",\n      \"displayName\": \"BtHwAhardfraction\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 6,\n        \"hardwareName\": \"BtHwAhardfraction\",\n        \"displayName\": \"BtHwAhardfraction\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardfraction\",\n      \"displayName\": \"BtHwBhardfraction\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"1.5\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "914",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardnumeric_string",
+      "hardwareType": "7",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardnumeric_string\",\n      \"displayName\": \"BtHwAhardnumeric_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 8,\n        \"hardwareName\": \"BtHwAhardnumeric_string\",\n        \"displayName\": \"BtHwAhardnumeric_string\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardnumeric_string\",\n      \"displayName\": \"BtHwBhardnumeric_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"7\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "948",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardblank_string",
+      "hardwareType": " ",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwAhardblank_string\",\n      \"displayName\": \"BtHwAhardblank_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"conflictingObjects\": [\n      {\n        \"id\": 10,\n        \"hardwareName\": \"BtHwAhardblank_string\",\n        \"displayName\": \"BtHwAhardblank_string\",\n        \"hardwareMake\": \"NVIDIA\",\n        \"hardwareType\": \"GPU\",\n        \"multiplier\": 1.0,\n        \"averagePpd\": 100\n      }\n    ],\n    \"errors\": [\n      \"Payload conflicts with an existing object on: [hardwareName]\"\n    ]\n  },\n  {\n    \"invalidObject\": {\n      \"hardwareName\": \"BtHwBhardblank_string\",\n      \"displayName\": \"BtHwBhardblank_string\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \" \",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 100\n    },\n    \"errors\": [\n      \"Field 'hardwareType' must be one of: [CPU, GPU]\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "937",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_hardwareType_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAhardempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBhardempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBhardempty_array",
+      "hardwareType": [],
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;hardwareType&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "247",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultnull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultnull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultnull",
+      "hardwareType": "GPU",
+      "multiplier": null
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultfalse",
+      "hardwareType": "GPU",
+      "multiplier": false
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultone",
+      "hardwareType": "GPU",
+      "multiplier": 1
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 19,\n    \"hardwareName\": \"BtHwAmultone\",\n    \"displayName\": \"BtHwAmultone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 20,\n    \"hardwareName\": \"BtHwBmultone\",\n    \"displayName\": \"BtHwBmultone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "394",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.5
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 21,\n    \"hardwareName\": \"BtHwAmultfraction\",\n    \"displayName\": \"BtHwAmultfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 22,\n    \"hardwareName\": \"BtHwBmultfraction\",\n    \"displayName\": \"BtHwBmultfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.5,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "414",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultnumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultnumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": "7"
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 23,\n    \"hardwareName\": \"BtHwAmultnumeric_string\",\n    \"displayName\": \"BtHwAmultnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 24,\n    \"hardwareName\": \"BtHwBmultnumeric_string\",\n    \"displayName\": \"BtHwBmultnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 7.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "438",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultblank_string",
+      "hardwareType": "GPU",
+      "multiplier": " "
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Error deserialize JSON value into type: class java.lang.Double.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultempty_array",
+      "hardwareType": "GPU",
+      "multiplier": []
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Can&#x27;t deserialize JSON array into: double",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "229",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_multiplier_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAmultempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAmultempty_object",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwBmultempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBmultempty_object",
+      "hardwareType": "GPU",
+      "multiplier": {}
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multiplier&#x27; because of: Cannot create instance of a class: double, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAavernull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAavernull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": null,
+      "displayName": "BtHwBavernull",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBavernull",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": false,
+      "displayName": "BtHwBaverfalse",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverfalse",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 1,
+      "displayName": "BtHwBaverone",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverone",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 25,\n    \"hardwareName\": \"BtHwAaverone\",\n    \"displayName\": \"BtHwAaverone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 26,\n    \"hardwareName\": \"BtHwBaverone\",\n    \"displayName\": \"BtHwBaverone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "392",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_fraction",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": 1.5,
+      "displayName": "BtHwBaverfraction",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverfraction",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAavernumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAavernumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": "7",
+      "displayName": "BtHwBavernumeric_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBavernumeric_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 27,\n    \"hardwareName\": \"BtHwAavernumeric_string\",\n    \"displayName\": \"BtHwAavernumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 28,\n    \"hardwareName\": \"BtHwBavernumeric_string\",\n    \"displayName\": \"BtHwBavernumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 7\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "436",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": " ",
+      "displayName": "BtHwBaverblank_string",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverblank_string",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": [],
+      "displayName": "BtHwBaverempty_array",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverempty_array",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "227",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_averagePpd_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "averagePpd": 100,
+      "displayName": "BtHwAaverempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwAaverempty_object",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     },
+     {
+      "averagePpd": {},
+      "displayName": "BtHwBaverempty_object",
+      "hardwareMake": "NVIDIA",
+      "hardwareName": "BtHwBaverempty_object",
+      "hardwareType": "GPU",
+      "multiplier": 1.0
+     }
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;averagePpd&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "253",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_teamName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamnull"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": null
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 3,\n      \"teamName\": \"BtTmAteamnull\",\n      \"teamDescription\": \"d\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"errors\": [\n        \"Field 'teamName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "387",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamfalse"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": false
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_teamName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamone"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": 1
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 4,\n    \"teamName\": \"BtTmAteamone\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 5,\n    \"teamName\": \"1\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "245",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamfraction"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": 1.5
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 6,\n    \"teamName\": \"BtTmAteamfraction\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 7,\n    \"teamName\": \"1.5\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "252",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamnumeric_string"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "7"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 8,\n    \"teamName\": \"BtTmAteamnumeric_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 9,\n    \"teamName\": \"7\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamblank_string"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": " "
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 10,\n      \"teamName\": \"BtTmAteamblank_string\",\n      \"teamDescription\": \"d\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \" \",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"errors\": [\n        \"Field 'teamName' must not be empty\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "421",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamempty_array"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": []
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamnull"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": null,
+      "teamName": "BtTmBteamnull"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 11,\n      \"teamName\": \"BtTmBteamnull\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmAteamnull\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"conflictingObjects\": [\n        {\n          \"id\": 3,\n          \"teamName\": \"BtTmAteamnull\",\n          \"teamDescription\": \"d\",\n          \"forumLink\": \"https://example.com/forum\"\n        }\n      ],\n      \"errors\": [\n        \"Payload conflicts with an existing object on: [teamName]\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "619",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamfalse"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": false,
+      "teamName": "BtTmBteamfalse"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamone"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": 1,
+      "teamName": "BtTmBteamone"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 12,\n      \"teamName\": \"BtTmBteamone\",\n      \"teamDescription\": \"1\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmAteamone\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"conflictingObjects\": [\n        {\n          \"id\": 4,\n          \"teamName\": \"BtTmAteamone\",\n          \"teamDescription\": \"d\",\n          \"forumLink\": \"https://example.com/forum\"\n        }\n      ],\n      \"errors\": [\n        \"Payload conflicts with an existing object on: [teamName]\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "646",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamfraction"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": 1.5,
+      "teamName": "BtTmBteamfraction"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 13,\n      \"teamName\": \"BtTmBteamfraction\",\n      \"teamDescription\": \"1.5\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmAteamfraction\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"conflictingObjects\": [\n        {\n          \"id\": 6,\n          \"teamName\": \"BtTmAteamfraction\",\n          \"teamDescription\": \"d\",\n          \"forumLink\": \"https://example.com/forum\"\n        }\n      ],\n      \"errors\": [\n        \"Payload conflicts with an existing object on: [teamName]\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "663",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamnumeric_string"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "7",
+      "teamName": "BtTmBteamnumeric_string"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 14,\n      \"teamName\": \"BtTmBteamnumeric_string\",\n      \"teamDescription\": \"7\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmAteamnumeric_string\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"conflictingObjects\": [\n        {\n          \"id\": 8,\n          \"teamName\": \"BtTmAteamnumeric_string\",\n          \"teamDescription\": \"d\",\n          \"forumLink\": \"https://example.com/forum\"\n        }\n      ],\n      \"errors\": [\n        \"Payload conflicts with an existing object on: [teamName]\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "679",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamblank_string"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": " ",
+      "teamName": "BtTmBteamblank_string"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 15,\n      \"teamName\": \"BtTmBteamblank_string\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmAteamblank_string\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"conflictingObjects\": [\n        {\n          \"id\": 10,\n          \"teamName\": \"BtTmAteamblank_string\",\n          \"teamDescription\": \"d\",\n          \"forumLink\": \"https://example.com/forum\"\n        }\n      ],\n      \"errors\": [\n        \"Payload conflicts with an existing object on: [teamName]\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "644",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamempty_array"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": [],
+      "teamName": "BtTmBteamempty_array"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamDescription&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "250",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_teamDescription_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAteamempty_object"
+     },
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": {},
+      "teamName": "BtTmBteamempty_object"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 16,\n    \"teamName\": \"BtTmAteamempty_object\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 17,\n    \"teamName\": \"BtTmBteamempty_object\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforunull"
+     },
+     {
+      "forumLink": null,
+      "teamDescription": "d",
+      "teamName": "BtTmBforunull"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 18,\n    \"teamName\": \"BtTmAforunull\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 19,\n    \"teamName\": \"BtTmBforunull\",\n    \"teamDescription\": \"d\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "214",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforufalse"
+     },
+     {
+      "forumLink": false,
+      "teamDescription": "d",
+      "teamName": "BtTmBforufalse"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_forumLink_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforuone"
+     },
+     {
+      "forumLink": 1,
+      "teamDescription": "d",
+      "teamName": "BtTmBforuone"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 20,\n      \"teamName\": \"BtTmAforuone\",\n      \"teamDescription\": \"d\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmBforuone\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"1\"\n      },\n      \"errors\": [\n        \"Field 'forumLink' is not a valid link: '1'\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "407",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforufraction"
+     },
+     {
+      "forumLink": 1.5,
+      "teamDescription": "d",
+      "teamName": "BtTmBforufraction"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 21,\n      \"teamName\": \"BtTmAforufraction\",\n      \"teamDescription\": \"d\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmBforufraction\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"1.5\"\n      },\n      \"errors\": [\n        \"Field 'forumLink' is not a valid link: '1.5'\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "421",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforunumeric_string"
+     },
+     {
+      "forumLink": "7",
+      "teamDescription": "d",
+      "teamName": "BtTmBforunumeric_string"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "{\n  \"successful\": [\n    {\n      \"id\": 22,\n      \"teamName\": \"BtTmAforunumeric_string\",\n      \"teamDescription\": \"d\",\n      \"forumLink\": \"https://example.com/forum\"\n    }\n  ],\n  \"unsuccessful\": [\n    {\n      \"invalidObject\": {\n        \"teamName\": \"BtTmBforunumeric_string\",\n        \"teamDescription\": \"d\",\n        \"forumLink\": \"7\"\n      },\n      \"errors\": [\n        \"Field 'forumLink' is not a valid link: '7'\"\n      ]\n    }\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "429",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforublank_string"
+     },
+     {
+      "forumLink": " ",
+      "teamDescription": "d",
+      "teamName": "BtTmBforublank_string"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 23,\n    \"teamName\": \"BtTmAforublank_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 24,\n    \"teamName\": \"BtTmBforublank_string\",\n    \"teamDescription\": \"d\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "230",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_team_forumLink_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforuempty_array"
+     },
+     {
+      "forumLink": [],
+      "teamDescription": "d",
+      "teamName": "BtTmBforuempty_array"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;forumLink&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_team_forumLink_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     {
+      "forumLink": "https://example.com/forum",
+      "teamDescription": "d",
+      "teamName": "BtTmAforuempty_object"
+     },
+     {
+      "forumLink": {},
+      "teamDescription": "d",
+      "teamName": "BtTmBforuempty_object"
+     }
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 25,\n    \"teamName\": \"BtTmAforuempty_object\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 26,\n    \"teamName\": \"BtTmBforuempty_object\",\n    \"teamDescription\": \"d\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "230",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT",
+     "x-total-count": "2"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "batch_hardware_empty",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "2",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_null_element",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     null
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"errors\": [\n      \"Payload is null\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "57",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_number_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     1
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.HardwareRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "216",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_string_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     "x"
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.HardwareRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "216",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_nested_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     []
+    ],
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Can&#x27;t deserialize JSON array into: class me.zodac.folding.rest.api.tc.request.HardwareRequest",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "215",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_hardware_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {},
+    "method": "POST",
+    "path": "/hardware/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Cannot infer a type for unmarshalling into: java.util.Collection",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "181",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_empty",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "2",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_null_element",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     null
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"errors\": [\n      \"Payload is null\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "57",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_number_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     1
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.TeamRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "212",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_string_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     "x"
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.TeamRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "212",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_nested_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     []
+    ],
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Can&#x27;t deserialize JSON array into: class me.zodac.folding.rest.api.tc.request.TeamRequest",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "211",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_teams_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {},
+    "method": "POST",
+    "path": "/teams/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Cannot infer a type for unmarshalling into: java.util.Collection",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "181",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_empty",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [],
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "[]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "2",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_null_element",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": [
+     null
+    ],
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "[\n  {\n    \"errors\": [\n      \"Payload is null\"\n    ]\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "57",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_number_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     1
+    ],
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.UserRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "212",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_string_element",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     "x"
+    ],
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Error deserialize JSON value into type: class me.zodac.folding.rest.api.tc.request.UserRequest.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "212",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_nested_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": [
+     []
+    ],
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Can&#x27;t deserialize JSON array into: class me.zodac.folding.rest.api.tc.request.UserRequest",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "211",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "batch_users_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {},
+    "method": "POST",
+    "path": "/users/batch"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Cannot infer a type for unmarshalling into: java.util.Collection",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "181",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_hardware_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"BaseHwOne\",\n    \"displayName\": \"BaseHwOne\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 2,\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 3,\n    \"hardwareName\": \"BtHwAhardnull\",\n    \"displayName\": \"BtHwAhardnull\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 4,\n    \"hardwareName\": \"BtHwAhardone\",\n    \"displayName\": \"BtHwAhardone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 5,\n    \"hardwareName\": \"1\",\n    \"displayName\": \"BtHwBhardone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 6,\n    \"hardwareName\": \"BtHwAhardfraction\",\n    \"displayName\": \"BtHwAhardfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 7,\n    \"hardwareName\": \"1.5\",\n    \"displayName\": \"BtHwBhardfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 8,\n    \"hardwareName\": \"BtHwAhardnumeric_string\",\n    \"displayName\": \"BtHwAhardnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 9,\n    \"hardwareName\": \"7\",\n    \"displayName\": \"BtHwBhardnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 10,\n    \"hardwareName\": \"BtHwAhardblank_string\",\n    \"displayName\": \"BtHwAhardblank_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 11,\n    \"hardwareName\": \"BtHwAdispnull\",\n    \"displayName\": \"BtHwAdispnull\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 12,\n    \"hardwareName\": \"BtHwAdispone\",\n    \"displayName\": \"BtHwAdispone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 13,\n    \"hardwareName\": \"BtHwBdispone\",\n    \"displayName\": \"1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 14,\n    \"hardwareName\": \"BtHwAdispfraction\",\n    \"displayName\": \"BtHwAdispfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 15,\n    \"hardwareName\": \"BtHwBdispfraction\",\n    \"displayName\": \"1.5\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 16,\n    \"hardwareName\": \"BtHwAdispnumeric_string\",\n    \"displayName\": \"BtHwAdispnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 17,\n    \"hardwareName\": \"BtHwBdispnumeric_string\",\n    \"displayName\": \"7\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 18,\n    \"hardwareName\": \"BtHwAdispblank_string\",\n    \"displayName\": \"BtHwAdispblank_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 19,\n    \"hardwareName\": \"BtHwAmultone\",\n    \"displayName\": \"BtHwAmultone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 20,\n    \"hardwareName\": \"BtHwBmultone\",\n    \"displayName\": \"BtHwBmultone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 21,\n    \"hardwareName\": \"BtHwAmultfraction\",\n    \"displayName\": \"BtHwAmultfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 22,\n    \"hardwareName\": \"BtHwBmultfraction\",\n    \"displayName\": \"BtHwBmultfraction\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.5,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 23,\n    \"hardwareName\": \"BtHwAmultnumeric_string\",\n    \"displayName\": \"BtHwAmultnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 24,\n    \"hardwareName\": \"BtHwBmultnumeric_string\",\n    \"displayName\": \"BtHwBmultnumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 7.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 25,\n    \"hardwareName\": \"BtHwAaverone\",\n    \"displayName\": \"BtHwAaverone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 26,\n    \"hardwareName\": \"BtHwBaverone\",\n    \"displayName\": \"BtHwBaverone\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  {\n    \"id\": 27,\n    \"hardwareName\": \"BtHwAavernumeric_string\",\n    \"displayName\": \"BtHwAavernumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 28,\n    \"hardwareName\": \"BtHwBavernumeric_string\",\n    \"displayName\": \"BtHwBavernumeric_string\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 7\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429187",
+     "connection": "close",
+     "content-length": "5644",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "etag": "\"1947749309\"",
+     "x-total-count": "28"
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_teams_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"BaseTeamOne\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 2,\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 3,\n    \"teamName\": \"BtTmAteamnull\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 4,\n    \"teamName\": \"BtTmAteamone\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 5,\n    \"teamName\": \"1\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 6,\n    \"teamName\": \"BtTmAteamfraction\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 7,\n    \"teamName\": \"1.5\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 8,\n    \"teamName\": \"BtTmAteamnumeric_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 9,\n    \"teamName\": \"7\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 10,\n    \"teamName\": \"BtTmAteamblank_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 11,\n    \"teamName\": \"BtTmBteamnull\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 12,\n    \"teamName\": \"BtTmBteamone\",\n    \"teamDescription\": \"1\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 13,\n    \"teamName\": \"BtTmBteamfraction\",\n    \"teamDescription\": \"1.5\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 14,\n    \"teamName\": \"BtTmBteamnumeric_string\",\n    \"teamDescription\": \"7\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 15,\n    \"teamName\": \"BtTmBteamblank_string\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 16,\n    \"teamName\": \"BtTmAteamempty_object\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 17,\n    \"teamName\": \"BtTmBteamempty_object\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 18,\n    \"teamName\": \"BtTmAforunull\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 19,\n    \"teamName\": \"BtTmBforunull\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 20,\n    \"teamName\": \"BtTmAforuone\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 21,\n    \"teamName\": \"BtTmAforufraction\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 22,\n    \"teamName\": \"BtTmAforunumeric_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 23,\n    \"teamName\": \"BtTmAforublank_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 24,\n    \"teamName\": \"BtTmBforublank_string\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 25,\n    \"teamName\": \"BtTmAforuempty_object\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 26,\n    \"teamName\": \"BtTmBforuempty_object\",\n    \"teamDescription\": \"d\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429187",
+     "connection": "close",
+     "content-length": "3192",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "etag": "\"-1105342889\"",
+     "x-total-count": "26"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "The hardware, team and user batch creates given an array whose second element carries a wrong JSON type in one field, and arrays whose elements are not objects; then the collections read back."
+}

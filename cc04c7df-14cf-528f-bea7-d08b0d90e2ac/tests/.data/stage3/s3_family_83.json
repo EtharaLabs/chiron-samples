@@ -1,0 +1,5483 @@
+{
+ "id": "s3_family_83",
+ "source": "m10_id_forms",
+ "steps": [
+  {
+   "case": "setup_hardware_1",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "get_hardware_zero",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_plus",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_hex",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_word",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_hardware_space",
+   "http": {
+    "method": "GET",
+    "path": "/hardware/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "put_hardware_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/0",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/-1",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_leading_zeros",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/0002",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_plus",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/%2B2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2.0",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2e0",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_hex",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/0x2",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_int_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/2147483648",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_long_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/9223372036854775808",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_word",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/abc",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_fullwidth",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/%EF%BC%92",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "put_hardware_space",
+   "http": {
+    "method": "PUT",
+    "path": "/hardware/%202",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "delete_hardware_zero",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_minus_one",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_leading_zeros",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_plus",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_fraction",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_exponent",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_hex",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_int_overflow",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_long_overflow",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_word",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_fullwidth",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_hardware_space",
+   "http": {
+    "method": "DELETE",
+    "path": "/hardware/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_zero",
+   "http": {
+    "method": "GET",
+    "path": "/teams/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/teams/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/teams/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_plus",
+   "http": {
+    "method": "GET",
+    "path": "/teams/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/teams/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/teams/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_hex",
+   "http": {
+    "method": "GET",
+    "path": "/teams/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/teams/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/teams/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_word",
+   "http": {
+    "method": "GET",
+    "path": "/teams/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/teams/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_teams_space",
+   "http": {
+    "method": "GET",
+    "path": "/teams/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "put_teams_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/0",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/-1",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_leading_zeros",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/0002",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_plus",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/%2B2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2.0",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2e0",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_hex",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/0x2",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_int_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/2147483648",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_long_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/9223372036854775808",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_word",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/abc",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_fullwidth",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/%EF%BC%92",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "put_teams_space",
+   "http": {
+    "method": "PUT",
+    "path": "/teams/%202",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "delete_teams_zero",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_minus_one",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_leading_zeros",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_plus",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_fraction",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_exponent",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_hex",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_int_overflow",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_long_overflow",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_word",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_fullwidth",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "delete_teams_space",
+   "http": {
+    "method": "DELETE",
+    "path": "/teams/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_zero",
+   "http": {
+    "method": "GET",
+    "path": "/users/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/users/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/users/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_plus",
+   "http": {
+    "method": "GET",
+    "path": "/users/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/users/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/users/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_hex",
+   "http": {
+    "method": "GET",
+    "path": "/users/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/users/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/users/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_word",
+   "http": {
+    "method": "GET",
+    "path": "/users/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/users/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_space",
+   "http": {
+    "method": "GET",
+    "path": "/users/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "put_users_zero",
+   "http": {
+    "method": "PUT",
+    "path": "/users/0",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_minus_one",
+   "http": {
+    "method": "PUT",
+    "path": "/users/-1",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_leading_zeros",
+   "http": {
+    "method": "PUT",
+    "path": "/users/0002",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_plus",
+   "http": {
+    "method": "PUT",
+    "path": "/users/%2B2",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_fraction",
+   "http": {
+    "method": "PUT",
+    "path": "/users/2.0",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_exponent",
+   "http": {
+    "method": "PUT",
+    "path": "/users/2e0",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_hex",
+   "http": {
+    "method": "PUT",
+    "path": "/users/0x2",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_int_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/users/2147483648",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_long_overflow",
+   "http": {
+    "method": "PUT",
+    "path": "/users/9223372036854775808",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_word",
+   "http": {
+    "method": "PUT",
+    "path": "/users/abc",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_fullwidth",
+   "http": {
+    "method": "PUT",
+    "path": "/users/%EF%BC%92",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "put_users_space",
+   "http": {
+    "method": "PUT",
+    "path": "/users/%202",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "get_users_passkey_zero",
+   "http": {
+    "method": "GET",
+    "path": "/users/0/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/users/-1/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/users/0002/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_plus",
+   "http": {
+    "method": "GET",
+    "path": "/users/%2B2/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/users/2.0/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/users/2e0/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_hex",
+   "http": {
+    "method": "GET",
+    "path": "/users/0x2/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/users/2147483648/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/users/9223372036854775808/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_word",
+   "http": {
+    "method": "GET",
+    "path": "/users/abc/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/users/%EF%BC%92/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_users_passkey_space",
+   "http": {
+    "method": "GET",
+    "path": "/users/%202/passkey",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_zero",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/-1",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/0002",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_plus",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/%2B2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/2.0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/2e0",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_hex",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/0x2",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/2147483648",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/9223372036854775808",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_word",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/abc",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/%EF%BC%92",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_stats_users_space",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/%202",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "patch_stats_users_zero",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/0",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_minus_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/-1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_leading_zeros",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/0002",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_plus",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/%2B2",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_fraction",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/2.0",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_exponent",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/2e0",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_hex",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/0x2",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_int_overflow",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/2147483648",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_long_overflow",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/9223372036854775808",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_word",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/abc",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_fullwidth",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/%EF%BC%92",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "patch_stats_users_space",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/%202",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_zero",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/0/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_minus_one",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/-1/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_leading_zeros",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/0002/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_plus",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/%2B2/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_fraction",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/2.0/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_exponent",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/2e0/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_hex",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/0x2/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_int_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/2147483648/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_long_overflow",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/9223372036854775808/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_word",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/abc/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_fullwidth",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/%EF%BC%92/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_space",
+   "http": {
+    "method": "GET",
+    "path": "/historic/users/%202/2026/3",
+    "auth": "admin"
+   }
+  },
+  {
+   "case": "list_hardware_after",
+   "http": {
+    "method": "GET",
+    "path": "/hardware"
+   }
+  },
+  {
+   "case": "list_teams_after",
+   "http": {
+    "method": "GET",
+    "path": "/teams"
+   }
+  },
+  {
+   "case": "list_users_after",
+   "http": {
+    "method": "GET",
+    "path": "/users"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHwOne",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "169",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamOne"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "514",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_hardware_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_hardware_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/0002"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429192",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "etag": "\"626195609\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_hardware_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/%2B2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429192",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "etag": "\"626195609\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "get_hardware_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_hardware_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_hardware_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/%EF%BC%92"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429191",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "etag": "\"626195609\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "get_hardware_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/hardware/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_hardware_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/0002"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_hardware_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/%2B2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_hardware_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_hardware_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/%EF%BC%92"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_hardware_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "PUT",
+    "path": "/hardware/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_hardware_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "delete_hardware_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_hardware_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_hardware_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_hardware_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/hardware/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_teams_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_teams_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/0002"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429190",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "etag": "\"638882033\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_teams_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/%2B2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429190",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "etag": "\"638882033\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "get_teams_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_teams_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "get_teams_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/%EF%BC%92"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429190",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "etag": "\"638882033\""
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "get_teams_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/teams/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_teams_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/0002"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_teams_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/%2B2"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_teams_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_teams_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/%EF%BC%92"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "put_teams_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "PUT",
+    "path": "/teams/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_teams_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 200
+   }
+  },
+  {
+   "case": "delete_teams_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_teams_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "delete_teams_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "delete_teams_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "DELETE",
+    "path": "/teams/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_users_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_users_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_users_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "put_users_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:11 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "put_users_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "PUT",
+    "path": "/users/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0/passkey"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_passkey_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/-1/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0002/passkey"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_passkey_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%2B2/passkey"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_passkey_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2.0/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2e0/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/0x2/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/2147483648/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/9223372036854775808/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/abc/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_users_passkey_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%EF%BC%92/passkey"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_users_passkey_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/users/%202/passkey"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_stats_users_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_stats_users_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_stats_users_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_stats_users_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_stats_users_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/stats/users/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/0"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "patch_stats_users_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/-1"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/0002"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "patch_stats_users_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/%2B2"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "patch_stats_users_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/2.0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/2e0"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/0x2"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/2147483648"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/9223372036854775808"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/abc"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "patch_stats_users_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/%EF%BC%92"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "patch_stats_users_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 1,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/%202"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/0/2026/3"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/-1/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '-1' is out of range\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "44",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_leading_zeros",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/0002/2026/3"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_plus",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/%2B2/2026/3"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/2.0/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2.0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/2e0/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2e0' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_hex",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/0x2/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '0x2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_int_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/2147483648/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '2147483648' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "58",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_long_overflow",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/9223372036854775808/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID '9223372036854775808' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "67",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/abc/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID 'abc' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "51",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_fullwidth",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/%EF%BC%92/2026/3"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "get_historic_users_2026_3_space",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "method": "GET",
+    "path": "/historic/users/%202/2026/3"
+   },
+   "response": {
+    "body": "{\n  \"error\": \"The ID ' 2' is not a valid format\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "50",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_hardware_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"BaseHwOne\",\n    \"displayName\": \"BaseHwOne\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429185",
+     "connection": "close",
+     "content-length": "191",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "etag": "\"-87994384\"",
+     "x-total-count": "1"
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_teams_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"BaseTeamOne\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429185",
+     "connection": "close",
+     "content-length": "128",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "etag": "\"620944440\"",
+     "x-total-count": "1"
+    },
+    "status": 200
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_users_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/users"
+   },
+   "response": {
+    "body": "[]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429185",
+     "connection": "close",
+     "content-length": "2",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "etag": "\"0\"",
+     "x-total-count": "0"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "Every id route given twelve id forms: zero, negative, leading zeros, an encoded plus, a fraction, an exponent, hexadecimal, one past int and long range, a word, a full-width digit and an encoded space."
+}

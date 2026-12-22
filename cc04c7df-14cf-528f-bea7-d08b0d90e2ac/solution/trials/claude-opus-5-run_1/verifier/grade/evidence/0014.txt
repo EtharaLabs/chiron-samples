@@ -1,0 +1,39 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserStatsParser.java (added against State A) ===
+@@ lines 41-67 of 151
+41 +| import org.springframework.context.annotation.Lazy;
+42 +| import org.springframework.scheduling.annotation.Async;
+43 +| import org.springframework.stereotype.Component;
+44 +| 
+45 +| /**
+46 +|  * Class that parses {@link Stats} for <code>Team Competition</code> {@link User}s.
+47 +|  */
+48 +| @Component
+49 +| public class UserStatsParser {
+50 +| 
+51 +|     private static final Logger LOGGER = LogManager.getLogger();
+52 +|     private static final FoldingStatsRetriever FOLDING_STATS_RETRIEVER = HttpFoldingStatsRetriever.create();
+53 +|     private final FoldingStatsCore foldingStatsCore;
+54 +| 
+55 +|     /**
+56 +|      * Creates an instance of {@link UserStatsParser}.
+57 +|      *
+58 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+59 +|      */
+60 +|     public UserStatsParser(@Lazy final FoldingStatsCore foldingStatsCore) {
+61 +|         this.foldingStatsCore = foldingStatsCore;
+62 +|     }
+63 +| 
+64 +|     /**
+65 +|      * Parses the latest TC stats for the given {@link User}.
+66 +|      *
+67 +|      * <p>
+@@ lines 80-88 of 151
+80 +|      * Method runs {@link Async}, so returns immediately and processes the {@link User} stats in a separate/background thread.
+81 +|      *
+82 +|      * @param user the {@link User} whose TC stats are to be parsed
+83 +|      */
+84 +|     @Async
+85 +|     public void parseTcStatsForUser(final User user) {
+86 +|         updateTcStatsForUser(user);
+87 +|     }
+88 +| 

@@ -1,0 +1,22 @@
+#!/bin/bash
+# oracle-seed [DATABASE_URL]
+#
+# Add the demo data to an existing database through the original models:
+# users alice, bob, carol, dave and erin (password "password"), 20 posts with
+# fixed timestamps, and 6 follows. DATABASE_URL comes from the argument or
+# the environment. The database must already have the original schema, such
+# as the one oracle-serve prints, or one built by your own migrations.
+set -euo pipefail
+if [ $# -gt 1 ]; then
+    echo "usage: oracle-seed [DATABASE_URL]" >&2
+    exit 2
+fi
+if [ $# -eq 1 ]; then
+    export DATABASE_URL=$1
+fi
+if [ -z "${DATABASE_URL:-}" ]; then
+    echo "oracle-seed: give DATABASE_URL as the argument or in the environment" >&2
+    exit 2
+fi
+export ORACLE_APP=/opt/oracle/app PYTHONDONTWRITEBYTECODE=1
+exec /opt/oracle/venv/bin/python /opt/oracle/bin/oracle_tool.py seed

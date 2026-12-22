@@ -1,0 +1,31 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/StartOfMonthScheduler.java (added against State A) ===
+@@ lines 33-42 of 121
+33 +| import me.zodac.folding.state.SystemStateManager;
+34 +| import me.zodac.folding.svc.tc.user.UserStatsResetter;
+35 +| import org.apache.logging.log4j.LogManager;
+36 +| import org.apache.logging.log4j.Logger;
+37 +| import org.springframework.scheduling.annotation.SchedulingConfigurer;
+38 +| import org.springframework.scheduling.config.ScheduledTaskRegistrar;
+39 +| import org.springframework.stereotype.Component;
+40 +| 
+41 +| /**
+42 +|  * Component which schedules the beginning of the <code>Team Competition</code> on the first day of the month. The day on which the month
+@@ lines 52-69 of 121
+52 +|  * The reset will occur on the day configured to start stats parsing at <b>00:15</b>. This time cannot be changed, but the reset can be disabled using
+53 +|  * the environment variable:
+54 +|  * <ul>
+55 +|  *     <li>{@code ENABLE_STATS_MONTHLY_RESET}</li>
+56 +|  * </ul>
+57 +|  * <b>NOTE:</b> The {@link StatsScheduler} <i>can</i> have its schedule changed, but should not be set to conflict with this reset time.
+58 +|  */
+59 +| @Component
+60 +| public class StartOfMonthScheduler implements SchedulingConfigurer {
+61 +| 
+62 +|     private static final Logger LOGGER = LogManager.getLogger();
+63 +|     private static final boolean IS_MONTHLY_RESET_ENABLED =
+64 +|         parseBoolean(EnvironmentVariableUtils.getOrDefault("ENABLE_STATS_MONTHLY_RESET", "false"));
+65 +|     private static final String STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH =
+66 +|         EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH", "3");
+67 +| 
+68 +|     private final UserStatsResetter userStatsResetter;
+69 +| 

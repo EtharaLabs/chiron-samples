@@ -1,0 +1,1103 @@
+argus/backend/metrics.py:103:    "http_request_duration_seconds", "Flask HTTP request duration in seconds",
+argus/backend/metrics.py:107:    "exporter_info", "Information about the Prometheus Flask exporter",
+argus/backend/util/send_email.py:9:from flask import current_app
+argus/backend/util/send_email.py:10:from flask import render_template
+argus/backend/tests/test_assignee.py:6:from flask import g
+argus/backend/tests/test_assignee.py:39:def sct_run_for_assignee(flask_client, fake_test):
+argus/backend/tests/test_assignee.py:53:    resp = flask_client.post(
+argus/backend/tests/test_assignee.py:63:def test_unassign_testrun(flask_client, sct_run_for_assignee, test_user):
+argus/backend/tests/test_assignee.py:70:        resp = flask_client.post(
+argus/backend/tests/test_assignee.py:86:        resp = flask_client.post(
+argus/backend/tests/test_assignee.py:103:def test_assign_testrun_to_self(flask_client, sct_run_for_assignee, saved_g_user):
+argus/backend/tests/test_assignee.py:110:        resp = flask_client.post(
+argus/backend/tests/test_assignee.py:122:def test_assign_testrun_to_other(flask_client, sct_run_for_assignee, test_user, saved_g_user):
+argus/backend/tests/test_assignee.py:129:        resp = flask_client.post(
+argus/backend/tests/test_metrics_labels.py:3:No database and no app factory: the callbacks read only ``flask.request``, so a
+argus/backend/tests/test_metrics_labels.py:8:from flask import Flask
+argus/backend/tests/test_metrics_labels.py:12:app = Flask(__name__)
+argus/backend/tests/util.py:4:def client_post(flask_client, path: str, payload: dict | None = None):
+argus/backend/tests/util.py:5:    return flask_client.post(path, data=json.dumps(payload or {}), content_type="application/json")
+argus/backend/tests/planner_api/test_planner_api.py:6:from flask import g
+argus/backend/tests/planner_api/test_planner_api.py:40:def _create_plan(flask_client, release, fake_test, name=None, target_version="1.0",
+argus/backend/tests/planner_api/test_planner_api.py:53:    return flask_client.post("/api/v1/planning/plan/create", json=payload).json
+argus/backend/tests/planner_api/test_planner_api.py:56:def test_version(flask_client):
+argus/backend/tests/planner_api/test_planner_api.py:57:    res = flask_client.get("/api/v1/planning/").json
+argus/backend/tests/planner_api/test_planner_api.py:62:def test_create_plan_success(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:63:    res = _create_plan(flask_client, release, fake_test)
+argus/backend/tests/planner_api/test_planner_api.py:67:    fetched = flask_client.get(f"/api/v1/planning/plan/{plan_id}/get").json
+argus/backend/tests/planner_api/test_planner_api.py:76:def test_create_plan_duplicate_name_version_errors(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:78:    first = _create_plan(flask_client, release, fake_test, name=name, target_version="2.0")
+argus/backend/tests/planner_api/test_planner_api.py:80:    dup = _create_plan(flask_client, release, fake_test, name=name, target_version="2.0")
+argus/backend/tests/planner_api/test_planner_api.py:85:def test_get_plan_unknown_id_errors(flask_client):
+argus/backend/tests/planner_api/test_planner_api.py:86:    res = flask_client.get(f"/api/v1/planning/plan/{uuid.uuid1()}/get").json
+argus/backend/tests/planner_api/test_planner_api.py:91:def test_plans_for_release(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:92:    a = _create_plan(flask_client, release, fake_test, target_version="3.1")["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:93:    b = _create_plan(flask_client, release, fake_test, target_version="3.2")["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:94:    res = flask_client.get(f"/api/v1/planning/release/{release.id}/all").json
+argus/backend/tests/planner_api/test_planner_api.py:100:def test_update_plan(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:101:    created = _create_plan(flask_client, release, fake_test)["response"]
+argus/backend/tests/planner_api/test_planner_api.py:111:    res = flask_client.post("/api/v1/planning/plan/update", json=update_payload).json
+argus/backend/tests/planner_api/test_planner_api.py:115:    fetched = flask_client.get(f"/api/v1/planning/plan/{plan_id}/get").json["response"]
+argus/backend/tests/planner_api/test_planner_api.py:120:def test_change_plan_owner(flask_client, release, fake_test, planner_user, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:121:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:122:    res = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:127:    fetched = flask_client.get(f"/api/v1/planning/plan/{plan_id}/get").json["response"]
+argus/backend/tests/planner_api/test_planner_api.py:131:def test_resolve_plan_entities(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:132:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:133:    res = flask_client.get(f"/api/v1/planning/plan/{plan_id}/resolve_entities").json
+argus/backend/tests/planner_api/test_planner_api.py:139:def test_delete_plan_removes_view(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:140:    created = _create_plan(flask_client, release, fake_test)["response"]
+argus/backend/tests/planner_api/test_planner_api.py:143:    res = flask_client.delete(f"/api/v1/planning/plan/{plan_id}/delete?deleteView=1").json
+argus/backend/tests/planner_api/test_planner_api.py:147:    after = flask_client.get(f"/api/v1/planning/plan/{plan_id}/get").json
+argus/backend/tests/planner_api/test_planner_api.py:149:    view_after = flask_client.get(f"/api/v1/views/get?viewId={view_id}").json
+argus/backend/tests/planner_api/test_planner_api.py:153:def test_delete_plan_keeps_view(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:154:    created = _create_plan(flask_client, release, fake_test)["response"]
+argus/backend/tests/planner_api/test_planner_api.py:157:    res = flask_client.delete(f"/api/v1/planning/plan/{plan_id}/delete?deleteView=0").json
+argus/backend/tests/planner_api/test_planner_api.py:159:    view_after = flask_client.get(f"/api/v1/views/get?viewId={view_id}").json
+argus/backend/tests/planner_api/test_planner_api.py:164:def test_grid_view_for_release(flask_client, release, group, fake_test):
+argus/backend/tests/planner_api/test_planner_api.py:165:    res = flask_client.get(f"/api/v1/planning/release/{release.id}/gridview").json
+argus/backend/tests/planner_api/test_planner_api.py:173:def test_search_no_query_returns_empty(flask_client):
+argus/backend/tests/planner_api/test_planner_api.py:174:    res = flask_client.get("/api/v1/planning/search").json
+argus/backend/tests/planner_api/test_planner_api.py:179:def test_search_finds_test_name(flask_client, release, fake_test):
+argus/backend/tests/planner_api/test_planner_api.py:180:    res = flask_client.get(
+argus/backend/tests/planner_api/test_planner_api.py:188:def test_explode_group(flask_client, group, fake_test):
+argus/backend/tests/planner_api/test_planner_api.py:189:    res = flask_client.get(f"/api/v1/planning/group/{group.id}/explode").json
+argus/backend/tests/planner_api/test_planner_api.py:195:def test_check_plan_copy_eligibility_missing_release_id_errors(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:196:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:197:    res = flask_client.get(f"/api/v1/planning/plan/{plan_id}/copy/check").json
+argus/backend/tests/planner_api/test_planner_api.py:203:    flask_client, release_manager_service, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:205:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:210:    res = flask_client.get(
+argus/backend/tests/planner_api/test_planner_api.py:220:    flask_client, release_manager_service, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:243:    plan_id = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:280:    res = flask_client.post("/api/v1/planning/plan/copy", json=payload).json
+argus/backend/tests/planner_api/test_planner_api.py:285:    fetched = flask_client.get(f"/api/v1/planning/plan/{new_plan_id}/get").json
+argus/backend/tests/planner_api/test_planner_api.py:296:    flask_client, release_manager_service, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:306:    first_id = _create_plan(flask_client, rel, fake_test, tests=[])["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:307:    second_id = _create_plan(flask_client, rel, fake_test, tests=[])["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:314:    flask_client, release_manager_service, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:329:    src_id = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:362:    res = flask_client.post("/api/v1/planning/plan/copy", json=payload).json
+argus/backend/tests/planner_api/test_planner_api.py:371:    flask_client, release_manager_service, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:379:    plan_id = _create_plan(flask_client, rel, fake_test, tests=[])["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:382:    res = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:393:    flask_client, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:397:    created = _create_plan(flask_client, release, fake_test, target_version="7.7")["response"]
+argus/backend/tests/planner_api/test_planner_api.py:402:    res = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:415:def test_update_plan_toggles_completed(flask_client, release, fake_test, cleanup_plans):
+argus/backend/tests/planner_api/test_planner_api.py:417:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:420:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:428:    flask_client, release_manager_service, group, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:437:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:439:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:445:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:453:    flask_client, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:456:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:458:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:466:    flask_client, release_manager_service, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:473:    plan_id = _create_plan(flask_client, release, fake_test, groups=[])["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:475:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:481:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:489:    flask_client, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:492:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:495:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:501:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:509:    flask_client, planner_user, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:513:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:515:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:521:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:529:    flask_client, planner_user, release, fake_test, cleanup_plans
+argus/backend/tests/planner_api/test_planner_api.py:532:    plan_id = _create_plan(flask_client, release, fake_test)["response"]["id"]
+argus/backend/tests/planner_api/test_planner_api.py:533:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:539:    flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:546:def test_trigger_jobs_no_plans_returns_falsy(flask_client, mock_jenkins_service):
+argus/backend/tests/planner_api/test_planner_api.py:549:    res = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:558:    # Service returns a tuple (False, "No plans to trigger") which Flask
+argus/backend/tests/planner_api/test_planner_api.py:563:def test_trigger_jobs_missing_filters_errors(flask_client, mock_jenkins_service):
+argus/backend/tests/planner_api/test_planner_api.py:565:    res = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:573:    flask_client, release, fake_test, cleanup_plans, mock_jenkins_service
+argus/backend/tests/planner_api/test_planner_api.py:588:    plan_id = flask_client.post(
+argus/backend/tests/planner_api/test_planner_api.py:592:    res = flask_client.post(
+argus/backend/tests/api/test_release_api.py:53:def _api_get(flask_client, path: str, **params):
+argus/backend/tests/api/test_release_api.py:54:    return flask_client.get(path, query_string=params)
+argus/backend/tests/api/test_release_api.py:57:def _api_post(flask_client, path: str, payload: dict):
+argus/backend/tests/api/test_release_api.py:58:    return flask_client.post(path, data=json.dumps(payload), content_type="application/json")
+argus/backend/tests/api/test_release_api.py:104:def test_version(flask_client):
+argus/backend/tests/api/test_release_api.py:105:    resp = flask_client.get(f"{API_PREFIX}/version")
+argus/backend/tests/api/test_release_api.py:118:def test_list_releases_includes_session_release(flask_client, release):
+argus/backend/tests/api/test_release_api.py:119:    resp = flask_client.get(f"{API_PREFIX}/releases")
+argus/backend/tests/api/test_release_api.py:127:def test_release_details(flask_client, release):
+argus/backend/tests/api/test_release_api.py:128:    resp = flask_client.get(f"{API_PREFIX}/release/{release.id}/details")
+argus/backend/tests/api/test_release_api.py:136:def test_release_details_unknown_id_errors(flask_client):
+argus/backend/tests/api/test_release_api.py:137:    resp = flask_client.get(f"{API_PREFIX}/release/{uuid.uuid4()}/details")
+argus/backend/tests/api/test_release_api.py:146:def test_release_versions_returns_list(flask_client, release):
+argus/backend/tests/api/test_release_api.py:147:    resp = flask_client.get(f"{API_PREFIX}/release/{release.id}/versions")
+argus/backend/tests/api/test_release_api.py:154:def test_release_images_returns_list(flask_client, release):
+argus/backend/tests/api/test_release_api.py:155:    resp = flask_client.get(f"{API_PREFIX}/release/{release.id}/images")
+argus/backend/tests/api/test_release_api.py:162:def test_release_pytest_results_returns_list(flask_client, release):
+argus/backend/tests/api/test_release_api.py:163:    resp = flask_client.get(
+argus/backend/tests/api/test_release_api.py:171:def test_release_activity(flask_client, release):
+argus/backend/tests/api/test_release_api.py:172:    resp = _api_get(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:182:def test_release_activity_missing_name(flask_client):
+argus/backend/tests/api/test_release_api.py:183:    resp = flask_client.get(f"{API_PREFIX}/release/activity")
+argus/backend/tests/api/test_release_api.py:192:def test_release_planner_data(flask_client, release, group, fake_test):
+argus/backend/tests/api/test_release_api.py:193:    resp = _api_get(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:205:def test_release_planner_data_missing_id(flask_client):
+argus/backend/tests/api/test_release_api.py:206:    resp = flask_client.get(f"{API_PREFIX}/release/planner/data")
+argus/backend/tests/api/test_release_api.py:211:def test_planner_comment_for_test_without_comment_returns_empty(flask_client, fake_test):
+argus/backend/tests/api/test_release_api.py:213:        flask_client,
+argus/backend/tests/api/test_release_api.py:227:def test_release_schedules_empty_when_no_schedules(flask_client, isolated_release):
+argus/backend/tests/api/test_release_api.py:229:        flask_client, f"{API_PREFIX}/release/schedules", releaseId=str(isolated_release.id)
+argus/backend/tests/api/test_release_api.py:237:def test_release_schedules_missing_release_id(flask_client):
+argus/backend/tests/api/test_release_api.py:238:    resp = flask_client.get(f"{API_PREFIX}/release/schedules")
+argus/backend/tests/api/test_release_api.py:243:def test_release_schedule_comment_update(flask_client, isolated_release, isolated_group, isolated_test):
+argus/backend/tests/api/test_release_api.py:251:    resp = _api_post(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:258:        flask_client,
+argus/backend/tests/api/test_release_api.py:265:def test_release_assignees_tests_missing_group(flask_client):
+argus/backend/tests/api/test_release_api.py:266:    resp = flask_client.get(f"{API_PREFIX}/release/assignees/tests")
+argus/backend/tests/api/test_release_api.py:275:def test_release_stats_v2_returns_dict(flask_client, release):
+argus/backend/tests/api/test_release_api.py:277:        flask_client,
+argus/backend/tests/api/test_release_api.py:294:def test_release_create_creates_release_with_groups_and_tests(flask_client):
+argus/backend/tests/api/test_release_api.py:308:    resp = _api_post(flask_client, f"{API_PREFIX}/release/create", payload)
+argus/backend/tests/api/test_release_api.py:315:    listing = flask_client.get(f"{API_PREFIX}/releases").json["response"]
+argus/backend/tests/api/test_release_api.py:319:def test_release_create_duplicate_returns_error_per_release(flask_client, release):
+argus/backend/tests/api/test_release_api.py:321:    resp = _api_post(flask_client, f"{API_PREFIX}/release/create", payload)
+argus/backend/tests/api/test_release_api.py:332:def test_list_groups_for_release(flask_client, release, group):
+argus/backend/tests/api/test_release_api.py:333:    resp = _api_get(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:342:def test_list_groups_missing_release_id(flask_client):
+argus/backend/tests/api/test_release_api.py:343:    resp = flask_client.get(f"{API_PREFIX}/groups")
+argus/backend/tests/api/test_release_api.py:348:def test_list_tests_for_group(flask_client, group, fake_test):
+argus/backend/tests/api/test_release_api.py:349:    resp = _api_get(flask_client, f"{API_PREFIX}/tests", groupId=str(group.id))
+argus/backend/tests/api/test_release_api.py:357:def test_list_tests_missing_group_id(flask_client):
+argus/backend/tests/api/test_release_api.py:358:    resp = flask_client.get(f"{API_PREFIX}/tests")
+argus/backend/tests/api/test_release_api.py:363:def test_group_details(flask_client, group):
+argus/backend/tests/api/test_release_api.py:364:    resp = flask_client.get(f"{API_PREFIX}/group/{group.id}/details")
+argus/backend/tests/api/test_release_api.py:372:def test_test_details(flask_client, fake_test):
+argus/backend/tests/api/test_release_api.py:373:    resp = flask_client.get(f"{API_PREFIX}/test/{fake_test.id}/details")
+argus/backend/tests/api/test_release_api.py:385:def test_test_info(flask_client, release, group, fake_test):
+argus/backend/tests/api/test_release_api.py:386:    resp = _api_get(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:396:def test_test_info_missing_id(flask_client):
+argus/backend/tests/api/test_release_api.py:397:    resp = flask_client.get(f"{API_PREFIX}/test-info")
+argus/backend/tests/api/test_release_api.py:402:def test_set_test_plugin_round_trip(flask_client, isolated_test):
+argus/backend/tests/api/test_release_api.py:404:    resp = _api_post(flask_client, f"{
+argus/backend/tests/api/test_release_api.py:411:    get_resp = flask_client.get(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:7:def empty_view(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:9:    res = flask_client.post(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:16:def test_graphed_stats_empty_view(flask_client, empty_view):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:17:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:24:def test_graphed_stats_unknown_view_errors(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:25:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:32:def test_runs_details_empty_list(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:33:    res = flask_client.post(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:40:def test_runs_details_unknown_run_ids(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:42:    res = flask_client.post(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:58:def test_runs_details_missing_run_ids_errors(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:59:    res = flask_client.post("/api/v1/views/widgets/runs_details", json={}).json
+argus/backend/tests/widgets/test_graphed_stats_widget.py:64:def test_runs_details_run_ids_not_list_errors(flask_client):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:65:    res = flask_client.post(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:73:def test_graphed_stats_with_seeded_view(flask_client, seeded_view_with_run, sct_run):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:75:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:87:def test_graphed_stats_with_nemesis(flask_client, seeded_view_with_run, sct_run_with_nemesis):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:89:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphed_stats_widget.py:99:def test_runs_details_with_linked_issue(flask_client, linked_github_issue, sct_run):
+argus/backend/tests/widgets/test_graphed_stats_widget.py:101:    res = flask_client.post(
+argus/backend/tests/widgets/test_pytest_widget.py:7:def test_pytest_view_returns_zero(flask_client):
+argus/backend/tests/widgets/test_pytest_widget.py:8:    res = flask_client.get("/api/v1/views/widgets/pytest/view").json
+argus/backend/tests/widgets/test_pytest_widget.py:20:def test_pytest_view_results_empty(flask_client):
+argus/backend/tests/widgets/test_pytest_widget.py:26:    res = flask_client.get(
+argus/backend/tests/widgets/test_pytest_widget.py:37:def test_pytest_release_results_empty(flask_client):
+argus/backend/tests/widgets/test_pytest_widget.py:40:    res = flask_client.get(
+argus/backend/tests/widgets/test_pytest_widget.py:49:def test_pytest_user_fields_for_unknown_returns_empty(flask_client):
+argus/backend/tests/widgets/test_pytest_widget.py:52:    res = flask_client.get(
+argus/backend/tests/widgets/test_pytest_widget.py:59:def test_pytest_user_fields_invalid_id_errors(flask_client):
+argus/backend/tests/widgets/test_pytest_widget.py:60:    res = flask_client.get(
+argus/backend/tests/widgets/test_pytest_widget.py:66:def test_pytest_view_results_with_seeded_row(flask_client, seeded_pytest_row):
+argus/backend/tests/widgets/test_pytest_widget.py:71:    res = flask_client.get(
+argus/backend/tests/widgets/test_pytest_widget.py:81:def test_pytest_user_fields_for_seeded_row(flask_client, seeded_pytest_row):
+argus/backend/tests/widgets/test_pytest_widget.py:83:    res = flask_client.get(
+argus/backend/tests/widgets/test_summary_widget.py:4:from flask import g
+argus/backend/tests/widgets/test_summary_widget.py:8:def empty_view(flask_client):
+argus/backend/tests/widgets/test_summary_widget.py:10:    res = flask_client.post(
+argus/backend/tests/widgets/test_summary_widget.py:17:def test_summary_versioned_runs_empty_view(flask_client, empty_view):
+argus/backend/tests/widgets/test_summary_widget.py:18:    res = flask_client.get(
+argus/backend/tests/widgets/test_summary_widget.py:25:def test_summary_versioned_runs_unknown_view_errors(flask_client):
+argus/backend/tests/widgets/test_summary_widget.py:26:    res = flask_client.get(
+argus/backend/tests/widgets/test_summary_widget.py:33:def test_summary_runs_results_empty_payload(flask_client):
+argus/backend/tests/widgets/test_summary_widget.py:34:    res = flask_client.post("/api/v1/views/widgets/summary/runs_results", json={}).json
+argus/backend/tests/widgets/test_summary_widget.py:39:def test_summary_runs_results_unknown_test_returns_empty(flask_client):
+argus/backend/tests/widgets/test_summary_widget.py:43:    res = flask_client.post(
+argus/backend/tests/widgets/test_summary_widget.py:51:def test_summary_versioned_runs_with_seeded_view(flask_client, seeded_view_with_run, sct_run):
+argus/backend/tests/widgets/test_summary_widget.py:53:    res = flask_client.get(
+argus/backend/tests/widgets/test_summary_widget.py:66:def test_summary_runs_results_with_seeded_metric(flask_client, generic_results_for_run):
+argus/backend/tests/widgets/test_summary_widget.py:73:    res = flask_client.post(
+argus/backend/tests/client_service/test_client_service.py:6:from flask.testing import FlaskClient
+argus/backend/tests/client_service/test_client_service.py:18:def test_submit_simple_config(flask_client: FlaskClient, client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest):
+argus/backend/tests/client_service/test_client_service.py:33:    response = flask_client.post(
+argus/backend/tests/client_service/test_client_service.py:49:def test_get_config_properties(flask_client: FlaskClient, client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest):
+argus/backend/tests/client_service/test_client_service.py:64:    response = flask_client.post(
+argus/backend/tests/client_service/test_client_service.py:84:def test_get_configs_for_runs(flask_client: FlaskClient, client_service: ClientService, sct_service: SCTService, testrun_service: TestRunService, fake_test: ArgusTest):
+argus/backend/tests/client_service/test_client_service.py:101:        response = flask_client.post(
+argus/backend/tests/admin_api/test_admin_users_api.py:19:from flask import g
+argus/backend/tests/admin_api/test_admin_users_api.py:55:def test_admin_users_returns_dict_without_password(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:56:    resp = flask_client.get(f"{ADMIN_PREFIX}/users")
+argus/backend/tests/admin_api/test_admin_users_api.py:73:def test_admin_user_change_email(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:76:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:85:    resp = flask_client.get(f"{ADMIN_PREFIX}/users")
+argus/backend/tests/admin_api/test_admin_users_api.py:91:def test_admin_user_change_email_invalid_format_errors(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:93:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:101:def test_admin_user_change_email_duplicate_errors(flask_client, regular_user, saved_g_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:103:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:115:def test_admin_user_change_password(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:117:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:127:def test_admin_user_change_password_too_short_errors(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:129:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:137:def test_admin_user_change_password_empty_errors(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:139:        flask_client,
+argus/backend/tests/admin_api/test_admin_users_api.py:151:def test_admin_toggle_admin_grants_then_revokes(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:152:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/user/{regular_user.id}/admin/toggle")
+argus/backend/tests/admin_api/test_admin_users_api.py:156:    resp = flask_client.get(f"{ADMIN_PREFIX}/users")
+argus/backend/tests/admin_api/test_admin_users_api.py:161:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/user/{regular_user.id}/admin/toggle")
+argus/backend/tests/admin_api/test_admin_users_api.py:165:    resp = flask_client.get(f"{ADMIN_PREFIX}/users")
+argus/backend/tests/admin_api/test_admin_users_api.py:171:def test_admin_toggle_admin_self_forbidden(flask_client, saved_g_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:172:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/user/{saved_g_user.id}/admin/toggle")
+argus/backend/tests/admin_api/test_admin_users_api.py:181:def test_admin_delete_user(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:183:        flask_client, f"{ADMIN_PREFIX}/user/{regular_user.id}/delete")
+argus/backend/tests/admin_api/test_admin_users_api.py:189:    resp = flask_client.get(f"{ADMIN_PREFIX}/users")
+argus/backend/tests/admin_api/test_admin_users_api.py:195:def test_admin_delete_user_self_forbidden(flask_client, saved_g_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:197:        flask_client, f"{ADMIN_PREFIX}/user/{saved_g_user.id}/delete")
+argus/backend/tests/admin_api/test_admin_users_api.py:202:def test_admin_delete_admin_user_forbidden(flask_client, regular_user):
+argus/backend/tests/admin_api/test_admin_users_api.py:204:    client_post(flask_client, f"{ADMIN_PREFIX}/user/{regular_user.id}/admin/toggle")
+argus/backend/tests/admin_api/test_admin_users_api.py:206:        flask_client, f"{ADMIN_PREFIX}/user/{regular_user.id}/delete")
+argus/backend/tests/admin_api/test_admin_users_api.py:211:def test_admin_delete_user_unknown_id_errors(flask_client):
+argus/backend/tests/admin_api/test_admin_users_api.py:213:        flask_client, f"{ADMIN_PREFIX}/user/{uuid.uuid4()}/delete")
+argus/backend/tests/widgets/test_graphs_widget.py:7:def empty_view(flask_client):
+argus/backend/tests/widgets/test_graphs_widget.py:9:    res = flask_client.post(
+argus/backend/tests/widgets/test_graphs_widget.py:16:def test_graph_views_empty_view(flask_client, empty_view):
+argus/backend/tests/widgets/test_graphs_widget.py:17:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphs_widget.py:25:def test_graph_views_with_test_no_graph_views(flask_client, fake_test):
+argus/backend/tests/widgets/test_graphs_widget.py:27:    view = flask_client.post(
+argus/backend/tests/widgets/test_graphs_widget.py:31:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphs_widget.py:40:def test_graph_views_unknown_view_errors(flask_client):
+argus/backend/tests/widgets/test_graphs_widget.py:41:    res = flask_client.get(
+argus/backend/tests/widgets/test_graphs_widget.py:48:def test_graph_views_with_seeded_graph_view(flask_client, seeded_view_with_run, graph_view_for_test):
+argus/backend/tests/widgets/test_graphs_widget.py:50:    res = flask_client.get(
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:7:def empty_view(flask_client):
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:9:    res = flask_client.post(
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:16:def test_nemesis_data_empty_view(flask_client, empty_view):
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:17:    res = flask_client.get(
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:24:def test_nemesis_data_unknown_view_errors(flask_client):
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:25:    res = flask_client.get(
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:32:def test_nemesis_data_missing_view_id_errors(flask_client):
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:33:    res = flask_client.get("/api/v1/views/widgets/nemesis_data").json
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:37:def test_nemesis_data_with_seeded_run(flask_client, seeded_view_with_run, sct_run_with_nemesis):
+argus/backend/tests/widgets/test_nemesis_stats_widget.py:39:    res = flask_client.get(
+argus/backend/tests/admin_api/test_admin_release_api.py:30:def admin_release(flask_client):
+argus/backend/tests/admin_api/test_admin_release_api.py:33:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/create", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:44:def test_admin_create_release_round_trip(flask_client):
+argus/backend/tests/admin_api/test_admin_release_api.py:48:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/create", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:57:    resp = flask_client.get(f"{API_PREFIX}/release/{new_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:65:def test_admin_create_release_duplicate_errors(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:71:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/create", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:80:def test_admin_set_release_perpetual(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:82:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/set_perpetual", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:86:    resp = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:92:        flask_client,
+argus/backend/tests/admin_api/test_admin_release_api.py:98:    resp = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:104:def test_admin_set_release_state(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:106:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/set_state", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:110:    resp = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:116:def test_admin_set_release_dormant(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:118:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/set_dormant", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:122:    resp = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:132:def test_admin_edit_release(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:142:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/edit", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:148:    resp = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:160:def test_admin_edit_release_unknown_id_errors(flask_client):
+argus/backend/tests/admin_api/test_admin_release_api.py:166:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/edit", payload)
+argus/backend/tests/admin_api/test_admin_release_api.py:175:def test_admin_delete_release(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:176:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/delete",
+argus/backend/tests/admin_api/test_admin_release_api.py:184:    miss = flask_client.get(f"{API_PREFIX}/release/{admin_release['id']}/details")
+argus/backend/tests/admin_api/test_admin_release_api.py:189:def test_admin_delete_release_unknown_id_errors(flask_client):
+argus/backend/tests/admin_api/test_admin_release_api.py:190:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/delete",
+argus/backend/tests/admin_api/test_admin_release_api.py:200:def test_admin_get_releases_includes_created(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_release_api.py:201:    resp = flask_client.get(f"{ADMIN_PREFIX}/releases/get")
+argus/backend/tests/admin_api/test_admin_release_api.py:216:def test_admin_create_release_requires_json_content_type(flask_client):
+argus/backend/tests/admin_api/test_admin_release_api.py:217:    resp = flask_client.post(
+argus/backend/tests/admin_api/test_admin_group_test_api.py:44:def admin_group_via_api(flask_client, admin_release):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:52:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/group/create", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:60:def admin_test_via_api(flask_client, admin_release, admin_group_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:71:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/test/create", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:82:def test_admin_create_group_round_trip(flask_client, admin_release, admin_group_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:83:    resp = flask_client.get(f"{API_PREFIX}/group/{admin_group_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:91:def test_admin_get_groups_includes_created(flask_client, admin_release, admin_group_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:92:    resp = flask_client.get(
+argus/backend/tests/admin_api/test_admin_group_test_api.py:104:def test_admin_get_groups_missing_release_id(flask_client):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:105:    resp = flask_client.get(f"{ADMIN_PREFIX}/groups/get")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:114:def test_admin_update_group(flask_client, admin_group_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:122:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/group/update", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:126:    resp = flask_client.get(f"{API_PREFIX}/group/{admin_group_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:139:def test_admin_toggle_group_enabled(flask_client, admin_group_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:141:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/group/state/toggle", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:145:    resp = flask_client.get(f"{API_PREFIX}/group/{admin_group_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:156:def test_admin_create_test_round_trip(flask_client, admin_group_via_api, admin_test_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:157:    resp = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:166:def test_admin_get_tests_includes_created(flask_client, admin_group_via_api, admin_test_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:167:    resp = flask_client.get(
+argus/backend/tests/admin_api/test_admin_group_test_api.py:179:def test_admin_get_tests_missing_group_id(flask_client):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:180:    resp = flask_client.get(f"{ADMIN_PREFIX}/tests/get")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:189:def test_admin_update_test(flask_client, admin_group_via_api, admin_test_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:200:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/test/update", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:204:    resp = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:218:def test_admin_toggle_test_enabled(flask_client, admin_test_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:220:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/release/test/state/toggle", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:224:    resp = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:235:def test_admin_batch_move_tests(flask_client, admin_release, admin_group_via_api,
+argus/backend/tests/admin_api/test_admin_group_test_api.py:240:        flask_client,
+argus/backend/tests/admin_api/test_admin_group_test_api.py:253:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/test/batch_move", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:259:    resp = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:270:def test_admin_delete_test(flask_client, admin_test_via_api):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:272:        flask_client, f"{ADMIN_PREFIX}/test/delete", {"test_id": admin_test_via_api["id"]}
+argus/backend/tests/admin_api/test_admin_group_test_api.py:279:    miss = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:284:def test_admin_delete_group_cascades_tests(flask_client, admin_group_via_api,
+argus/backend/tests/admin_api/test_admin_group_test_api.py:287:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/group/delete", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:293:    miss_group = flask_client.get(f"{API_PREFIX}/group/{admin_group_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:295:    miss_test = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:299:def test_admin_delete_group_relocates_tests(flask_client, admin_release, admin_group_via_api,
+argus/backend/tests/admin_api/test_admin_group_test_api.py:304:        flask_client,
+argus/backend/tests/admin_api/test_admin_group_test_api.py:320:    resp = client_post(flask_client, f"{ADMIN_PREFIX}/group/delete", payload)
+argus/backend/tests/admin_api/test_admin_group_test_api.py:324:    resp = flask_client.get(f"{API_PREFIX}/test/{admin_test_via_api['id']}/details")
+argus/backend/tests/admin_api/test_admin_group_test_api.py:335:def test_admin_delete_test_unknown_id_errors(flask_client):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:337:        flask_client, f"{ADMIN_PREFIX}/test/delete", {"test_id": str(uuid.uuid4())}
+argus/backend/tests/admin_api/test_admin_group_test_api.py:343:def test_admin_create_test_requires_json(flask_client):
+argus/backend/tests/admin_api/test_admin_group_test_api.py:344:    resp = flask_client.post(
+argus/backend/tests/conftest.py:22:from flask import g, Flask
+argus/backend/tests/conftest.py:23:from flask.testing import FlaskClient
+argus/backend/tests/conftest.py:205:def flask_client(argus_app: Flask) -> FlaskClient:
+argus/backend/tests/planner_api/test_planner_options.py:16:from flask import g
+argus/backend/tests/email_service/test_email.py:9:from flask.testing import FlaskClient
+argus/backend/tests/email_service/test_email.py:24:def test_send_default_email(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService, email_listener: EmailListener):
+argus/backend/tests/email_service/test_email.py:29:    response = flask_client.post(
+argus/backend/tests/email_service/test_email.py:50:def test_send_default_email_empty_sections_not_rendered(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService, email_listener: EmailListener):
+argus/backend/tests/email_service/test_email.py:55:    response = flask_client.post(
+argus/backend/tests/email_service/test_email.py:77:def test_send_email_custom_html(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService, email_listener: EmailListener):
+argus/backend/tests/email_service/test_email.py:82:    response = flask_client.post(
+argus/backend/tests/email_service/test_email.py:110:def test_send_email_unsupported_section(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService, email_listener: EmailListener):
+argus/backend/tests/email_service/test_email.py:115:    response = flask_client.post(
+argus/backend/tests/email_service/test_email.py:143:def test_send_email_attachments(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService, email_listener: EmailListener):
+argus/backend/tests/email_service/test_email.py:151:    response = flask_client.post(
+argus/backend/tests/auth/test_cf_access_auth.py:5:from flask import current_app
+argus/backend/tests/auth/test_auth.py:4:from flask import current_app, g, session
+argus/backend/tests/auth/test_auth.py:12:    """auth endpoints rely on flask sessions which require a secret key."""
+argus/backend/tests/auth/test_auth.py:28:def test_register_redirects_to_login(flask_client):
+argus/backend/tests/auth/test_auth.py:29:    res = flask_client.get("/auth/register", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:34:def test_login_get_authenticated_redirects_to_home(flask_client):
+argus/backend/tests/auth/test_auth.py:35:    res = flask_client.get("/auth/login", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:41:def test_login_get_authenticated_uses_redirect_target(flask_client):
+argus/backend/tests/auth/test_auth.py:42:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:44:    res = flask_client.get("/auth/login", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:49:def test_logout_clears_session_and_sets_manual_logout(flask_client):
+argus/backend/tests/auth/test_auth.py:50:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:53:    res = flask_client.post("/auth/logout", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:56:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:61:def test_generate_api_token_persists_and_redirects_to_profile(flask_client, saved_g_user):
+argus/backend/tests/auth/test_auth.py:62:    res = flask_client.post("/auth/profile/api/token/generate", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:68:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:72:def test_cf_login_without_jwt_redirects_to_login_with_manual_logout(flask_client):
+argus/backend/tests/auth/test_auth.py:73:    res = flask_client.post("/auth/login/cf", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:76:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:80:def test_impersonate_get_renders_user_switch(flask_client):
+argus/backend/tests/auth/test_auth.py:81:    res = flask_client.get("/auth/admin/impersonate")
+argus/backend/tests/auth/test_auth.py:87:def test_impersonate_post_missing_user_id_flashes_and_redirects(flask_client):
+argus/backend/tests/auth/test_auth.py:88:    res = flask_client.post("/auth/admin/impersonate", data={}, follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:93:def test_stop_impersonation_without_active_session_errors(flask_client):
+argus/backend/tests/auth/test_auth.py:94:    res = flask_client.post("/auth/admin/impersonate/stop", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:99:def test_password_login_success_sets_user_id_in_session(flask_client, argus_db):
+argus/backend/tests/auth/test_auth.py:115:        res = flask_client.post(
+argus/backend/tests/auth/test_auth.py:122:        with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:129:def test_password_login_disabled_flashes_error(flask_client):
+argus/backend/tests/auth/test_auth.py:136:        with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:138:        res = flask_client.post(
+argus/backend/tests/auth/test_auth.py:144:        with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:151:def test_cf_login_with_valid_jwt_logs_in_existing_user(flask_client, mock_cf_access_payload):
+argus/backend/tests/auth/test_auth.py:164:        res = flask_client.post(
+argus/backend/tests/auth/test_auth.py:172:        with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:179:def test_full_impersonation_flow(flask_client):
+argus/backend/tests/auth/test_auth.py:193:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:196:    res = flask_client.post(
+argus/backend/tests/auth/test_auth.py:203:    with flask_client.session_transaction() as sess:
+argus/backend/tests/auth/test_auth.py:207:    res = flask_client.post("/auth/admin/impersonate/stop", follow_redirects=False)
+argus/backend/tests/auth/test_auth.py:209:    with flask_client.session_transaction() as sess:
+argus/backend/tests/team_api/test_team_api.py:4:from flask import g
+argus/backend/tests/team_api/test_team_api.py:35:def create_team(flask_client):
+argus/backend/tests/team_api/test_team_api.py:45:        result = flask_client.post("/api/v1/team/create", json=payload).json
+argus/backend/tests/team_api/test_team_api.py:59:def test_team_create_includes_leader_in_members(flask_client, create_team, team_member):
+argus/backend/tests/team_api/test_team_api.py:63:    fetched = flask_client.get(f"/api/v1/team/{team_id}/get").json
+argus/backend/tests/team_api/test_team_api.py:71:def test_team_get_unknown_id_errors(flask_client):
+argus/backend/tests/team_api/test_team_api.py:72:    res = flask_client.get(f"/api/v1/team/{uuid.uuid4()}/get").json
+argus/backend/tests/team_api/test_team_api.py:77:def test_team_edit_updates_name_and_members(flask_client, create_team, team_member, team_member_2):
+argus/backend/tests/team_api/test_team_api.py:81:    res = flask_client.post(
+argus/backend/tests/team_api/test_team_api.py:92:    fetched = flask_client.get(f"/api/v1/team/{team_id}/get").json["response"]
+argus/backend/tests/team_api/test_team_api.py:100:def test_team_edit_by_non_leader_errors(flask_client, create_team, team_member):
+argus/backend/tests/team_api/test_team_api.py:105:    res = flask_client.post(
+argus/backend/tests/team_api/test_team_api.py:113:def test_team_edit_motd_success(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:117:    res = flask_client.post(
+argus/backend/tests/team_api/test_team_api.py:123:    fetched = flask_client.get(f"/api/v1/team/{team_id}/get").json["response"]
+argus/backend/tests/team_api/test_team_api.py:127:def test_team_edit_motd_by_non_leader_errors(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:130:    res = flask_client.post(
+argus/backend/tests/team_api/test_team_api.py:138:def test_team_delete_success(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:140:    res = flask_client.delete(f"/api/v1/team/{team_id}/delete").json
+argus/backend/tests/team_api/test_team_api.py:144:    after = flask_client.get(f"/api/v1/team/{team_id}/get").json
+argus/backend/tests/team_api/test_team_api.py:148:def test_team_delete_by_non_leader_errors(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:151:    res = flask_client.delete(f"/api/v1/team/{team_id}/delete").json
+argus/backend/tests/team_api/test_team_api.py:156:def test_team_delete_unknown_id_errors(flask_client):
+argus/backend/tests/team_api/test_team_api.py:157:    res = flask_client.delete(f"/api/v1/team/{uuid.uuid4()}/delete").json
+argus/backend/tests/team_api/test_team_api.py:162:def test_leader_teams_lists_owned_teams(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:165:    res = flask_client.get(f"/api/v1/team/leader/{g.user.id}/teams").json
+argus/backend/tests/team_api/test_team_api.py:171:def test_leader_teams_other_user_empty(flask_client, create_team):
+argus/backend/tests/team_api/test_team_api.py:174:    res = flask_client.get(f"/api/v1/team/leader/{other.id}/teams").json
+argus/backend/tests/team_api/test_team_api.py:179:def test_user_teams_includes_owned_and_member(flask_client, create_team, team_member):
+argus/backend/tests/team_api/test_team_api.py:184:    res = flask_client.get(f"/api/v1/team/user/{g.user.id}/teams").json
+argus/backend/tests/team_api/test_team_api.py:191:def test_user_jobs_returns_empty_for_unassigned_user(flask_client):
+argus/backend/tests/team_api/test_team_api.py:193:    res = flask_client.get(f"/api/v1/team/user/{user.id}/jobs").json
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:12:- Use ``flask_client`` to issue real HTTP calls.
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:64:def driver_matrix_run_id(flask_client, driver_matrix_test: ArgusTest) -> str:
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:73:    resp = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:83:def test_submit_driver_matrix_result(flask_client, release, driver_matrix_test, driver_matrix_run_id):
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:92:    resp = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:103:    report = flask_client.get(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:120:    flask_client, driver_matrix_test, driver_matrix_run_id
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:130:    first = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:137:    second = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:144:    report = flask_client.get(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:153:def test_submit_driver_matrix_failure(flask_client, driver_matrix_run_id):
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:161:    resp = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:172:    run_resp = flask_client.get(f"{RUN_PREFIX}/{RUN_TYPE}/{driver_matrix_run_id}")
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:182:def test_submit_driver_matrix_env(flask_client, driver_matrix_run_id):
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:189:    resp = flask_client.post(
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:200:    run_resp = flask_client.get(f"{RUN_PREFIX}/{RUN_TYPE}/{driver_matrix_run_id}")
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:210:def test_get_driver_matrix_test_report_missing_build_id(flask_client):
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:211:    resp = flask_client.get(f"{DRIVER_MATRIX_PREFIX}/test_report")
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:218:def test_get_driver_matrix_test_report_unknown_build_id(flask_client):
+argus/backend/tests/driver_matrix_api/test_driver_matrix_api.py:219:    resp = flask_client.get(
+argus/backend/tests/widgets/conftest.py:50:def sct_run(request, flask_client, fake_test) -> SctRun:
+argus/backend/tests/widgets/conftest.py:70:    resp = flask_client.post(
+argus/backend/tests/widgets/conftest.py:98:    resp = flask_client.post(
+argus/backend/tests/widgets/conftest.py:116:def seeded_view_with_run(flask_client, sct_run: SctRun) -> SeededView:
+argus/backend/tests/widgets/conftest.py:123:    resp = flask_client.post(
+argus/backend/tests/widgets/conftest.py:141:def sct_run_with_nemesis(flask_client, sct_run: SctRun) -> SctRun:
+argus/backend/tests/widgets/conftest.py:159:    resp = flask_client.post(
+argus/backend/tests/widgets/conftest.py:173:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:14:def sct_run_id(flask_client, fake_test):
+argus/backend/tests/sct_api/test_sct_api.py:28:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:38:def test_submit_packages(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:50:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:65:def test_submit_screenshots(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:70:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:84:def test_set_runner(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:93:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:110:def _create_resource(flask_client, sct_run_id, resource_name="node-1"):
+argus/backend/tests/sct_api/test_sct_api.py:129:    return flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:136:def test_resource_create(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:137:    resp = _create_resource(flask_client, sct_run_id)
+argus/backend/tests/sct_api/test_sct_api.py:148:def test_resource_update_shards(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:150:    _create_resource(flask_client, sct_run_id, resource_name="node-2")
+argus/backend/tests/sct_api/test_sct_api.py:155:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:168:def test_resource_update(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:170:    _create_resource(flask_client, sct_run_id, resource_name="node-3")
+argus/backend/tests/sct_api/test_sct_api.py:173:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:186:def test_resource_terminate(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:188:    _create_resource(flask_client, sct_run_id, resource_name="node-4")
+argus/backend/tests/sct_api/test_sct_api.py:190:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:205:def test_nemesis_submit_and_finalize(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:218:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:241:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:260:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:277:def test_stress_commands(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:285:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:302:def test_submit_gemini_results(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:320:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:335:def test_submit_and_get_junit_report(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:338:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:346:    resp = flask_client.get(f"/api/v1/run/scylla-cluster-tests/{sct_run_id}")
+argus/backend/tests/sct_api/test_sct_api.py:372:def _submit_event(flask_client, run_id: str, severity: str, message: str,
+argus/backend/tests/sct_api/test_sct_api.py:386:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:396:def test_submit_single_event(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:399:        flask_client, sct_run_id,
+argus/backend/tests/sct_api/test_sct_api.py:405:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/get")
+argus/backend/tests/sct_api/test_sct_api.py:421:def test_submit_event_batch(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:444:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:454:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/get")
+argus/backend/tests/sct_api/test_sct_api.py:460:def test_get_events_by_severity(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:462:    _submit_event(flask_client, sct_run_id, "ERROR", "err-A", base_ts)
+argus/backend/tests/sct_api/test_sct_api.py:463:    _submit_event(flask_client, sct_run_id, "ERROR", "err-B", base_ts + 1)
+argus/backend/tests/sct_api/test_sct_api.py:464:    _submit_event(flask_client, sct_run_id, "WARNING", "warn-A", base_ts + 2)
+argus/backend/tests/sct_api/test_sct_api.py:466:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/ERROR/get")
+argus/backend/tests/sct_api/test_sct_api.py:475:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/WARNING/get")
+argus/backend/tests/sct_api/test_sct_api.py:480:def test_count_events_by_severity(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:482:    _submit_event(flask_client, sct_run_id, "CRITICAL", "boom-1", base_ts)
+argus/backend/tests/sct_api/test_sct_api.py:483:    _submit_event(flask_client, sct_run_id, "CRITICAL", "boom-2", base_ts + 1)
+argus/backend/tests/sct_api/test_sct_api.py:484:    _submit_event(flask_client, sct_run_id, "CRITICAL", "boom-3", base_ts + 2)
+argus/backend/tests/sct_api/test_sct_api.py:485:    _submit_event(flask_client, sct_run_id, "ERROR", "err", base_ts + 3)
+argus/backend/tests/sct_api/test_sct_api.py:487:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/CRITICAL/count")
+argus/backend/tests/sct_api/test_sct_api.py:493:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/ERROR/count")
+argus/backend/tests/sct_api/test_sct_api.py:498:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/events/DEBUG/count")
+argus/backend/tests/sct_api/test_sct_api.py:503:def test_get_stress_commands(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:521:        resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:528:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/stress_cmd/get")
+argus/backend/tests/sct_api/test_sct_api.py:542:def test_get_similar_events_empty_for_fresh_run(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:544:    resp = flask_client.get(f"{API_PREFIX}/{sct_run_id}/similar_events")
+argus/backend/tests/sct_api/test_sct_api.py:551:def test_similar_runs_info_for_run_without_issues(flask_client, sct_run_id):
+argus/backend/tests/sct_api/test_sct_api.py:555:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:570:def test_similar_runs_info_missing_run_ids(flask_client):
+argus/backend/tests/sct_api/test_sct_api.py:571:    resp = flask_client.post(
+argus/backend/tests/sct_api/test_sct_api.py:581:def test_similar_runs_info_invalid_run_ids_type(flask_client):
+argus/backend/tests/sct_api/test_sct_api.py:582:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_run_by_build.py:5:from flask.testing import FlaskClient
+argus/backend/tests/testrun_api/test_run_by_build.py:12:def _submit_run(flask_client: FlaskClient, fake_test: ArgusTest, *, run_id: str | None = None, build_number: int = 1) -> str:
+argus/backend/tests/testrun_api/test_run_by_build.py:26:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_run_by_build.py:37:def test_get_run_by_build_resolves_run(flask_client: FlaskClient, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_run_by_build.py:39:    run_id = _submit_run(flask_client, fake_test, build_number=77)
+argus/backend/tests/testrun_api/test_run_by_build.py:41:    resp = flask_client.get(f"{API_PREFIX}/test/{fake_test.build_system_id}/77")
+argus/backend/tests/testrun_api/test_run_by_build.py:53:def test_get_run_by_build_unknown_build_number_errors(flask_client: FlaskClient, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_run_by_build.py:55:    _submit_run(flask_client, fake_test, build_number=1)
+argus/backend/tests/testrun_api/test_run_by_build.py:57:    resp = flask_client.get(f"{API_PREFIX}/test/{fake_test.build_system_id}/999999")
+argus/backend/tests/testrun_api/test_run_by_build.py:63:def test_get_run_by_build_unknown_build_id_errors(flask_client: FlaskClient) -> None:
+argus/backend/tests/testrun_api/test_run_by_build.py:65:    resp = flask_client.get(f"{API_PREFIX}/test/does-not-exist-{uuid4()}/1")
+argus/backend/tests/api/test_users_jobs_api.py:22:from flask import g
+argus/backend/tests/api/test_users_jobs_api.py:45:def submitted_sct_run(flask_client, fake_test):
+argus/backend/tests/api/test_users_jobs_api.py:58:    resp = flask_client.post(
+argus/backend/tests/api/test_users_jobs_api.py:70:def test_list_users_returns_dict(flask_client, saved_g_user):
+argus/backend/tests/api/test_users_jobs_api.py:71:    resp = flask_client.get(f"{API_PREFIX}/users")
+argus/backend/tests/api/test_users_jobs_api.py:85:def test_user_token_is_stable_across_calls(flask_client, saved_g_user):
+argus/backend/tests/api/test_users_jobs_api.py:86:    first = flask_client.get(f"{API_PREFIX}/user/token")
+argus/backend/tests/api/test_users_jobs_api.py:93:    second = flask_client.get(f"{API_PREFIX}/user/token")
+argus/backend/tests/api/test_users_jobs_api.py:101:def test_user_jobs_returns_list(flask_client, saved_g_user):
+argus/backend/tests/api/test_users_jobs_api.py:102:    resp = flask_client.get(f"{API_PREFIX}/user/jobs")
+argus/backend/tests/api/test_users_jobs_api.py:109:def test_user_planned_jobs_returns_list(flask_client, saved_g_user):
+argus/backend/tests/api/test_users_jobs_api.py:110:    resp = flask_client.get(f"{API_PREFIX}/user/planned_jobs")
+argus/backend/tests/api/test_users_jobs_api.py:121:def test_test_runs_poll_is_removed(flask_client, fake_test, submitted_sct_run):
+argus/backend/tests/api/test_users_jobs_api.py:122:    resp = flask_client.get(
+argus/backend/tests/api/test_users_jobs_api.py:133:def test_test_run_poll_single_is_removed(flask_client, submitted_sct_run):
+argus/backend/tests/api/test_users_jobs_api.py:134:    resp = flask_client.get(
+argus/backend/tests/api/test_users_jobs_api.py:148:def test_resolve_artifact_size_non_s3_uses_http_head(flask_client):
+argus/backend/tests/api/test_users_jobs_api.py:151:        resp = flask_client.get(
+argus/backend/tests/api/test_users_jobs_api.py:162:def test_resolve_artifact_size_missing_link(flask_client):
+argus/backend/tests/api/test_users_jobs_api.py:163:    resp = flask_client.get(f"{API_PREFIX}/artifact/resolveSize")
+argus/backend/tests/api/test_users_jobs_api.py:168:def test_resolve_artifact_size_http_error(flask_client):
+argus/backend/tests/api/test_users_jobs_api.py:171:        resp = flask_client.get(
+argus/backend/tests/api/test_users_jobs_api.py:183:def test_zeus_proxy_without_host_errors(flask_client, argus_app):
+argus/backend/tests/api/test_users_jobs_api.py:186:        resp = flask_client.get(f"{API_PREFIX}/zeus/anything")
+argus/backend/tests/api/test_users_jobs_api.py:194:def test_zeus_proxy_without_token_errors(flask_client, argus_app):
+argus/backend/tests/api/test_users_jobs_api.py:199:        resp = flask_client.get(f"{API_PREFIX}/zeus/anything")
+argus/backend/tests/api/test_users_jobs_api.py:215:def test_get_test_run_comment_unknown_returns_false(flask_client):
+argus/backend/tests/api/test_users_jobs_api.py:216:    resp = flask_client.get(
+argus/backend/tests/api/test_users_jobs_api.py:225:def test_get_test_run_comment_missing_id(flask_client):
+argus/backend/tests/api/test_users_jobs_api.py:226:    resp = flask_client.get(f"{API_PREFIX}/test_run/comment/get")
+argus/backend/tests/api/test_users_jobs_api.py:231:def test_get_test_run_comment_existing_round_trip(flask_client, fake_test, submitted_sct_run, saved_g_user):
+argus/backend/tests/api/test_users_jobs_api.py:232:    submit_resp = flask_client.post(
+argus/backend/tests/api/test_users_jobs_api.py:240:    list_resp = flask_client.get(f"{API_PREFIX}/run/{submitted_sct_run}/comments")
+argus/backend/tests/api/test_users_jobs_api.py:245:    fetch_resp = flask_client.get(
+argus/backend/tests/replay/test_replay_controller.py:3:Stands up a minimal Flask app with only the replay blueprint registered so we
+argus/backend/tests/replay/test_replay_controller.py:17:from flask import Flask
+argus/backend/tests/replay/test_replay_controller.py:33:    app = Flask(__name__)
+argus/backend/tests/api/test_graphs_api.py:26:def created_graph_view(flask_client, fake_test):
+argus/backend/tests/api/test_graphs_api.py:32:    resp = flask_client.post(
+argus/backend/tests/api/test_graphs_api.py:42:def test_create_graph_view_round_trip(flask_client, fake_test, created_graph_view):
+argus/backend/tests/api/test_graphs_api.py:50:    get_resp = flask_client.get(
+argus/backend/tests/api/test_graphs_api.py:60:def test_update_graph_view_changes_name_and_graphs(flask_client, fake_test, created_graph_view):
+argus/backend/tests/api/test_graphs_api.py:68:    resp = flask_client.post(
+argus/backend/tests/api/test_graphs_api.py:80:    get_resp = flask_client.get(
+argus/backend/tests/api/test_graphs_api.py:87:def test_update_graph_view_unknown_id_errors(flask_client, fake_test):
+argus/backend/tests/api/test_graphs_api.py:95:    resp = flask_client.post(
+argus/backend/tests/api/test_graphs_api.py:107:def test_test_results_returns_graphs_payload(flask_client, fake_test):
+argus/backend/tests/api/test_graphs_api.py:108:    resp = flask_client.get(
+argus/backend/tests/api/test_graphs_api.py:121:def test_test_results_with_date_range(flask_client, fake_test):
+argus/backend/tests/api/test_graphs_api.py:122:    resp = flask_client.get(
+argus/backend/tests/api/test_graphs_api.py:134:def test_test_results_missing_test_id(flask_client):
+argus/backend/tests/api/test_graphs_api.py:135:    resp = flask_client.get(f"{API_PREFIX}/test-results")
+argus/backend/tests/api/test_graphs_api.py:140:def test_test_results_head_returns_404_when_no_results(flask_client, fake_test):
+argus/backend/tests/api/test_graphs_api.py:141:    resp = flask_client.head(
+argus/backend/tests/view_api/test_view_api.py:6:from flask import g
+argus/backend/tests/view_api/test_view_api.py:11:def _create_view(flask_client, name, items=None, settings='{"widgets": []}',
+argus/backend/tests/view_api/test_view_api.py:22:    return flask_client.post("/api/v1/views/create", json=payload).json
+argus/backend/tests/view_api/test_view_api.py:30:def test_index(flask_client):
+argus/backend/tests/view_api/test_view_api.py:31:    res = flask_client.get("/api/v1/views/").json
+argus/backend/tests/view_api/test_view_api.py:36:def test_create_view_success(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:37:    res = _create_view(flask_client, view_name, settings='{"widgets": [1]}',
+argus/backend/tests/view_api/test_view_api.py:42:    fetched = flask_client.get(f"/api/v1/views/get?viewId={view_id}").json
+argus/backend/tests/view_api/test_view_api.py:51:def test_create_view_with_release_and_group_items(flask_client, view_name, release, group, fake_test):
+argus/backend/tests/view_api/test_view_api.py:53:        flask_client,
+argus/backend/tests/view_api/test_view_api.py:59:    resolved = flask_client.get(f"/api/v1/views/{view_id}/resolve").json["response"]
+argus/backend/tests/view_api/test_view_api.py:66:def test_create_view_duplicate_name_errors(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:67:    _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:68:    res = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:73:def test_get_view_missing_id_errors(flask_client):
+argus/backend/tests/view_api/test_view_api.py:74:    res = flask_client.get("/api/v1/views/get").json
+argus/backend/tests/view_api/test_view_api.py:79:def test_get_view_unknown_id_errors(flask_client):
+argus/backend/tests/view_api/test_view_api.py:81:    res = flask_client.get(f"/api/v1/views/get?viewId={missing_id}").json
+argus/backend/tests/view_api/test_view_api.py:87:def test_resolve_view_tests_unknown_id_errors(flask_client):
+argus/backend/tests/view_api/test_view_api.py:89:    res = flask_client.get(f"/api/v1/views/{missing_id}/resolve/tests").json
+argus/backend/tests/view_api/test_view_api.py:101:def test_all_views_filters_by_user(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:102:    res = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:115:    other_listing = flask_client.get(f"/api/v1/views/all?userId={other.id}").json
+argus/backend/tests/view_api/test_view_api.py:120:def test_all_views_no_filter(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:121:    res = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:123:    listing = flask_client.get("/api/v1/views/all").json["response"]
+argus/backend/tests/view_api/test_view_api.py:127:def test_update_view_success(flask_client, view_name, fake_test):
+argus/backend/tests/view_api/test_view_api.py:128:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:142:    res = flask_client.post("/api/v1/views/update", json=update_payload).json
+argus/backend/tests/view_api/test_view_api.py:146:    fetched = flask_client.get(f"/api/v1/views/get?viewId={view_id}").json["response"]
+argus/backend/tests/view_api/test_view_api.py:153:def test_delete_view_success(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:154:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:156:    res = flask_client.post("/api/v1/views/delete", json={"viewId": view_id}).json
+argus/backend/tests/view_api/test_view_api.py:160:    after = flask_client.get(f"/api/v1/views/get?viewId={view_id}").json
+argus/backend/tests/view_api/test_view_api.py:165:def test_delete_view_unknown_id_errors(flask_client):
+argus/backend/tests/view_api/test_view_api.py:166:    res = flask_client.post("/api/v1/views/delete", json={"viewId": str(uuid.uuid4())}).json
+argus/backend/tests/view_api/test_view_api.py:171:def test_search_no_query(flask_client):
+argus/backend/tests/view_api/test_view_api.py:172:    res = flask_client.get("/api/v1/views/search").json
+argus/backend/tests/view_api/test_view_api.py:177:def test_search_finds_release_by_name(flask_client, release):
+argus/backend/tests/view_api/test_view_api.py:178:    res = flask_client.get(f"/api/v1/views/search?query={release.name}").json
+argus/backend/tests/view_api/test_view_api.py:187:def test_view_resolve_tests_returns_serialized_tests(flask_client, view_name, fake_test):
+argus/backend/tests/view_api/test_view_api.py:188:    created = _create_view(flask_client, view_name, items=[f"test:{fake_test.id}"])
+argus/backend/tests/view_api/test_view_api.py:190:    res = flask_client.get(f"/api/v1/views/{view_id}/resolve/tests").json
+argus/backend/tests/view_api/test_view_api.py:196:def test_view_resolve_for_edit_includes_items(flask_client, view_name, release, group):
+argus/backend/tests/view_api/test_view_api.py:198:        flask_client, view_name,
+argus/backend/tests/view_api/test_view_api.py:202:    res = flask_client.get(f"/api/v1/views/{view_id}/resolve").json
+argus/backend/tests/view_api/test_view_api.py:210:def test_view_versions_for_empty_view(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:211:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:213:    res = flask_client.get(f"/api/v1/views/{view_id}/versions").json
+argus/backend/tests/view_api/test_view_api.py:218:def test_view_images_for_empty_view(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:219:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:221:    res = flask_client.get(f"/api/v1/views/{view_id}/images").json
+argus/backend/tests/view_api/test_view_api.py:226:def test_view_pytest_results_empty(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:227:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:229:    res = flask_client.get(f"/api/v1/views/{view_id}/pytest/results").json
+argus/backend/tests/view_api/test_view_api.py:234:def test_view_stats_missing_view_id_errors(flask_client):
+argus/backend/tests/view_api/test_view_api.py:236:    res = flask_client.get("/api/v1/views/stats")
+argus/backend/tests/view_api/test_view_api.py:242:def test_view_stats_for_empty_view_returns_ok(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:244:    created = _create_view(flask_client, view_name)
+argus/backend/tests/view_api/test_view_api.py:246:    res = flask_client.get(f"/api/v1/views/stats?viewId={view_id}").json
+argus/backend/tests/view_api/test_view_api.py:251:def test_view_stats_with_widget_id_filter_returns_ok(flask_client, view_name):
+argus/backend/tests/view_api/test_view_api.py:254:    created = _create_view(flask_client, view_name, settings=settings)
+argus/backend/tests/view_api/test_view_api.py:256:    res = flask_client.get(f"/api/v1/views/stats?viewId={view_id}&widgetId=0").json
+argus/backend/tests/sct_events/test_sct_events.py:7:from flask.testing import FlaskClient
+argus/backend/tests/sct_events/test_sct_events.py:297:def test_controller_submit_event(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService):
+argus/backend/tests/sct_events/test_sct_events.py:313:    response = flask_client.post(
+argus/backend/tests/sct_events/test_sct_events.py:329:def test_controller_submit_multiple_events(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService):
+argus/backend/tests/sct_events/test_sct_events.py:351:    response = flask_client.post(
+argus/backend/tests/sct_events/test_sct_events.py:367:def test_controller_submit_events_and_get_by_severity(flask_client: FlaskClient, fake_test: ArgusTest, client_service: ClientService, testrun_service: TestRunService):
+argus/backend/tests/sct_events/test_sct_events.py:398:    response = flask_client.post(
+argus/backend/tests/sct_events/test_sct_events.py:413:    response = flask_client.get(
+argus/backend/tests/sct_events/test_sct_events.py:425:    response = flask_client.get(
+argus/backend/tests/issues/test_jira_unification.py:13:from flask import current_app
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:6:from flask import g
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:7:from flask.testing import FlaskClient
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:18:def _json_post(client: FlaskClient, url: str, payload: dict) -> object:
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:59:def test_admin_can_save_and_get_proxy_tunnel_config(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:74:        save_resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", payload)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:89:        get_resp = flask_client.get(f"{API_PREFIX}/proxy-tunnel/config")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:97:        by_id_resp = flask_client.get(f"{API_PREFIX}/proxy-tunnel/config?tunnel_id={created_config_id}")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:111:def test_admin_get_proxy_tunnel_config_without_id_is_non_mutating(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:135:        first_resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", first_payload)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:136:        second_resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", second_payload)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:142:        read1 = flask_client.get(f"{API_PREFIX}/proxy-tunnel/config")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:143:        read2 = flask_client.get(f"{API_PREFIX}/proxy-tunnel/config")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:163:def test_admin_get_proxy_tunnel_config_ignores_inactive_tunnel_id(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:176:        resp = flask_client.get(f"{API_PREFIX}/proxy-tunnel/config?tunnel_id={cfg.id}")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:188:def test_admin_can_list_and_delete_ssh_key(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:204:    list_resp = flask_client.get(f"{API_PREFIX}/ssh/keys")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:210:    delete_resp = flask_client.delete(f"{API_PREFIX}/ssh/keys/{key_id}")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:220:def test_admin_can_list_and_toggle_proxy_tunnel_configs(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:244:        active_resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", payload_active)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:245:        inactive_resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", payload_inactive)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:251:        list_all = flask_client.get(f"{API_PREFIX}/proxy-tunnel/configs")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:257:        list_active = flask_client.get(f"{API_PREFIX}/proxy-tunnel/configs?active_only=true")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:264:            flask_client,
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:271:        list_active_after = flask_client.get(f"{API_PREFIX}/proxy-tunnel/configs?active_only=true")
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:289:def test_admin_save_proxy_tunnel_config_rejects_username_collision(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:314:        resp = _json_post(flask_client, f"{API_PREFIX}/proxy-tunnel/config", payload)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:349:    flask_client: FlaskClient,
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:356:    previous_secret = flask_client.application.secret_key
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:357:    flask_client.application.secret_key = "test-secret"
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:360:            resp = flask_client.open(path, method=method)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:362:            resp = flask_client.open(path, method=method, json=payload)
+argus/backend/tests/tunnel/test_admin_proxy_tunnel_api.py:364:        flask_client.application.secret_key = previous_secret
+argus/backend/tests/testrun_api/test_testrun_api.py:32:def _submit_run(flask_client, fake_test: ArgusTest, *, run_id: str | None = None,
+argus/backend/tests/testrun_api/test_testrun_api.py:46:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:57:def submitted_run(flask_client, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:58:    rid = _submit_run(flask_client, fake_test)
+argus/backend/tests/testrun_api/test_testrun_api.py:66:def test_get_type_for_run_returns_plugin_name(flask_client, submitted_run):
+argus/backend/tests/testrun_api/test_testrun_api.py:68:    resp = flask_client.get(f"{API_PREFIX}/run/{rid}/type")
+argus/backend/tests/testrun_api/test_testrun_api.py:74:def test_get_testrun_returns_full_run_payload(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:76:    resp = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:85:def test_get_testrun_unknown_id_returns_null(flask_client):
+argus/backend/tests/testrun_api/test_testrun_api.py:86:    resp = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{uuid4()}")
+argus/backend/tests/testrun_api/test_testrun_api.py:96:def test_set_testrun_status_changes_status(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:98:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:106:    follow = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:110:def test_set_testrun_status_missing_field_returns_error(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:112:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:121:def test_set_investigation_status_changes_value(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:123:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:132:    follow = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:136:def test_set_investigation_status_missing_field_returns_error(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:138:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:147:def test_set_assignee_persists_user_id(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:155:        resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:164:    follow = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:168:def test_set_assignee_placeholder_clears_assignee(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:177:        assigned = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:184:        resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:193:    follow = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:197:def test_set_assignee_missing_field_returns_error(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:199:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:212:def _post_comment(flask_client, test_id, run_id, message="hello") -> dict:
+argus/backend/tests/testrun_api/test_testrun_api.py:213:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:223:def test_post_run_comment_appears_in_listing(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:225:    comments_after_post = _post_comment(flask_client, fake_test.id, rid, "first comment")
+argus/backend/tests/testrun_api/test_testrun_api.py:228:    listing = flask_client.get(f"{API_PREFIX}/run/{rid}/comments")
+argus/backend/tests/testrun_api/test_testrun_api.py:235:def test_get_single_comment_returns_correct_record(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:237:    _post_comment(flask_client, fake_test.id, rid, "lookup me")
+argus/backend/tests/testrun_api/test_testrun_api.py:238:    listing = flask_client.get(f"{API_PREFIX}/run/{rid}/comments").json["response"]
+argus/backend/tests/testrun_api/test_testrun_api.py:241:    single = flask_client.get(f"{API_PREFIX}/comment/{target['id']}/get")
+argus/backend/tests/testrun_api/test_testrun_api.py:247:def test_get_single_comment_unknown_returns_null(flask_client):
+argus/backend/tests/testrun_api/test_testrun_api.py:248:    resp = flask_client.get(f"{API_PREFIX}/comment/{uuid4()}/get")
+argus/backend/tests/testrun_api/test_testrun_api.py:254:def test_update_run_comment_changes_message(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:256:    _post_comment(flask_client, fake_test.id, rid, "original")
+argus/backend/tests/testrun_api/test_testrun_api.py:257:    listing = flask_client.get(f"{API_PREFIX}/run/{rid}/comments").json["response"]
+argus/backend/tests/testrun_api/test_testrun_api.py:260:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:272:def test_delete_run_comment_removes_record(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:274:    _post_comment(flask_client, fake_test.id, rid, "to be deleted")
+argus/backend/tests/testrun_api/test_testrun_api.py:275:    listing = flask_client.get(f"{API_PREFIX}/run/{rid}/comments").json["response"]
+argus/backend/tests/testrun_api/test_testrun_api.py:278:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:295:def test_test_run_activity_includes_status_change_event(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:298:    flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:304:    resp = flask_client.get(f"{API_PREFIX}/run/{rid}/activity")
+argus/backend/tests/testrun_api/test_testrun_api.py:313:def test_test_run_activity_empty_for_unknown_run(flask_client):
+argus/backend/tests/testrun_api/test_testrun_api.py:314:    resp = flask_client.get(f"{API_PREFIX}/run/{uuid4()}/activity")
+argus/backend/tests/testrun_api/test_testrun_api.py:321:def test_fetch_results_empty_for_run_without_results(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:323:    resp = flask_client.get(f"{API_PREFIX}/run/{fake_test.id}/{rid}/fetch_results")
+argus/backend/tests/testrun_api/test_testrun_api.py:329:def test_get_runs_by_test_id_run_id_returns_build_metadata(flask_client, submitted_run, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:331:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:344:def test_ignore_jobs_marks_failed_runs_as_ignored(flask_client, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:346:    rid = _submit_run(flask_client, fake_test, build_number=99)
+argus/backend/tests/testrun_api/test_testrun_api.py:347:    flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:353:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:362:    follow = flask_client.get(f"{API_PREFIX}/run/{RUN_TYPE}/{rid}")
+argus/backend/tests/testrun_api/test_testrun_api.py:366:def test_ignore_jobs_empty_reason_returns_error(flask_client, fake_test):
+argus/backend/tests/testrun_api/test_testrun_api.py:367:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:380:def _submit_pytest_result(flask_client, name: str, *, status: str = "passed",
+argus/backend/tests/testrun_api/test_testrun_api.py:394:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:420:def test_get_pytest_test_results_returns_submitted_rows(flask_client, cleanup_pytest_rows):
+argus/backend/tests/testrun_api/test_testrun_api.py:424:        _submit_pytest_result(flask_client, test_name, ts_offset=i)
+argus/backend/tests/testrun_api/test_testrun_api.py:426:    resp = flask_client.get(f"{API_PREFIX}/pytest/{test_name}/results")
+argus/backend/tests/testrun_api/test_testrun_api.py:434:def test_get_pytest_test_field_stats_count(flask_client, cleanup_pytest_rows):
+argus/backend/tests/testrun_api/test_testrun_api.py:438:        _submit_pytest_result(flask_client, test_name, ts_offset=i)
+argus/backend/tests/testrun_api/test_testrun_api.py:440:    resp = flask_client.get(f"{API_PREFIX}/pytest/{test_name}/stats/duration/count")
+argus/backend/tests/testrun_api/test_testrun_api.py:451:def test_issues_submit_invokes_service(flask_client, submitted_run, fake_test, mock_issue_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:454:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:469:def test_issues_submit_for_event_invokes_service(flask_client, submitted_run, fake_test, mock_issue_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:472:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:484:def test_issues_get_passes_query_args(flask_client, fake_test, mock_issue_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:487:    resp = flask_client.get(
+argus/backend/tests/testrun_api/test_testrun_api.py:502:def test_issues_get_missing_filter_key_errors(flask_client, mock_issue_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:503:    resp = flask_client.get(f"{API_PREFIX}/issues/get?id={uuid4()}")
+argus/backend/tests/testrun_api/test_testrun_api.py:508:def test_issues_delete_invokes_service(flask_client, mock_issue_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:511:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:526:def test_jenkins_params_invokes_service(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:529:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:540:def test_jenkins_build_returns_queue_item(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:543:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:552:def test_jenkins_queue_info_passes_int(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:555:    resp = flask_client.get(f"{API_PREFIX}/jenkins/queue_info?queueItem=42")
+argus/backend/tests/testrun_api/test_testrun_api.py:561:def test_jenkins_queue_info_missing_param_errors(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:562:    resp = flask_client.get(f"{API_PREFIX}/jenkins/queue_info")
+argus/backend/tests/testrun_api/test_testrun_api.py:566:def test_jenkins_clone_targets(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:570:    resp = flask_client.get(f"{API_PREFIX}/jenkins/clone/targets?testId={test_id}")
+argus/backend/tests/testrun_api/test_testrun_api.py:574:def test_jenkins_clone_groups(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:578:    resp = flask_client.get(f"{API_PREFIX}/jenkins/clone/groups?targetId={target_id}")
+argus/backend/tests/testrun_api/test_testrun_api.py:582:def test_jenkins_clone_create(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:585:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:599:def test_jenkins_clone_build(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:602:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:610:def test_jenkins_clone_settings_get(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:613:    resp = flask_client.get(f"{API_PREFIX}/jenkins/clone/settings?buildId=job/foo")
+argus/backend/tests/testrun_api/test_testrun_api.py:617:def test_jenkins_clone_settings_validate(flask_client, mock_jenkins_service):
+argus/backend/tests/testrun_api/test_testrun_api.py:620:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_api.py:632:def test_download_log_redirects_to_s3_url(flask_client, submitted_run, mock_s3):
+argus/backend/tests/testrun_api/test_testrun_api.py:634:    resp = flask_client.get(
+argus/backend/tests/testrun_api/test_testrun_api.py:646:def test_proxy_screenshot_redirects(flask_client, submitted_run, mock_s3):
+argus/backend/tests/testrun_api/test_testrun_api.py:648:    resp = flask_client.get(
+argus/backend/tests/testrun_api/test_testrun_api.py:660:def test_terminate_stuck_runs_returns_total(flask_client):
+argus/backend/tests/testrun_api/test_testrun_api.py:661:    resp = flask_client.post(f"{API_PREFIX}/terminate_stuck_runs")
+argus/backend/tests/testrun_api/test_testrun_service.py:6:from flask.testing import FlaskClient
+argus/backend/tests/testrun_api/test_testrun_service.py:7:from flask.wrappers import Response
+argus/backend/tests/testrun_api/test_testrun_service.py:40:def _submit_run(flask_client: FlaskClient, fake_test: ArgusTest, *, run_id: str | None = None, build_number: int = 1) -> str:
+argus/backend/tests/testrun_api/test_testrun_service.py:58:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_service.py:68:def _submit_package(flask_client: FlaskClient, run_id: str) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:86:    resp = flask_client.post(
+argus/backend/tests/testrun_api/test_testrun_service.py:95:def _get_runs(flask_client: FlaskClient, test_id: UUID, **params) -> Response:
+argus/backend/tests/testrun_api/test_testrun_service.py:97:    return flask_client.get(
+argus/backend/tests/testrun_api/test_testrun_service.py:108:def run_id(flask_client: FlaskClient, fake_test: ArgusTest) -> str:
+argus/backend/tests/testrun_api/test_testrun_service.py:110:    return _submit_run(flask_client, fake_test)
+argus/backend/tests/testrun_api/test_testrun_service.py:114:def run_id_with_package(flask_client: FlaskClient, fake_test: ArgusTest) -> str:
+argus/backend/tests/testrun_api/test_testrun_service.py:116:    rid = _submit_run(flask_client, fake_test)
+argus/backend/tests/testrun_api/test_testrun_service.py:117:    _submit_package(flask_client, rid)
+argus/backend/tests/testrun_api/test_testrun_service.py:122:def run_ids(flask_client: FlaskClient, fake_test: ArgusTest) -> list[str]:
+argus/backend/tests/testrun_api/test_testrun_service.py:124:    return [_submit_run(flask_client, fake_test, build_number=i + 1) for i in range(3)]
+argus/backend/tests/testrun_api/test_testrun_service.py:132:def test_get_runs_no_params_returns_ok(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:134:    resp = _get_runs(flask_client, fake_test.id)
+argus/backend/tests/testrun_api/test_testrun_service.py:142:def test_get_runs_no_params_contains_submitted_run(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:144:    resp = _get_runs(flask_client, fake_test.id)
+argus/backend/tests/testrun_api/test_testrun_service.py:152:def test_get_runs_response_has_meta_fields(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:154:    resp = _get_runs(flask_client, fake_test.id)
+argus/backend/tests/testrun_api/test_testrun_service.py:170:def test_get_runs_default_limit_is_ten(flask_client: FlaskClient, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:174:        _submit_run(flask_client, fake_test, build_number=i + 100)
+argus/backend/tests/testrun_api/test_testrun_service.py:176:    resp = _get_runs(flask_client, fake_test.id)
+argus/backend/tests/testrun_api/test_testrun_service.py:183:def test_get_runs_explicit_limit_respected(flask_client: FlaskClient, run_ids: list[str], fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:185:    resp = _get_runs(flask_client, fake_test.id, limit=1)
+argus/backend/tests/testrun_api/test_testrun_service.py:192:def test_get_runs_limit_larger_than_total(flask_client: FlaskClient, run_ids: list[str], fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:194:    resp = _get_runs(flask_client, fake_test.id, limit=1000)
+argus/backend/tests/testrun_api/test_testrun_service.py:208:def test_get_runs_before_far_past_returns_empty(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:210:    resp = _get_runs(flask_client, fake_test.id, before=1.0)
+argus/backend/tests/testrun_api/test_testrun_service.py:217:def test_get_runs_before_far_future_includes_runs(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:221:    resp = _get_runs(flask_client, fake_test.id, before=far_future)
+argus/backend/tests/testrun_api/test_testrun_service.py:229:def test_get_runs_before_invalid_format_returns_error(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:231:    resp = _get_runs(flask_client, fake_test.id, before="not_a_timestamp")
+argus/backend/tests/testrun_api/test_testrun_service.py:242:def test_get_runs_after_far_future_returns_empty(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:246:    resp = _get_runs(flask_client, fake_test.id, after=far_future)
+argus/backend/tests/testrun_api/test_testrun_service.py:253:def test_get_runs_after_far_past_includes_runs(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:255:    resp = _get_runs(flask_client, fake_test.id, after=1.0)
+argus/backend/tests/testrun_api/test_testrun_service.py:263:def test_get_runs_after_invalid_format_returns_error(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:265:    resp = _get_runs(flask_client, fake_test.id, after="not_a_timestamp")
+argus/backend/tests/testrun_api/test_testrun_service.py:275:def test_get_runs_before_and_after_both_far_includes_runs(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:279:    resp = _get_runs(flask_client, fake_test.id, before=far_future, after=1.0)
+argus/backend/tests/testrun_api/test_testrun_service.py:287:def test_get_runs_before_and_after_exclusive_returns_empty(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:293:    resp = _get_runs(flask_client, fake_test.id, before=2.0, after=1.0)
+argus/backend/tests/testrun_api/test_testrun_service.py:304:def test_get_runs_without_full_extra_fields_are_empty(flask_client: FlaskClient, run_id_with_package: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:311:    resp = _get_runs(flask_client, fake_test.id)
+argus/backend/tests/testrun_api/test_testrun_service.py:324:def test_get_runs_with_full_returns_extra_fields(flask_client: FlaskClient, run_id_with_package: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:331:    resp = _get_runs(flask_client, fake_test.id, full=1)
+argus/backend/tests/testrun_api/test_testrun_service.py:343:def test_get_runs_full_response_is_superset_of_meta(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:345:    resp = _get_runs(flask_client, fake_test.id, full=1)
+argus/backend/tests/testrun_api/test_testrun_service.py:363:def test_additional_runs_bypass_before_filter(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:370:        flask_client,
+argus/backend/tests/testrun_api/test_testrun_service.py:384:def test_additional_runs_bypass_after_filter(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:389:        flask_client,
+argus/backend/tests/testrun_api/test_testrun_service.py:403:def test_additional_runs_multiple_ids(flask_client: FlaskClient, run_ids: list[str], fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:409:    resp = flask_client.get(
+argus/backend/tests/testrun_api/test_testrun_service.py:421:def test_additional_runs_not_duplicated_when_already_in_results(flask_client: FlaskClient, run_id: str, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:426:        flask_client,
+argus/backend/tests/testrun_api/test_testrun_service.py:443:def test_get_runs_nonexistent_test_returns_error(flask_client: FlaskClient) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:446:    resp = flask_client.get(f"{API_PREFIX}/test/{fake_id}/runs")
+argus/backend/tests/testrun_api/test_testrun_service.py:453:def test_get_runs_response_is_sorted_by_build_number_desc(flask_client: FlaskClient, fake_test: ArgusTest) -> None:
+argus/backend/tests/testrun_api/test_testrun_service.py:461:        _submit_run(flask_client, fake_test, build_number=bn)
+argus/backend/tests/testrun_api/test_testrun_service.py:463:    resp = _get_runs(flask_client, fake_test.id, limit=50)
+argus/backend/tests/tunnel/test_ssh_api.py:2:Flask integration tests for the SSH tunnel API (Step 4a routes).
+argus/backend/tests/tunnel/test_ssh_api.py:19:from flask import g
+argus/backend/tests/tunnel/test_ssh_api.py:20:from flask.testing import FlaskClient
+argus/backend/tests/tunnel/test_ssh_api.py:76:def _json_post(client: FlaskClient, url: str, payload: dict) -> object:
+argus/backend/tests/tunnel/test_ssh_api.py:146:def test_get_tunnel_connection_success(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:147:    resp = flask_client.get(f"{API_PREFIX}/tunnel")
+argus/backend/tests/tunnel/test_ssh_api.py:162:def test_get_tunnel_connection_select_specific_host(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:165:        resp = flask_client.get(f"{API_PREFIX}/tunnel?proxy_host={second.host}")
+argus/backend/tests/tunnel/test_ssh_api.py:179:    flask_client: FlaskClient, argus_db, active_config
+argus/backend/tests/tunnel/test_ssh_api.py:184:        resp1 = flask_client.get(f"{API_PREFIX}/tunnel")
+argus/backend/tests/tunnel/test_ssh_api.py:185:        resp2 = flask_client.get(f"{API_PREFIX}/tunnel")
+argus/backend/tests/tunnel/test_ssh_api.py:205:def test_get_tunnel_connection_no_active_config_returns_error(flask_client: FlaskClient, argus_db):
+argus/backend/tests/tunnel/test_ssh_api.py:208:        resp = flask_client.get(f"{API_PREFIX}/tunnel")
+argus/backend/tests/tunnel/test_ssh_api.py:221:def test_register_tunnel_success(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:224:    resp = _json_post(flask_client, f"{API_PREFIX}/tunnel", payload)
+argus/backend/tests/tunnel/test_ssh_api.py:246:def test_register_tunnel_with_ttl_seconds(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:253:    resp = _json_post(flask_client, f"{API_PREFIX}/tunnel", payload)
+argus/backend/tests/tunnel/test_ssh_api.py:264:def test_register_tunnel_invalid_ttl(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:268:        resp = _json_post(flask_client, f"{API_PREFIX}/tunnel", payload)
+argus/backend/tests/tunnel/test_ssh_api.py:276:def test_register_tunnel_missing_public_key(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:278:    resp = _json_post(flask_client, f"{API_PREFIX}/tunnel", {})
+argus/backend/tests/tunnel/test_ssh_api.py:280:    assert resp.status_code == 200  # Flask error handler returns 200 with status=error
+argus/backend/tests/tunnel/test_ssh_api.py:285:def test_register_tunnel_invalid_public_key(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:288:    resp = _json_post(flask_client, f"{API_PREFIX}/tunnel", payload)
+argus/backend/tests/tunnel/test_ssh_api.py:320:def test_get_authorized_keys_success(flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity):
+argus/backend/tests/tunnel/test_ssh_api.py:325:    resp = flask_client.get(f"{API_PREFIX}/keys")
+argus/backend/tests/tunnel/test_ssh_api.py:335:    flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity
+argus/backend/tests/tunnel/test_ssh_api.py:343:    resp = flask_client.get(f"{API_PREFIX}/keys", query_string={"fingerprint": _derive_fingerprint(wanted)})
+argus/backend/tests/tunnel/test_ssh_api.py:353:    flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity
+argus/backend/tests/tunnel/test_ssh_api.py:356:    resp = flask_client.get(f"{API_PREFIX}/keys", query_string={"fingerprint": "bogus"})
+argus/backend/tests/tunnel/test_ssh_api.py:365:    flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity, monkeypatch
+argus/backend/tests/tunnel/test_ssh_api.py:373:    resp = flask_client.get(f"{API_PREFIX}/keys", query_string={"fingerprint": _derive_fingerprint(_make_public_key())})
+argus/backend/tests/tunnel/test_ssh_api.py:381:def test_get_authorized_keys_forbidden_for_normal_user(flask_client: FlaskClient, argus_db, active_config, normal_user_identity):
+argus/backend/tests/tunnel/test_ssh_api.py:383:    previous_secret = flask_client.application.secret_key
+argus/backend/tests/tunnel/test_ssh_api.py:384:    flask_client.application.secret_key = "test-secret"
+argus/backend/tests/tunnel/test_ssh_api.py:386:        resp = flask_client.get(f"{API_PREFIX}/keys")
+argus/backend/tests/tunnel/test_ssh_api.py:388:        flask_client.application.secret_key = previous_secret
+argus/backend/tests/tunnel/test_ssh_api.py:395:def test_get_authorized_keys_with_multiple_active_configs(flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity):
+argus/backend/tests/tunnel/test_ssh_api.py:423:        now_resp = flask_client.get(f"{API_PREFIX}/keys")
+argus/backend/tests/tunnel/test_ssh_api.py:436:def test_get_authorized_keys_empty_when_no_keys(flask_client: FlaskClient, argus_db, active_config, ssh_tunnel_server_identity):
+argus/backend/tests/tunnel/test_ssh_api.py:440:    resp = flask_client.get(f"{API_PREFIX}/keys")
+argus/backend/tests/tunnel/test_ssh_api.py:462:def test_ssh_tunnel_server_role_cannot_call_other_api(flask_client: FlaskClient, argus_db, ssh_tunnel_server_identity):
+argus/backend/tests/tunnel/test_ssh_api.py:464:    resp = flask_client.get("/api/v1/releases")
+argus/backend/tests/tunnel/test_ssh_api.py:475:def test_get_user_keys_returns_only_current_user(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:479:    _json_post(flask_client, f"{API_PREFIX}/tunnel", {"public_key": own_key})
+argus/backend/tests/tunnel/test_ssh_api.py:493:    resp = flask_client.get(f"{API_PREFIX}/tunnel/keys")
+argus/backend/tests/tunnel/test_ssh_api.py:504:def test_get_user_keys_can_filter_by_tunnel(flask_client: FlaskClient, argus_db, active_config):
+argus/backend/tests/tunnel/test_ssh_api.py:508:    _json_post(flask_client, f"{API_PREFIX}/tunnel", {"public_key": own_key})
+argus/backend/tests/tunnel/test_ssh_api.py:524:        resp = flask_client.get(f"{API_PREFIX}/tunnel/keys?tunnel_id={active_config.id}")
+argus/backend/tests/replay/test_replay_service.py:5:pre-step. Dispatch itself is verified by mocking the Flask app's
+argus/backend/tests/replay/test_replay_service.py:103:    """Stand-in for a Flask app whose ``test_client()`` returns ``client``."""
+argus/backend/tests/main_api/test_profile.py:5:from flask import g
+argus/backend/tests/main_api/test_profile.py:13:    """Profile endpoints rely on flask sessions / flash which require a secret key."""
+argus/backend/tests/main_api/test_profile.py:29:def test_update_full_name_persists(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:31:    res = flask_client.post("/profile/update/name", data={"new_name": new_name}, follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:37:def test_update_full_name_missing_value_flashes_error(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:39:    res = flask_client.post("/profile/update/name", data={}, follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:44:def test_update_username_persists(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:46:    res = flask_client.post("/profile/update/username", data={"new_username": new_username}, follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:51:def test_update_username_missing_value_flashes_error(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:53:    res = flask_client.post("/profile/update/username", data={}, follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:58:def test_update_email_admin_can_change(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:60:    res = flask_client.post("/profile/update/email", data={"new_email": new_email}, follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:65:def test_update_password_with_correct_old_password(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:66:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:83:def test_update_password_with_wrong_old_password_does_not_change(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:85:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:98:def test_update_password_mismatch_confirmation(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:100:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:113:def test_update_password_missing_old_password(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:115:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:124:def test_get_picture_unknown_id_raises_does_not_exist(flask_client):
+argus/backend/tests/main_api/test_profile.py:128:    res = flask_client.get(f"/storage/picture/{missing_id}")
+argus/backend/tests/main_api/test_profile.py:132:def test_get_picture_returns_file_contents(flask_client, tmp_path):
+argus/backend/tests/main_api/test_profile.py:142:        res = flask_client.get(f"/storage/picture/{storage.id}")
+argus/backend/tests/main_api/test_profile.py:150:def test_get_picture_file_missing_on_disk_returns_404(flask_client, tmp_path):
+argus/backend/tests/main_api/test_profile.py:156:        res = flask_client.get(f"/storage/picture/{storage.id}")
+argus/backend/tests/main_api/test_profile.py:163:def test_upload_picture_rejects_non_image_content_type(flask_client, saved_g_user):
+argus/backend/tests/main_api/test_profile.py:164:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:174:def test_upload_picture_persists_web_file_and_updates_user(flask_client, saved_g_user, tmp_path, monkeypatch):
+argus/backend/tests/main_api/test_profile.py:183:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:205:def test_profile_oauth_github_callback_bad_state_redirects_to_error(flask_client):
+argus/backend/tests/main_api/test_profile.py:207:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:209:    res = flask_client.get(
+argus/backend/tests/main_api/test_profile.py:218:    flask_client, mock_github_callback
+argus/backend/tests/main_api/test_profile.py:222:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:225:    res = flask_client.get(
+argus/backend/tests/main_api/test_profile.py:232:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:237:    flask_client, mock_github_callback
+argus/backend/tests/main_api/test_profile.py:241:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:243:    res = flask_client.get(
+argus/backend/tests/main_api/test_profile.py:251:def test_profile_create_without_registration_allowed_errors(flask_client):
+argus/backend/tests/main_api/test_profile.py:253:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:255:    res = flask_client.get("/profile/create", follow_redirects=False)
+argus/backend/tests/main_api/test_profile.py:260:def test_profile_create_post_creates_user_and_logs_in(flask_client):
+argus/backend/tests/main_api/test_profile.py:265:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:270:    res = flask_client.post(
+argus/backend/tests/main_api/test_profile.py:280:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:286:def test_profile_create_post_locked_email_mismatch_errors(flask_client):
+argus/backend/tests/main_api/test_profile.py:288:    with flask_client.session_transaction() as sess:
+argus/backend/tests/main_api/test_profile.py:293:    res = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:37:def submitted_run_id(flask_client, fake_test) -> str:
+argus/backend/tests/client_api/test_client_api.py:50:    resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:60:def _get_run_info(flask_client, run_id: str) -> dict:
+argus/backend/tests/client_api/test_client_api.py:61:    resp = flask_client.get(f"{API_PREFIX}/testrun/{run_id}/info")
+argus/backend/tests/client_api/test_client_api.py:67:def test_submit_run_then_get_run_returns_payload(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:68:    resp = flask_client.get(f"{API_PREFIX}/testrun/{RUN_TYPE}/{submitted_run_id}/get")
+argus/backend/tests/client_api/test_client_api.py:76:def test_get_run_returns_null_for_unknown_run(flask_client):
+argus/backend/tests/client_api/test_client_api.py:77:    resp = flask_client.get(f"{API_PREFIX}/testrun/{RUN_TYPE}/{uuid4()}/get")
+argus/backend/tests/client_api/test_client_api.py:83:def test_get_run_info_returns_full_details(flask_client, submitted_run_id, fake_test):
+argus/backend/tests/client_api/test_client_api.py:84:    info = _get_run_info(flask_client, submitted_run_id)
+argus/backend/tests/client_api/test_client_api.py:92:def test_get_run_info_unknown_run_returns_error(flask_client):
+argus/backend/tests/client_api/test_client_api.py:93:    resp = flask_client.get(f"{API_PREFIX}/testrun/{uuid4()}/info")
+argus/backend/tests/client_api/test_client_api.py:99:def test_heartbeat_sets_recent_timestamp(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:101:    resp = flask_client.post(f"{API_PREFIX}/testrun/{RUN_TYPE}/{submitted_run_id}/heartbeat")
+argus/backend/tests/client_api/test_client_api.py:109:    info = _get_run_info(flask_client, submitted_run_id)
+argus/backend/tests/client_api/test_client_api.py:113:def test_get_status_returns_initial_created(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:114:    resp = flask_client.get(f"{API_PREFIX}/testrun/{RUN_TYPE}/{submitted_run_id}/get_status")
+argus/backend/tests/client_api/test_client_api.py:120:def test_set_status_updates_run(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:121:    resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:130:    follow_up = flask_client.get(f"{API_PREFIX}/testrun/{RUN_TYPE}/{submitted_run_id}/get_status")
+argus/backend/tests/client_api/test_client_api.py:134:def test_update_product_version_persists_value(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:135:    resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:144:    info = _get_run_info(flask_client, submitted_run_id)
+argus/backend/tests/client_api/test_client_api.py:148:def test_submit_logs_appends_unique_logs(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:157:    resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:166:    info = _get_run_info(flask_client, submitted_run_id)
+argus/backend/tests/client_api/test_client_api.py:171:def test_finalize_run_records_end_time(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:172:    resp = flask_client.post(f"{API_PREFIX}/testrun/{RUN_TYPE}/{submitted_run_id}/finalize")
+argus/backend/tests/client_api/test_client_api.py:177:    info = _get_run_info(flask_client, submitted_run_id)
+argus/backend/tests/client_api/test_client_api.py:196:def test_submit_pytest_result_via_endpoint(flask_client):
+argus/backend/tests/client_api/test_client_api.py:198:    resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:210:def test_pytest_field_stats_returns_avg_duration(flask_client):
+argus/backend/tests/client_api/test_client_api.py:218:        resp = flask_client.post(
+argus/backend/tests/client_api/test_client_api.py:226:    resp = flask_client.get(f"{API_PREFIX}/testrun/pytest/{test_name}/stats/duration/avg")
+argus/backend/tests/client_api/test_client_api.py:233:def test_render_email_report_returns_html(flask_client, submitted_run_id):
+argus/backend/tests/client_api/test_client_api.py:244:        resp = flask_client.post(
+argus/backend/tests/notification_api/test_notification_api.py:3:from flask import g
+argus/backend/tests/notification_api/test_notification_api.py:46:def test_get_unread_count_zero(flask_client):
+argus/backend/tests/notification_api/test_notification_api.py:47:    res = flask_client.get("/api/v1/notifications/get_unread").json
+argus/backend/tests/notification_api/test_notification_api.py:52:def test_get_unread_count_counts_unread(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:57:def test_get_unread_count_excludes_read(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:61:    res = flask_client.get("/api/v1/notifications/get_unread").json
+argus/backend/tests/notification_api/test_notification_api.py:65:def test_get_summary_returns_short_summaries(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:67:    res = flask_client.get("/api/v1/notifications/summary").json
+argus/backend/tests/notification_api/test_notification_api.py:77:def test_get_summary_respects_limit(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:80:    res = flask_client.get("/api/v1/notifications/summary?limit=2").json
+argus/backend/tests/notification_api/test_notification_api.py:84:def test_get_summary_default_limit(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:87:    res = flask_client.get("/api/v1/notifications/summary").json
+argus/backend/tests/notification_api/test_notification_api.py:91:def test_get_summary_after_id_paginates(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:94:    full = flask_client.get("/api/v1/notifications/summary").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:99:    page = flask_client.get(f"/api/v1/notifications/summary?afterId={pivot}").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:104:def test_get_notification_returns_full_dict(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:106:    res = flask_client.get(f"/api/v1/notifications/get?id={n.id}").json
+argus/backend/tests/notification_api/test_notification_api.py:116:def test_get_notification_missing_id_errors(flask_client):
+argus/backend/tests/notification_api/test_notification_api.py:117:    res = flask_client.get("/api/v1/notifications/get").json
+argus/backend/tests/notification_api/test_notification_api.py:122:def test_get_notification_unknown_id_errors(flask_client):
+argus/backend/tests/notification_api/test_notification_api.py:124:    res = flask_client.get(f"/api/v1/notifications/get?id={bogus}").json
+argus/backend/tests/notification_api/test_notification_api.py:129:def test_read_notification_marks_read_and_decrements_unread(flask_client, make_notification):
+argus/backend/tests/notification_api/test_notification_api.py:133:    pre = flask_client.get("/api/v1/notifications/get_unread").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:136:    res = flask_client.post(
+argus/backend/tests/notification_api/test_notification_api.py:143:    post = flask_client.get("/api/v1/notifications/get_unread").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:147:    fetched = flask_client.get(f"/api/v1/notifications/get?id={n.id}").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:149:    other_fetched = flask_client.get(f"/api/v1/notifications/get?id={other.id}").json["response"]
+argus/backend/tests/notification_api/test_notification_api.py:153:def test_read_notification_unknown_id_errors(flask_client):
+argus/backend/tests/notification_api/test_notification_api.py:155:    res = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:7:from flask import g
+argus/backend/tests/view_widgets/test_highlights_api.py:13:def test_create_highlight_should_return_created_highlight(notifications, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:16:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:36:def test_create_action_item_should_return_created_action_item(notifications, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:39:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:58:def test_create_action_group_should_return_created_action_items(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:63:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:86:def test_create_action_group_should_skip_empty_items(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:88:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:112:def test_get_highlights_should_return_highlights_and_action_items(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:140:    response = flask_client.get(f"/api/v1/views/widgets/highlights?view_id={view_id}&index=0")
+argus/backend/tests/view_widgets/test_highlights_api.py:154:def test_archive_highlight_should_mark_highlight_as_archived(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:171:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:189:def test_unarchive_highlight_should_unmark_highlight_from_archived(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:206:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:225:def test_update_highlight_should_update_content_for_creator(notifications, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:244:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:262:def test_update_highlight_should_forbid_non_creator(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:281:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:299:def test_set_completed_should_update_completed_status(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:314:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:329:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:343:def test_set_completed_should_not_work_for_highlight(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:357:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:373:def test_set_assignee_should_set_assignee_for_action_item(notification, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:389:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:408:def test_set_assignee_should_not_work_for_highlight(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:424:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:440:def test_create_comment_should_increment_comments_count(notification, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:454:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:473:def test_delete_comment_should_decrement_comments_count(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:497:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:516:def test_update_comment_should_modify_content(notification, flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:543:    response = flask_client.post(
+argus/backend/tests/view_widgets/test_highlights_api.py:559:def test_get_comments_should_return_list_of_comments(flask_client):
+argus/backend/tests/view_widgets/test_highlights_api.py:583:    response = flask_client.get(
+argusAI/eval/events_source.py:5:credentials, no Flask config, and no VPN to the cluster. It is exactly the interface a
+argusAI/utils/summary_metrics.py:4:scrape endpoint via prometheus_client instead of the Flask exporter. Series are labeled by
+argus/backend/tests/issues/test_issues.py:8:from flask.testing import FlaskClient
+scripts/migration/migration_2026-08-03.py:22:    Run this before `flask cli sync-models`. An earlier build of this branch
+scripts/migration/migration_2026-08-03.py:32:        "Run `flask cli sync-models` next. It creates the materialized view over %s.",
+run_with_profiler.py:2:from werkzeug.middleware.profiler import ProfilerMiddleware

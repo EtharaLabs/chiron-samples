@@ -12,6 +12,9 @@ case "$(uname -m)" in
 esac
 export UV_PYTHON_DOWNLOADS=never UV_OFFLINE=1 UV_NO_PROGRESS=1
 export UV_CACHE_DIR=/tmp/datalab-build/cache HOME=/tmp/datalab-build/home
+# Copy, never hardlink, from the cache: metadata_reader.py refuses any dist-info file whose
+# st_nlink is not 1, and uv's default hardlink mode leaves installed files linked to the cache.
+export UV_LINK_MODE=copy
 case "$1" in
   build)
     ulimit -S -f 76800
@@ -21,6 +24,9 @@ case "$1" in
     chmod -R u+rwX /tmp/datalab-build/tree
     cd /tmp/datalab-build/tree
     uv export --offline --no-config --frozen --no-emit-project --format requirements-txt --no-header --extra server --extra apps > /tmp/datalab-build/requirements.txt
+    # A lock made against the other platform's wheelhouse pins the same releases under that
+    # platform's hashes; platform_hashes.py adds this platform's file of each such release.
+    /opt/python/bin/python3.11 -I -B /handoff/tools/platform_hashes.py /tmp/datalab-build/requirements.txt
     uv venv --offline --no-config --python /opt/python/bin/python3.11 /tmp/datalab-build/venv
     uv pip install --offline --no-config --python /tmp/datalab-build/venv/bin/python --no-index --find-links /opt/wheelhouse --require-hashes -r /tmp/datalab-build/requirements.txt
     uv pip install --offline --no-config --python /tmp/datalab-build/venv/bin/python --no-index --find-links /opt/wheelhouse --no-deps .

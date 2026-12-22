@@ -4,7 +4,7 @@
 # dependencies = []
 # ///
 # Run: PYTHONDONTWRITEBYTECODE=1 python3 -B apply_reference.py /app/pydatalab
-"""Apply the authored unified diff at exact offsets, without fuzzy matching."""
+"""Apply the reference unified diff at exact offsets, without fuzzy matching."""
 from __future__ import annotations
 
 import platform

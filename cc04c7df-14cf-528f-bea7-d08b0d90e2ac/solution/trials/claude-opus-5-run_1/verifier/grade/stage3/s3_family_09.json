@@ -1,0 +1,156 @@
+{
+ "id": "s3_family_09",
+ "cases": [
+  {
+   "case": "setup_hardware",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "Probe Hw",
+     "displayName": "Probe Hw",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/1",
+     "content-type": "application/json",
+     "content-length": "167",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Probe Hw\",\n  \"displayName\": \"Probe Hw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "encoded_space_exact",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=Probe%20Hw"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-973817335\"",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "167",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Probe Hw\",\n  \"displayName\": \"Probe Hw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": [
+    1773572412.17865,
+    1773572412.192291
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "plus_instead_of_space",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=Probe+Hw"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-973817335\"",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "167",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Probe Hw\",\n  \"displayName\": \"Probe Hw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": [
+    1773572412.197637,
+    1773572412.20912
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "different_letter_case",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=probe%20hw"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-973817335\"",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "167",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Probe Hw\",\n  \"displayName\": \"Probe Hw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": [
+    1773572412.214393,
+    1773572412.227163
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "doubled_space",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=Probe%20%20Hw"
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

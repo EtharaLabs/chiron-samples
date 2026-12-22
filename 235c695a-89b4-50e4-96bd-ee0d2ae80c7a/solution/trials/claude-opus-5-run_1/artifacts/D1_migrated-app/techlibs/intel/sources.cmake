@@ -1,0 +1,11 @@
+target_sources(yosys_objs PRIVATE techlibs/intel/synth_intel.cc)
+yosys_share_file(share/intel/common techlibs/intel/common/m9k_bb.v)
+yosys_share_file(share/intel/common techlibs/intel/common/altpll_bb.v)
+yosys_share_file(share/intel/common techlibs/intel/common/brams_m9k.txt)
+yosys_share_file(share/intel/common techlibs/intel/common/brams_map_m9k.v)
+yosys_share_file(share/intel/common techlibs/intel/common/ff_map.v)
+# Add the cell models and mappings for the VQM backend
+foreach(_family max10 cyclone10lp cycloneiv cycloneive)
+	yosys_share_file("share/intel/${_family}" "techlibs/intel/${_family}/cells_sim.v")
+	yosys_share_file("share/intel/${_family}" "techlibs/intel/${_family}/cells_map.v")
+endforeach()

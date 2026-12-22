@@ -1,0 +1,2 @@
+- [folding-stats Spring Boot migration](folding-stats-spring-boot-migration.md) — WildFly/Java EE is gone; how the behaviour was verified and what still differs
+- [JUnit tests unrunnable offline](junit-tests-unrunnable-offline.md) — surefire's junit-platform provider is missing here, so "Tests run: 0" is the environment, not a regression

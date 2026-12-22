@@ -1,6 +1,6 @@
 """One judge packet for all twelve judged items of the Argus migration: FACTS, then EXCERPTS.
 
-Two-stage judging frames one packet per capture and asks every judged item about it, so the
+The judge reads one packet per capture and asks every judged item about it, so the
 packet is built to be read once per call. FACTS lists exact sites, each `path:line in
 definition: "verbatim line"`, grouped by the criterion they bear on; EXCERPTS then prints the
 numbered source around every site. The scans read each submitted module's syntax tree and

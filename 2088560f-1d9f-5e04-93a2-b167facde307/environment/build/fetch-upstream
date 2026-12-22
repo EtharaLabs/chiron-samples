@@ -1,0 +1,10 @@
+#!/bin/bash
+# fetch-upstream URL COMMIT DEST: check out exactly COMMIT of URL into DEST
+# without its history.
+set -euo pipefail
+url=$1 commit=$2 dest=$3
+git init -q "$dest"
+retry git -C "$dest" fetch -q --depth 1 "$url" "$commit"
+git -C "$dest" checkout -q FETCH_HEAD
+test "$(git -C "$dest" rev-parse HEAD)" = "$commit"
+rm -rf "$dest/.git"

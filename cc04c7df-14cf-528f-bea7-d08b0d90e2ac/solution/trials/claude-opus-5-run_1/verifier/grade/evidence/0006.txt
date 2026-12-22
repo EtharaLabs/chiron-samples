@@ -1,0 +1,57 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/TeamController.java (added against State A) ===
+@@ lines 74-98 of 407
+74 +| 
+75 +| /**
+76 +|  * REST endpoints for <code>Team Competition</code> {@link Team}s.
+77 +|  *
+78 +|  * @see me.zodac.folding.client.java.request.TeamRequestSender
+79 +|  * @see me.zodac.folding.client.java.response.TeamResponseParser
+80 +|  */
+81 +| @RestController
+82 +| @RequestMapping("/teams")
+83 +| public class TeamController {
+84 +| 
+85 +|     private static final Logger LOGGER = LogManager.getLogger();
+86 +| 
+87 +|     private final FoldingStatsCore foldingStatsCore;
+88 +| 
+89 +|     /**
+90 +|      * {@link Autowired} constructor.
+91 +|      *
+92 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+93 +|      */
+94 +|     @Autowired
+95 +|     public TeamController(final FoldingStatsCore foldingStatsCore) {
+96 +|         this.foldingStatsCore = foldingStatsCore;
+97 +|     }
+98 +| 
+@@ lines 107-115 of 407
+107 +|     @WriteRequired
+108 +|     @RolesAllowed("admin")
+109 +|     public ResponseEntity<String> create(@RequestBody(required = false) final TeamRequest teamRequest,
+110 +|                                          final HttpServletRequest request) {
+111 +|         LOGGER.debug("POST request received to create team at '{}' with request: {}", request::getRequestURL, () -> teamRequest);
+112 +| 
+113 +|         final ValidationResult<Team> validationResult = validateCreate(teamRequest);
+114 +|         if (validationResult.isFailure()) {
+115 +|             return ValidationFailureResponseMapper.map(validationResult);
+@@ lines 143-151 of 407
+143 +|     @WriteRequired
+144 +|     @RolesAllowed("admin")
+145 +|     public ResponseEntity<String> createBatchOf(@RequestBody(required = false) final Collection<TeamRequest> teamRequests,
+146 +|                                                 final HttpServletRequest request) {
+147 +|         LOGGER.debug("POST request received to create {} teams at '{}' with request: {}", teamRequests::size, request::getRequestURL,
+148 +|             () -> teamRequests);
+149 +| 
+150 +|         final Collection<Team> validTeams = new ArrayList<>(teamRequests.size() / 2);
+151 +|         final Collection<ValidationFailure> failedValidationResponses = new ArrayList<>(teamRequests.size() / 2);
+@@ lines 205-213 of 407
+205 +|     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+206 +|     @ReadRequired
+207 +|     @PermitAll
+208 +|     public ResponseEntity<String> getAll(final HttpServletRequest request) {
+209 +|         LOGGER.debug("GET request received for all teams at '{}'", request::getRequestURL);
+210 +| 
+211 +|         try {
+212 +|             final Collection<Team> elements = foldingStatsCore.getAllTeams();
+213 +|             return cachedOk(elements, request, untilNextMonthUtc(ChronoUnit.SECONDS));

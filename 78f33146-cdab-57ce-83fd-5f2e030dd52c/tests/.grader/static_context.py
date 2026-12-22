@@ -45,7 +45,6 @@ VERIFIER_NEEDLES: dict[str, re.Pattern[str]] = {
     "reward-details.json": re.compile(r"(?<![\w.\-])reward-details\.json(?![\w.\-])"),
     "ctrf": re.compile(r"(?<![A-Za-z0-9])ctrf(?![A-Za-z])", re.IGNORECASE),
     "rewardkit": re.compile(r"(?<![A-Za-z0-9])rewardkit(?![A-Za-z0-9])", re.IGNORECASE),
-    "TRINITY_": re.compile(r"(?<![A-Za-z0-9_])TRINITY_"),
     "HARBOR_": re.compile(r"(?<![A-Za-z0-9_])HARBOR_"),
     "GRADER_": re.compile(r"(?<![A-Za-z0-9_])GRADER_"),
 }

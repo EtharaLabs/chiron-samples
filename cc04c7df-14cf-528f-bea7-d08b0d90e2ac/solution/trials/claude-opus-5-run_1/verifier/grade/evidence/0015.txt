@@ -1,0 +1,30 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserStatsResetter.java (added against State A) ===
+@@ lines 35-62 of 91
+35 +| import org.apache.logging.log4j.Logger;
+36 +| import org.springframework.context.annotation.Lazy;
+37 +| import org.springframework.stereotype.Component;
+38 +| 
+39 +| /**
+40 +|  * Resets the stats for the <code>Team Competition</code>.
+41 +|  */
+42 +| @Component
+43 +| public class UserStatsResetter {
+44 +| 
+45 +|     private static final Logger LOGGER = LogManager.getLogger();
+46 +|     private final FoldingStatsCore foldingStatsCore;
+47 +|     private final StatsScheduler statsScheduler;
+48 +| 
+49 +|     /**
+50 +|      * Creates an instance of {@link UserStatsResetter}.
+51 +|      *
+52 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+53 +|      * @param statsScheduler the {@link StatsScheduler}
+54 +|      */
+55 +|     public UserStatsResetter(@Lazy final FoldingStatsCore foldingStatsCore,
+56 +|                              final StatsScheduler statsScheduler) {
+57 +|         this.foldingStatsCore = foldingStatsCore;
+58 +|         this.statsScheduler = statsScheduler;
+59 +|     }
+60 +| 
+61 +|     /**
+62 +|      * Resets the <code>Team Competition</code> stats for all {@link User}s.

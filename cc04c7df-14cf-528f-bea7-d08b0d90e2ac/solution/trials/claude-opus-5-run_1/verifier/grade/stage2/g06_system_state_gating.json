@@ -1,0 +1,999 @@
+{
+ "id": "g06_system_state_gating",
+ "cases": [
+  {
+   "case": "read_hardware_allowed_in_normal_state",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"0\"",
+     "x-total-count": "0",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "2",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[]"
+   },
+   "clock_window": [
+    1773572412.182677,
+    1773572412.214165
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_users_allowed_in_normal_state",
+   "request": {
+    "method": "GET",
+    "path": "/users"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"0\"",
+     "x-total-count": "0",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "2",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[]"
+   },
+   "clock_window": [
+    1773572412.2214,
+    1773572412.238222
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_teams_allowed_in_normal_state",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"0\"",
+     "x-total-count": "0",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "2",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[]"
+   },
+   "clock_window": [
+    1773572412.245049,
+    1773572412.259516
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_competition_stats_allowed_when_empty",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "86",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": []\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_leaderboard_allowed_when_empty",
+   "request": {
+    "method": "GET",
+    "path": "/stats/leaderboard"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "0",
+     "content-type": "application/json",
+     "content-length": "2",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_category_leaderboard_allowed_when_empty",
+   "request": {
+    "method": "GET",
+    "path": "/stats/category"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "57",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"AMD_GPU\": [],\n  \"NVIDIA_GPU\": [],\n  \"WILDCARD\": []\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_login_is_read_required_and_permitted",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "json": {
+     "encodedUserNameAndPassword": "Basic cm9vdDpzaHJvb3Q="
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "write_hardware_allowed_in_normal_state",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "StateHardware1",
+     "displayName": "State Hardware 1",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 1
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/1",
+     "content-type": "application/json",
+     "content-length": "179",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"StateHardware1\",\n  \"displayName\": \"State Hardware 1\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_recomputed_after_write",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "86",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": []\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_second_read_served_from_cache",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "86",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": []\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "write_team_allowed_in_normal_state",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "StateTeamOne",
+     "teamDescription": "state team",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/1",
+     "content-type": "application/json",
+     "content-length": "122",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"StateTeamOne\",\n  \"teamDescription\": \"state team\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_recomputed_after_team_write",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "414",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": [\n    {\n      \"team\": {\n        \"id\": 1,\n        \"teamName\": \"StateTeamOne\",\n        \"teamDescription\": \"state team\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [],\n      \"retiredUsers\": []\n    }\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_cached_read_ignores_database_change",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "414",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": [\n    {\n      \"team\": {\n        \"id\": 1,\n        \"teamName\": \"StateTeamOne\",\n        \"teamDescription\": \"state team\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [],\n      \"retiredUsers\": []\n    }\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "write_hardware_again_to_leave_available_state",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "StateHardware2",
+     "displayName": "State Hardware 2",
+     "hardwareMake": "AMD",
+     "hardwareType": "CPU",
+     "multiplier": 3.0,
+     "averagePpd": 5
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/2",
+     "content-type": "application/json",
+     "content-length": "176",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"StateHardware2\",\n  \"displayName\": \"State Hardware 2\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"CPU\",\n  \"multiplier\": 3.0,\n  \"averagePpd\": 5\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_recomputed_after_write_still_uses_team_cache",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "414",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": [\n    {\n      \"team\": {\n        \"id\": 1,\n        \"teamName\": \"StateTeamOne\",\n        \"teamDescription\": \"state team\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [],\n      \"retiredUsers\": []\n    }\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_read_after_database_change_uses_cache",
+   "request": {
+    "method": "GET",
+    "path": "/teams/1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1076127760\"",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "122",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"StateTeamOne\",\n  \"teamDescription\": \"state team\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": [
+    1773572412.758037,
+    1773572412.773257
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "debug_caches_is_not_state_gated",
+   "request": {
+    "method": "POST",
+    "path": "/debug/caches",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "debug_lars_is_not_state_gated",
+   "request": {
+    "method": "POST",
+    "path": "/debug/lars",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_without_auth",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update"
+   },
+   "compare": "full",
+   "response": {
+    "status": 401,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_as_read_only",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update",
+    "auth": "readonly"
+   },
+   "compare": "full",
+   "response": {
+    "status": 403,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_synchronous_returns_to_write_executed",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_async_true",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=true",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_async_upper_case_true",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=TRUE",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_async_invalid_value",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=notaboolean",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_update_async_empty_value",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/update?async=",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_hardware_allowed_after_manual_update",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"493246589\"",
+     "x-total-count": "2",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "397",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"StateHardware1\",\n    \"displayName\": \"State Hardware 1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  {\n    \"id\": 2,\n    \"hardwareName\": \"StateHardware2\",\n    \"displayName\": \"State Hardware 2\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"CPU\",\n    \"multiplier\": 3.0,\n    \"averagePpd\": 5\n  }\n]"
+   },
+   "clock_window": [
+    1773572413.299056,
+    1773572413.315053
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_reset_without_auth",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/reset"
+   },
+   "compare": "full",
+   "response": {
+    "status": 401,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_reset_as_read_only",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/reset",
+    "auth": "readonly"
+   },
+   "compare": "full",
+   "response": {
+    "status": 403,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_reset_as_admin_returns_to_write_executed",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/reset",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "read_hardware_allowed_immediately_after_reset",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"493246589\"",
+     "x-total-count": "2",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "397",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"StateHardware1\",\n    \"displayName\": \"State Hardware 1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  {\n    \"id\": 2,\n    \"hardwareName\": \"StateHardware2\",\n    \"displayName\": \"State Hardware 2\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"CPU\",\n    \"multiplier\": 3.0,\n    \"averagePpd\": 5\n  }\n]"
+   },
+   "clock_window": [
+    1773572413.394328,
+    1773572413.413326
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "write_allowed_immediately_after_reset",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "StateTeamTwo"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/2",
+     "content-type": "application/json",
+     "content-length": "43",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"StateTeamTwo\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_recomputed_after_reset",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "649",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": [\n    {\n      \"team\": {\n        \"id\": 1,\n        \"teamName\": \"StateTeamOne\",\n        \"teamDescription\": \"state team\",\n        \"forumLink\": \"https://example.com/forum\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [],\n      \"retiredUsers\": []\n    },\n    {\n      \"team\": {\n        \"id\": 2,\n        \"teamName\": \"StateTeamTwo\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [],\n      \"retiredUsers\": []\n    }\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_reset_trailing_slash_variant",
+   "request": {
+    "method": "POST",
+    "path": "/stats/manual/reset/",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "manual_save_monthly_result_is_write_required",
+   "request": {
+    "method": "POST",
+    "path": "/results/manual/save",
+    "auth": "readonly"
+   },
+   "compare": "full",
+   "response": {
+    "status": 403,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "monthly_result_read_is_allowed",
+   "request": {
+    "method": "GET",
+    "path": "/results/result/2026/3"
+   },
+   "compare": "status",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "324",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"teamLeaderboard\": [],\n  \"userCategoryLeaderboard\": {\n    \"WILDCARD\": [],\n    \"AMD_GPU\": [],\n    \"NVIDIA_GPU\": []\n  },\n  \"utcTimestamp\": {\n    \"date\": {\n      \"year\": 2026,\n      \"month\": 3,\n      \"day\": 15\n    },\n    \"time\": {\n      \"hour\": 11,\n      \"minute\": 0,\n      \"second\": 13,\n      \"nano\": 517847384\n    }\n  }\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_stats_read_is_allowed_for_unknown_user",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/9999/2026/3/15"
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "unknown_path_is_not_state_gated_and_redirects",
+   "request": {
+    "method": "GET",
+    "path": "/nosuchpath"
+   },
+   "compare": "full",
+   "response": {
+    "status": 303,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://frontend.example",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

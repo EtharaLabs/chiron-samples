@@ -1,0 +1,2286 @@
+{
+ "id": "s3_family_78",
+ "source": "m05_offset_fields",
+ "steps": [
+  {
+   "case": "setup_hardware_1",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "offset_pointsOffset_null",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": null,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_true",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": true,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_false",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": false,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_zero",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 0,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_pointsOffset_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_pointsOffset_minus_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": -1,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_pointsOffset_fraction",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 1.5,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_exponent",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 100.0,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_numeric_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": "7",
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_pointsOffset_empty_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": "",
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_blank_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": " ",
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_word",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": "word",
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_empty_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": [],
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": [
+      "x"
+     ],
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_empty_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": {},
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_pointsOffset_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": {
+      "a": 1
+     },
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_null",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": null,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_true",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": true,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_false",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": false,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_zero",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 0,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 1,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_minus_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": -1,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_fraction",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 1.5,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_exponent",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 100.0,
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_numeric_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": "7",
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": "",
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_blank_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": " ",
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_word",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": "word",
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": [],
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": [
+      "x"
+     ],
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": {},
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_multipliedPointsOffset_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": {
+      "a": 1
+     },
+     "unitsOffset": 1
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_null",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": null
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_true",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": true
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_false",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": false
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_zero",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 0
+    }
+   }
+  },
+  {
+   "case": "offset_unitsOffset_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1
+    }
+   }
+  },
+  {
+   "case": "offset_unitsOffset_minus_one",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": -1
+    }
+   }
+  },
+  {
+   "case": "offset_unitsOffset_fraction",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 1.5
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_exponent",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": 100.0
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_numeric_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": "7"
+    }
+   }
+  },
+  {
+   "case": "offset_unitsOffset_empty_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": ""
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_blank_string",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": " "
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_word",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": "word"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_empty_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": []
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_array",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": [
+      "x"
+     ]
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_empty_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": {}
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "offset_unitsOffset_object",
+   "http": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "json": {
+     "pointsOffset": 10,
+     "multipliedPointsOffset": 10,
+     "unitsOffset": {
+      "a": 1
+     }
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "read_user_stats_after",
+   "http": {
+    "method": "GET",
+    "path": "/stats/users/1"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHwOne",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "169",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamOne"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "514",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": null,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": true,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": false,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 0,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_pointsOffset_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 1,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_pointsOffset_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": -1,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_pointsOffset_fraction",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 1.5,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_exponent",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 100.0,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": "7",
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_pointsOffset_empty_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": "",
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": " ",
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_word",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": "word",
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "246",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": [],
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "229",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": [
+      "x"
+     ],
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "229",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": {},
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_pointsOffset_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": {
+      "a": 1
+     },
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;pointsOffset&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "255",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": null,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": true,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": false,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 0,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": -1,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_fraction",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 1.5,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_exponent",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 100.0,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": "7",
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": "",
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": " ",
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_word",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": "word",
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Long.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "256",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": [],
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "239",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": [
+      "x"
+     ],
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: long",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "239",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": {},
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_multipliedPointsOffset_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": {
+      "a": 1
+     },
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;multipliedPointsOffset&#x27; because of: Cannot create instance of a class: long, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_null",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": null
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: null",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "137",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": true
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": false
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": 0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_unitsOffset_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": 1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_unitsOffset_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": -1
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_unitsOffset_fraction",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": 1.5
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_exponent",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": 100.0
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": "7"
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 404
+   }
+  },
+  {
+   "case": "offset_unitsOffset_empty_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": ""
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_blank_string",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": " "
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_word",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": "word"
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Error deserialize JSON value into type: class java.lang.Integer.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "248",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": []
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: int",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "227",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": [
+      "x"
+     ]
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Can&#x27;t deserialize JSON array into: int",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "227",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_empty_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": {}
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Cannot create instance of a class: int, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "253",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "offset_unitsOffset_object",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "multipliedPointsOffset": 10,
+     "pointsOffset": 10,
+     "unitsOffset": {
+      "a": 1
+     }
+    },
+    "method": "PATCH",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;unitsOffset&#x27; because of: Cannot create instance of a class: int, No default constructor found.",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "253",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "read_user_stats_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/stats/users/1"
+   },
+   "response": {
+    "body": "",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT"
+    },
+    "status": 404
+   }
+  }
+ ],
+ "probe": "Every field of the competition offset PATCH body given each JSON type in turn; then the user's competition stats read back."
+}

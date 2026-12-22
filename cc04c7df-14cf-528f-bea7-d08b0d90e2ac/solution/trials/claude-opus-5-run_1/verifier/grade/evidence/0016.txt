@@ -1,0 +1,30 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserTeamChangeHandler.java (added against State A) ===
+@@ lines 39-66 of 128
+39 +| import org.springframework.context.annotation.Lazy;
+40 +| import org.springframework.stereotype.Component;
+41 +| 
+42 +| /**
+43 +|  * Handles the stats change for a {@link User}, when it moved from one team to another, to ensure the old team retains their points, and the new teams
+44 +|  * gets all subsequent stats.
+45 +|  */
+46 +| @Component
+47 +| public class UserTeamChangeHandler {
+48 +| 
+49 +|     private static final Logger LOGGER = LogManager.getLogger();
+50 +|     private final FoldingStatsCore foldingStatsCore;
+51 +|     private final StatsScheduler statsScheduler;
+52 +| 
+53 +|     /**
+54 +|      * Creates an instance of {@link UserTeamChangeHandler}.
+55 +|      *
+56 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+57 +|      * @param statsScheduler the {@link StatsScheduler}
+58 +|      */
+59 +|     public UserTeamChangeHandler(@Lazy final FoldingStatsCore foldingStatsCore,
+60 +|                                  final StatsScheduler statsScheduler) {
+61 +|         this.foldingStatsCore = foldingStatsCore;
+62 +|         this.statsScheduler = statsScheduler;
+63 +|     }
+64 +| 
+65 +|     /**
+66 +|      * Checks if the updated {@link User} is changing their {@link Team}.

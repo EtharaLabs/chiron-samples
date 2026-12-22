@@ -1,0 +1,58 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/HistoricStatsController.java (added against State A) ===
+@@ lines 61-76 of 437
+61 +| 
+62 +| /**
+63 +|  * REST endpoints for <code>Team Competition</code> {@link HistoricStats}.
+64 +|  *
+65 +|  * @see me.zodac.folding.client.java.request.HistoricStatsRequestSender
+66 +|  * @see me.zodac.folding.client.java.response.HistoricStatsResponseParser
+67 +|  */
+68 +| @RestController
+69 +| @RequestMapping("/historic")
+70 +| public class HistoricStatsController {
+71 +| 
+72 +|     private static final Logger LOGGER = LogManager.getLogger();
+73 +| 
+74 +|     // Stat updates occur every hour, so we must invalidate responses every hour
+75 +|     private static final int CACHE_EXPIRATION_TIME = (int) TimeUnit.HOURS.toSeconds(1);
+76 +| 
+@@ lines 80-88 of 437
+80 +|      * {@link Autowired} constructor.
+81 +|      *
+82 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+83 +|      */
+84 +|     @Autowired
+85 +|     public HistoricStatsController(final FoldingStatsCore foldingStatsCore) {
+86 +|         this.foldingStatsCore = foldingStatsCore;
+87 +|     }
+88 +| 
+@@ lines 103-111 of 437
+103 +|                                                              @PathVariable("year") final String year,
+104 +|                                                              @PathVariable("month") final String month,
+105 +|                                                              @PathVariable("day") final String day,
+106 +|                                                              final HttpServletRequest request) {
+107 +|         LOGGER.debug("GET request received to show hourly TC user stats at '{}'", request.getRequestURL());
+108 +| 
+109 +|         try {
+110 +|             final int dayAsInt = parseInt(day);
+111 +|             final int monthAsInt = parseInt(month);
+@@ lines 169-177 of 437
+169 +|     public ResponseEntity<String> getUserHistoricStatsDaily(@PathVariable("userId") final String userId,
+170 +|                                                             @PathVariable("year") final String year,
+171 +|                                                             @PathVariable("month") final String month,
+172 +|                                                             final HttpServletRequest request) {
+173 +|         LOGGER.debug("GET request received to show daily TC user stats at '{}'", request.getRequestURL());
+174 +| 
+175 +|         try {
+176 +|             final IdResult idResult = IntegerParser.parsePositive(userId);
+177 +|             if (idResult.isFailure()) {
+@@ lines 217-225 of 437
+217 +|     @PermitAll
+218 +|     public ResponseEntity<String> getUserHistoricStatsMonthly(@PathVariable("userId") final String userId,
+219 +|                                                               @PathVariable("year") final String year,
+220 +|                                                               final HttpServletRequest request) {
+221 +|         LOGGER.debug("GET request received to show monthly TC user stats at '{}'", request.getRequestURL());
+222 +| 
+223 +|         try {
+224 +|             final IdResult idResult = IntegerParser.parsePositive(userId);
+225 +|             if (idResult.isFailure()) {

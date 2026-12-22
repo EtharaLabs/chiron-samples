@@ -1,4 +1,4 @@
-"""The two-stage judge packet: facts first, then the smallest excerpts those facts point at.
+"""The judge packet: facts first, then the smallest excerpts those facts point at.
 
 One packet is written for a tree, before any build, and every judged criterion reads that same
 packet. It has two parts. FACTS is the output of the deterministic scans in `facts.py`, grouped by

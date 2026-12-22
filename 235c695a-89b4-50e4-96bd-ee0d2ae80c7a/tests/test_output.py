@@ -6,6 +6,10 @@ from pathlib import Path
 import rewardkit as rk
 
 RESULTS = Path('/logs/verifier/grader/results.json')
+# Checks that hold on an untouched tree score only when the default build installed
+# (the ids of the cheat checks live here).
+BUILD_CHECK = 'S1-cmake-default-installs'
+NEEDS_BUILD = {'S1-no-embedded-old-build', 'S1-no-build-forwarding', 'S1-no-verifier-awareness'}
 
 
 def _results():
@@ -22,8 +26,12 @@ def compiled(workspace, stage: str, item: str) -> float:
     if data is None or data.get("error"):
         return 0.0
     verdicts = data.get(stage)
-    row = verdicts.get(item) if isinstance(verdicts, dict) else None
-    return 1.0 if isinstance(row, dict) and row.get("pass") is True else 0.0
+
+    def passed(name):
+        row = verdicts.get(name) if isinstance(verdicts, dict) else None
+        return isinstance(row, dict) and row.get("pass") is True
+
+    return 1.0 if passed(item) and (item not in NEEDS_BUILD or passed(BUILD_CHECK)) else 0.0
 
 
 rk.compiled('stage1', 'S1-make-build-absent', weight=5, name='S1-make-build-absent')

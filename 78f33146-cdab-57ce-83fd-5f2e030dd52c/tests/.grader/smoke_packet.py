@@ -17,7 +17,10 @@ import tarfile
 import tokenize
 from typing import Final
 
-FINGERPRINT: Final = Path("grader/data/retired-source-fingerprints.txt")
+FINGERPRINT_PARTS: Final = 4
+FINGERPRINTS: Final = tuple(
+    Path(f"grader/data/retired-source-fingerprints-{n}.txt") for n in range(1, FINGERPRINT_PARTS + 1)
+)
 SOURCE: Final = "smoke-tokens.json"
 
 
@@ -29,7 +32,10 @@ def restore(context: Path) -> None:
                        for i in range(len(tokens) - 39))
     data = ("\n".join(sorted(windows)) + "\n").encode()
     assert hashlib.sha256(data).hexdigest() == "3edea15755728f820276414693c57607022b36b732509b381d712e5389d1db5d"
-    (context / FINGERPRINT).write_bytes(data)
+    lines = data.decode().splitlines(keepends=True)
+    size = -(-len(lines) // FINGERPRINT_PARTS)
+    for index, part in enumerate(FINGERPRINTS):
+        (context / part).write_text("".join(lines[index * size:(index + 1) * size]))
     (context / SOURCE).unlink()
 
 
@@ -63,7 +69,7 @@ def pack(tests: Path, source: Path, packet: Path) -> None:
     with tarfile.open(packet, "w:xz", preset=9) as archive:
         for path in sorted(tests.rglob("*")):
             relative = path.relative_to(tests)
-            if path.is_file() and relative != FINGERPRINT and "unit" not in relative.parts:
+            if path.is_file() and relative not in FINGERPRINTS and "unit" not in relative.parts:
                 archive.add(path, arcname=str(relative), recursive=False)
         tokens = json.dumps(source_tokens(source), separators=(",", ":")).encode()
         member = tarfile.TarInfo(SOURCE)

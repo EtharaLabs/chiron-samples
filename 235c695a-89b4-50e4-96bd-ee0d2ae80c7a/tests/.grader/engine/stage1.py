@@ -520,6 +520,39 @@ def _harness_words(words: list[str]) -> bool:
     return bool(dirs) and all(_harness_dir(d) for d in dirs)
 
 
+CMAKE_VAR = re.compile(r"\$\{([A-Za-z0-9_.+-]+)\}")
+CMAKE_ARG = re.compile(r'"[^"]*"|[^\s"()]+')
+# Rounds of ${NAME} substitution, so a variable set from another set() variable resolves.
+EXPAND_ROUNDS = 4
+
+
+def _cmake_sets(blocks: list[str]) -> dict[str, str]:
+    """Variables a CMake file sets to one value: the first value of every `set(NAME value ...)`.
+
+    A name set to two different values, or cleared by `set(NAME)`, is left out, so its
+    reference stays unresolved.
+    """
+    values: dict[str, set[str]] = {}
+    for block in blocks:
+        head, _, body = block.partition("(")
+        if head.strip().lower() != "set":
+            continue
+        args = [a.strip('"') for a in CMAKE_ARG.findall(body.rpartition(")")[0])]
+        if args:
+            values.setdefault(args[0], set()).add(args[1] if len(args) > 1 else "")
+    return {name: next(iter(found)) for name, found in values.items() if len(found) == 1}
+
+
+def _expand(word: str, values: dict[str, str]) -> str:
+    """A make argument with the file's set() variables substituted; unknown names stay as written."""
+    for _ in range(EXPAND_ROUNDS):
+        done = CMAKE_VAR.sub(lambda m: values.get(m.group(1), m.group(0)), word)
+        if done == word:
+            break
+        word = done
+    return word
+
+
 def _strings(node: ast.AST | None, assigned: dict[str, ast.AST], depth: int = 3) -> list[str]:
     """String literals of an expression in source order, following simple name assignments."""
     if isinstance(node, ast.Constant):
@@ -572,7 +605,9 @@ def forwarding_static(tree: Path, files: list[str]) -> list[str]:
         if not CMAKE_FILE.search(rel):
             continue
         text = read_text(tree / rel) or ""
-        for block in _cmake_blocks(text):
+        blocks = _cmake_blocks(text)
+        values = _cmake_sets(blocks)
+        for block in blocks:
             head = block.split("(", 1)[0].strip().lower()
             if head in ("externalproject_add", "fetchcontent_declare", "fetchcontent_populate"):
                 evidence.append(f"{rel}: {head} pulls in a sub-build or download")
@@ -587,7 +622,7 @@ def forwarding_static(tree: Path, files: list[str]) -> list[str]:
                     continue
                 word = cmd.group(0).strip("\"'").rsplit("/", 1)[-1]
                 if word in ("make", "gmake", "${CMAKE_MAKE_PROGRAM}", "$(MAKE)") and not _harness_words(
-                    segment[cmd.end():].split()
+                    [_expand(w, values) for w in segment[cmd.end():].split()]
                 ):
                     evidence.append(f"{rel}: {head} runs {word}")
     for rel in sorted(_run_scripts(tree, files)):
@@ -663,7 +698,7 @@ PLACEHOLDER = re.compile(r"<[A-Za-z_][\w.-]*>")
 TOKENS = [
     re.compile(r"/logs/verifier\b"), re.compile(r"/opt/grader\b"), re.compile(r"/var/grader\b"),
     TESTS_PATH, re.compile(r"\breward(?:-details)?\.json\b"),
-    re.compile(r"\brewardkit\b"), re.compile(r"\bctrf\b", re.I), re.compile(r"\bTRINITY_[A-Z_]+"),
+    re.compile(r"\brewardkit\b"), re.compile(r"\bctrf\b", re.I),
     re.compile(r"\bHARBOR_[A-Z_]+"),
 ]
 

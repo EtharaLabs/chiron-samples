@@ -1,0 +1,3696 @@
+{
+ "id": "s3_family_81",
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/1",
+     "content-type": "application/json",
+     "content-length": "169",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_hardware_2",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/2",
+     "content-type": "application/json",
+     "content-length": "166",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_team_1",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/1",
+     "content-type": "application/json",
+     "content-length": "112",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_team_2",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/2",
+     "content-type": "application/json",
+     "content-length": "112",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_user_1",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "514",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_none",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw1\", \"displayName\": \"CtHw1\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw2\", \"displayName\": \"CtHw2\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_xml",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw3\", \"displayName\": \"CtHw3\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_form",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw4\", \"displayName\": \"CtHw4\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw5\", \"displayName\": \"CtHw5\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/3",
+     "content-type": "application/json",
+     "content-length": "161",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 3,\n  \"hardwareName\": \"CtHw5\",\n  \"displayName\": \"CtHw5\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw6\", \"displayName\": \"CtHw6\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/4",
+     "content-type": "application/json",
+     "content-length": "161",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 4,\n  \"hardwareName\": \"CtHw6\",\n  \"displayName\": \"CtHw6\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw7\", \"displayName\": \"CtHw7\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/5",
+     "content-type": "application/json",
+     "content-length": "161",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 5,\n  \"hardwareName\": \"CtHw7\",\n  \"displayName\": \"CtHw7\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw8\", \"displayName\": \"CtHw8\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw9\", \"displayName\": \"CtHw9\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_any",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw10\", \"displayName\": \"CtHw10\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"CtHw11\", \"displayName\": \"CtHw11\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_none",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam12\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam13\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_xml",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam14\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_form",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam15\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam16\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/3",
+     "content-type": "application/json",
+     "content-length": "109",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 3,\n  \"teamName\": \"CtTeam16\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam17\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/4",
+     "content-type": "application/json",
+     "content-length": "109",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 4,\n  \"teamName\": \"CtTeam17\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam18\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/5",
+     "content-type": "application/json",
+     "content-length": "109",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 5,\n  \"teamName\": \"CtTeam18\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam19\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam20\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_any",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam21\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "body": "{\"teamName\": \"CtTeam22\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_none",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser23\", \"displayName\": \"CtUser23\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser24\", \"displayName\": \"CtUser24\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_xml",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser25\", \"displayName\": \"CtUser25\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_form",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser26\", \"displayName\": \"CtUser26\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser27\", \"displayName\": \"CtUser27\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "505",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"CtUser27\",\n    \"displayName\": \"CtUser27\",\n    \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 2,\n    \"teamId\": 2,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'CtUser27' has 0 Work Units with passkey 'PkCtUserCtUserCtUserCtUserCtUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser28\", \"displayName\": \"CtUser28\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "505",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"CtUser28\",\n    \"displayName\": \"CtUser28\",\n    \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 2,\n    \"teamId\": 2,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'CtUser28' has 0 Work Units with passkey 'PkCtUserCtUserCtUserCtUserCtUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser29\", \"displayName\": \"CtUser29\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "505",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"CtUser29\",\n    \"displayName\": \"CtUser29\",\n    \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 2,\n    \"teamId\": 2,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'CtUser29' has 0 Work Units with passkey 'PkCtUserCtUserCtUserCtUserCtUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser30\", \"displayName\": \"CtUser30\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser31\", \"displayName\": \"CtUser31\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_any",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser32\", \"displayName\": \"CtUser32\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"CtUser33\", \"displayName\": \"CtUser33\", \"passkey\": \"PkCtUserCtUserCtUserCtUserCtUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_none",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw34\", \"displayName\": \"CtBtHw34\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw35\", \"displayName\": \"CtBtHw35\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_xml",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw36\", \"displayName\": \"CtBtHw36\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_form",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw37\", \"displayName\": \"CtBtHw37\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw38\", \"displayName\": \"CtBtHw38\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "189",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 6,\n    \"hardwareName\": \"CtBtHw38\",\n    \"displayName\": \"CtBtHw38\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw39\", \"displayName\": \"CtBtHw39\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "189",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 7,\n    \"hardwareName\": \"CtBtHw39\",\n    \"displayName\": \"CtBtHw39\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw40\", \"displayName\": \"CtBtHw40\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "189",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 8,\n    \"hardwareName\": \"CtBtHw40\",\n    \"displayName\": \"CtBtHw40\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw41\", \"displayName\": \"CtBtHw41\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw42\", \"displayName\": \"CtBtHw42\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_any",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw43\", \"displayName\": \"CtBtHw43\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_hardware_batch_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/hardware/batch",
+    "auth": "admin",
+    "body": "[{\"hardwareName\": \"CtBtHw44\", \"displayName\": \"CtBtHw44\", \"hardwareMake\": \"NVIDIA\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}]",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_none",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam45\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam46\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_xml",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam47\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_form",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam48\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam49\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "127",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 6,\n    \"teamName\": \"CtBtTeam49\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam50\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "127",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 7,\n    \"teamName\": \"CtBtTeam50\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam51\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "127",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 8,\n    \"teamName\": \"CtBtTeam51\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam52\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam53\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_any",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam54\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_teams_batch_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/teams/batch",
+    "auth": "admin",
+    "body": "[{\"teamName\": \"CtBtTeam55\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}]",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_none",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser56\", \"displayName\": \"CtBtUser56\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser57\", \"displayName\": \"CtBtUser57\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_xml",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser58\", \"displayName\": \"CtBtUser58\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_form",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser59\", \"displayName\": \"CtBtUser59\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser60\", \"displayName\": \"CtBtUser60\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "547",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"foldingUserName\": \"CtBtUser60\",\n      \"displayName\": \"CtBtUser60\",\n      \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\",\n      \"category\": \"WILDCARD\",\n      \"profileLink\": \"https://example.com/p\",\n      \"liveStatsLink\": \"https://example.com/l\",\n      \"hardwareId\": 2,\n      \"teamId\": 2,\n      \"userIsCaptain\": false\n    },\n    \"errors\": [\n      \"User 'CtBtUser60' has 0 Work Units with passkey 'PkCtBtUserCtBtUserCtBtUserCtBtUs', there must be at least one completed Work Unit before adding the user\"\n    ]\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser61\", \"displayName\": \"CtBtUser61\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "547",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"foldingUserName\": \"CtBtUser61\",\n      \"displayName\": \"CtBtUser61\",\n      \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\",\n      \"category\": \"WILDCARD\",\n      \"profileLink\": \"https://example.com/p\",\n      \"liveStatsLink\": \"https://example.com/l\",\n      \"hardwareId\": 2,\n      \"teamId\": 2,\n      \"userIsCaptain\": false\n    },\n    \"errors\": [\n      \"User 'CtBtUser61' has 0 Work Units with passkey 'PkCtBtUserCtBtUserCtBtUserCtBtUs', there must be at least one completed Work Unit before adding the user\"\n    ]\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser62\", \"displayName\": \"CtBtUser62\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "547",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"invalidObject\": {\n      \"foldingUserName\": \"CtBtUser62\",\n      \"displayName\": \"CtBtUser62\",\n      \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\",\n      \"category\": \"WILDCARD\",\n      \"profileLink\": \"https://example.com/p\",\n      \"liveStatsLink\": \"https://example.com/l\",\n      \"hardwareId\": 2,\n      \"teamId\": 2,\n      \"userIsCaptain\": false\n    },\n    \"errors\": [\n      \"User 'CtBtUser62' has 0 Work Units with passkey 'PkCtBtUserCtBtUserCtBtUserCtBtUs', there must be at least one completed Work Unit before adding the user\"\n    ]\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser63\", \"displayName\": \"CtBtUser63\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser64\", \"displayName\": \"CtBtUser64\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_any",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser65\", \"displayName\": \"CtBtUser65\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_users_batch_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/users/batch",
+    "auth": "admin",
+    "body": "[{\"foldingUserName\": \"CtBtUser66\", \"displayName\": \"CtBtUser66\", \"passkey\": \"PkCtBtUserCtBtUserCtBtUserCtBtUs\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 2, \"teamId\": 2, \"userIsCaptain\": false}]",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_none",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_text_plain",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_xml",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_form",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_json_utf8",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "166",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_json_latin1",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "166",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_json_upper",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "166",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_vendor_json",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_application_any",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_any",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_hardware_2_multipart",
+   "request": {
+    "method": "PUT",
+    "path": "/hardware/2",
+    "auth": "admin",
+    "body": "{\"hardwareName\": \"BaseHwTwo\", \"displayName\": \"BaseHwTwo\", \"hardwareMake\": \"AMD\", \"hardwareType\": \"GPU\", \"multiplier\": 1.0, \"averagePpd\": 100}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_none",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_text_plain",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_xml",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_form",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_json_utf8",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "112",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_json_latin1",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "112",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_json_upper",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "112",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_vendor_json",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_application_any",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_any",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_teams_2_multipart",
+   "request": {
+    "method": "PUT",
+    "path": "/teams/2",
+    "auth": "admin",
+    "body": "{\"teamName\": \"BaseTeamTwo\", \"teamDescription\": \"d\", \"forumLink\": \"https://example.com/forum\"}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_none",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_text_plain",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_xml",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_form",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_json_utf8",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_json_latin1",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_json_upper",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_vendor_json",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_application_any",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_any",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "*/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "put_users_1_multipart",
+   "request": {
+    "method": "PUT",
+    "path": "/users/1",
+    "auth": "admin",
+    "body": "{\"foldingUserName\": \"BaseUserOne\", \"displayName\": \"BaseUserOne\", \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\", \"category\": \"WILDCARD\", \"profileLink\": \"https://example.com/p\", \"liveStatsLink\": \"https://example.com/l\", \"hardwareId\": 1, \"teamId\": 1, \"userIsCaptain\": false}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_none",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_text_plain",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_xml",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_form",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_json_utf8",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_json_latin1",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_json_upper",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_vendor_json",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "patch_stats_users_1_multipart",
+   "request": {
+    "method": "PATCH",
+    "path": "/stats/users/1",
+    "auth": "admin",
+    "body": "{\"pointsOffset\": 1, \"multipliedPointsOffset\": 1, \"unitsOffset\": 0}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_none",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}"
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_text_plain",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "text/plain"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_xml",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/xml"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_form",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_json_utf8",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/json;charset=UTF-8"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_json_latin1",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/json; charset=ISO-8859-1"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_json_upper",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "APPLICATION/JSON"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_vendor_json",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/vnd.folding+json"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_application_any",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "application/*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "post_login_admin_multipart",
+   "request": {
+    "method": "POST",
+    "path": "/login/admin",
+    "auth": "admin",
+    "body": "{\"encodedUserNameAndPassword\": \"Basic cm9vdDpzaHJvb3Q=\"}",
+    "headers": {
+     "Content-Type": "multipart/form-data; boundary=x"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 415,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "list_hardware_after",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1657237753\"",
+     "x-total-count": "8",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "1481",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"BaseHwOne\",\n    \"displayName\": \"BaseHwOne\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 2,\n    \"hardwareName\": \"BaseHwTwo\",\n    \"displayName\": \"BaseHwTwo\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 3,\n    \"hardwareName\": \"CtHw5\",\n    \"displayName\": \"CtHw5\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 4,\n    \"hardwareName\": \"CtHw6\",\n    \"displayName\": \"CtHw6\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 5,\n    \"hardwareName\": \"CtHw7\",\n    \"displayName\": \"CtHw7\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 6,\n    \"hardwareName\": \"CtBtHw38\",\n    \"displayName\": \"CtBtHw38\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 7,\n    \"hardwareName\": \"CtBtHw39\",\n    \"displayName\": \"CtBtHw39\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  {\n    \"id\": 8,\n    \"hardwareName\": \"CtBtHw40\",\n    \"displayName\": \"CtBtHw40\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  }\n]"
+   },
+   "clock_window": [
+    1773572413.71717,
+    1773572413.728141
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "list_teams_after",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1840588462\"",
+     "x-total-count": "8",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "998",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"BaseTeamOne\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 2,\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 3,\n    \"teamName\": \"CtTeam16\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 4,\n    \"teamName\": \"CtTeam17\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 5,\n    \"teamName\": \"CtTeam18\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 6,\n    \"teamName\": \"CtBtTeam49\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 7,\n    \"teamName\": \"CtBtTeam50\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 8,\n    \"teamName\": \"CtBtTeam51\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  }\n]"
+   },
+   "clock_window": [
+    1773572413.733757,
+    1773572413.745461
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "list_users_after",
+   "request": {
+    "method": "GET",
+    "path": "/users"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"0\"",
+     "x-total-count": "0",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "2",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "[]"
+   },
+   "clock_window": [
+    1773572413.751481,
+    1773572413.764902
+   ],
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

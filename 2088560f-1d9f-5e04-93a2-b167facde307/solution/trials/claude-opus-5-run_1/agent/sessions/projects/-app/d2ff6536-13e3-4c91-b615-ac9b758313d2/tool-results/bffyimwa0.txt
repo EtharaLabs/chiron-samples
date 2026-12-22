@@ -1,0 +1,855 @@
+=== api/models.py ===
+     1	from datetime import datetime, timedelta
+     2	from hashlib import md5
+     3	import secrets
+     4	from time import time
+     5	from typing import Optional
+     6	
+     7	from flask import current_app, url_for
+     8	import jwt
+     9	from alchemical import Model
+    10	import sqlalchemy as sa
+    11	from sqlalchemy import orm as so
+    12	from werkzeug.security import generate_password_hash, check_password_hash
+    13	
+    14	from api.app import db
+    15	from api.dates import naive_utcnow
+    16	
+    17	
+    18	class Updateable:
+    19	    def update(self, data):
+    20	        for attr, value in data.items():
+    21	            setattr(self, attr, value)
+    22	
+    23	
+    24	followers = sa.Table(
+    25	    'followers',
+    26	    Model.metadata,
+    27	    sa.Column('follower_id', sa.ForeignKey('users.id'), primary_key=True),
+    28	    sa.Column('followed_id', sa.ForeignKey('users.id'), primary_key=True)
+    29	)
+    30	
+    31	
+    32	class Token(Model):
+    33	    __tablename__ = 'tokens'
+    34	
+    35	    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    36	    access_token: so.Mapped[str] = so.mapped_column(sa.String(64), index=True)
+    37	    access_expiration: so.Mapped[datetime]
+    38	    refresh_token: so.Mapped[str] = so.mapped_column(sa.String(64), index=True)
+    39	    refresh_expiration: so.Mapped[datetime]
+    40	    user_id: so.Mapped[int] = so.mapped_column(
+    41	        sa.ForeignKey('users.id'), index=True)
+    42	
+    43	    user: so.Mapped['User'] = so.relationship(back_populates='tokens')
+    44	
+    45	    @property
+    46	    def access_token_jwt(self):
+    47	        return jwt.encode({'token': self.access_token},
+    48	                          current_app.config['SECRET_KEY'],
+    49	                          algorithm='HS256')
+    50	
+    51	    def generate(self):
+    52	        self.access_token = secrets.token_urlsafe()
+    53	        self.access_expiration = naive_utcnow() + \
+    54	            timedelta(minutes=current_app.config['ACCESS_TOKEN_MINUTES'])
+    55	        self.refresh_token = secrets.token_urlsafe()
+    56	        self.refresh_expiration = naive_utcnow() + \
+    57	            timedelta(days=current_app.config['REFRESH_TOKEN_DAYS'])
+    58	
+    59	    def expire(self, delay=None):
+    60	        if delay is None:  # pragma: no branch
+    61	            # 5 second delay to allow simultaneous requests
+    62	            delay = 5 if not current_app.testing else 0
+    63	        self.access_expiration = naive_utcnow() + timedelta(seconds=delay)
+    64	        self.refresh_expiration = naive_utcnow() + timedelta(seconds=delay)
+    65	
+    66	    @staticmethod
+    67	    def clean():
+    68	        """Remove any tokens that have been expired for more than a day."""
+    69	        yesterday = naive_utcnow() - timedelta(days=1)
+    70	        db.session.execute(Token.delete().where(
+    71	            Token.refresh_expiration < yesterday))
+    72	
+    73	    @staticmethod
+    74	    def from_jwt(access_token_jwt):
+    75	        access_token = None
+    76	        try:
+    77	            access_token = jwt.decode(access_token_jwt,
+    78	                                      current_app.config['SECRET_KEY'],
+    79	                                      algorithms=['HS256'])['token']
+    80	            return db.session.scalar(Token.select().filter_by(
+    81	                access_token=access_token))
+    82	        except jwt.PyJWTError:
+    83	            pass
+    84	
+    85	
+    86	class User(Updateable, Model):
+    87	    __tablename__ = 'users'
+    88	
+    89	    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    90	    username: so.Mapped[str] = so.mapped_column(
+    91	        sa.String(64), index=True, unique=True)
+    92	    email: so.Mapped[str] = so.mapped_column(
+    93	        sa.String(120), index=True, unique=True)
+    94	    password_hash: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))
+    95	    about_me: so.Mapped[Optional[str]] = so.mapped_column(sa.String(140))
+    96	    first_seen: so.Mapped[datetime] = so.mapped_column(default=naive_utcnow)
+    97	    last_seen: so.Mapped[datetime] = so.mapped_column(default=naive_utcnow)
+    98	
+    99	    tokens: so.WriteOnlyMapped['Token'] = so.relationship(
+   100	        back_populates='user')
+   101	    posts: so.WriteOnlyMapped['Post'] = so.relationship(
+   102	        back_populates='author')
+   103	    following: so.WriteOnlyMapped['User'] = so.relationship(
+   104	        secondary=followers,
+   105	        primaryjoin=(followers.c.follower_id == id),
+   106	        secondaryjoin=(followers.c.followed_id == id),
+   107	        back_populates='followers')
+   108	    followers: so.WriteOnlyMapped['User'] = so.relationship(
+   109	        secondary=followers,
+   110	        primaryjoin=(followers.c.followed_id == id),
+   111	        secondaryjoin=(followers.c.follower_id == id),
+   112	        back_populates='following')
+   113	
+   114	    def followed_posts_select(self):
+   115	        Author = so.aliased(User)
+   116	        return Post.select().join(Post.author.of_type(Author)).join(
+   117	            Author.followers, isouter=True).group_by(Post).where(
+   118	                sa.or_(Post.author == self, User.id == self.id))
+   119	
+   120	    def __repr__(self):  # pragma: no cover
+   121	        return '<User {}>'.format(self.username)
+   122	
+   123	    @property
+   124	    def url(self):
+   125	        return url_for('users.get', id=self.id)
+   126	
+   127	    @property
+   128	    def has_password(self):
+   129	        return self.password_hash is not None
+   130	
+   131	    @property
+   132	    def avatar_url(self):
+   133	        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+   134	        return f'https://www.gravatar.com/avatar/{digest}?d=identicon'
+   135	
+   136	    @property
+   137	    def password(self):
+   138	        raise AttributeError('password is not a readable attribute')
+   139	
+   140	    @password.setter
+   141	    def password(self, password):
+   142	        self.password_hash = generate_password_hash(password)
+   143	
+   144	    def verify_password(self, password):
+   145	        if self.password_hash:  # pragma: no branch
+   146	            return check_password_hash(self.password_hash, password)
+   147	
+   148	    def ping(self):
+   149	        self.last_seen = naive_utcnow()
+   150	
+   151	    def generate_auth_token(self):
+   152	        token = Token(user=self)
+   153	        token.generate()
+   154	        return token
+   155	
+   156	    @staticmethod
+   157	    def verify_access_token(access_token_jwt, refresh_token=None):
+   158	        token = Token.from_jwt(access_token_jwt)
+   159	        if token:
+   160	            if token.access_expiration > naive_utcnow():
+   161	                token.user.ping()
+   162	                db.session.commit()
+   163	                return token.user
+   164	
+   165	    @staticmethod
+   166	    def verify_refresh_token(refresh_token, access_token_jwt):
+   167	        token = Token.from_jwt(access_token_jwt)
+   168	        if token and token.refresh_token == refresh_token:
+   169	            if token.refresh_expiration > naive_utcnow():
+   170	                return token
+   171	
+   172	            # someone tried to refresh with an expired token
+   173	            # revoke all tokens from this user as a precaution
+   174	            token.user.revoke_all()
+   175	            db.session.commit()
+   176	
+   177	    def revoke_all(self):
+   178	        db.session.execute(Token.delete().where(Token.user == self))
+   179	
+   180	    def generate_reset_token(self):
+   181	        return jwt.encode(
+   182	            {
+   183	                'exp': time() + current_app.config['RESET_TOKEN_MINUTES'] * 60,
+   184	                'reset_email': self.email,
+   185	            },
+   186	            current_app.config['SECRET_KEY'],
+   187	            algorithm='HS256'
+   188	        )
+   189	
+   190	    @staticmethod
+   191	    def verify_reset_token(reset_token):
+   192	        try:
+   193	            data = jwt.decode(reset_token, current_app.config['SECRET_KEY'],
+   194	                              algorithms=['HS256'])
+   195	        except jwt.PyJWTError:
+   196	            return
+   197	        return db.session.scalar(User.select().filter_by(
+   198	            email=data['reset_email']))
+   199	
+   200	    def follow(self, user):
+   201	        if not self.is_following(user):
+   202	            db.session.execute(followers.insert().values(
+   203	                follower_id=self.id, followed_id=user.id))
+   204	
+   205	    def unfollow(self, user):
+   206	        if self.is_following(user):
+   207	            db.session.execute(followers.delete().where(
+   208	                followers.c.follower_id == self.id,
+   209	                followers.c.followed_id == user.id))
+   210	
+   211	    def is_following(self, user):
+   212	        return db.session.scalars(User.select().where(
+   213	            User.id == self.id, User.following.contains(
+   214	                user))).one_or_none() is not None
+   215	
+   216	
+   217	class Post(Updateable, Model):
+   218	    __tablename__ = 'posts'
+   219	
+   220	    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+   221	    text: so.Mapped[str] = so.mapped_column(sa.String(280))
+   222	    timestamp: so.Mapped[datetime] = so.mapped_column(
+   223	        index=True, default=naive_utcnow)
+   224	    user_id: so.Mapped[int] = so.mapped_column(
+   225	        sa.ForeignKey(User.id), index=True)
+   226	
+   227	    author: so.Mapped['User'] = so.relationship(back_populates='posts')
+   228	
+   229	    def __repr__(self):  # pragma: no cover
+   230	        return '<Post {}>'.format(self.text)
+   231	
+   232	    @property
+   233	    def url(self):
+   234	        return url_for('posts.get', id=self.id)
+=== api/schemas.py ===
+     1	from marshmallow import validate, validates, validates_schema, \
+     2	    ValidationError, post_dump
+     3	from api import ma, db
+     4	from api.auth import token_auth
+     5	from api.models import User, Post
+     6	
+     7	paginated_schema_cache = {}
+     8	
+     9	
+    10	class EmptySchema(ma.Schema):
+    11	    pass
+    12	
+    13	
+    14	class DateTimePaginationSchema(ma.Schema):
+    15	    class Meta:
+    16	        ordered = True
+    17	
+    18	    limit = ma.Integer()
+    19	    offset = ma.Integer()
+    20	    after = ma.DateTime(load_only=True)
+    21	    count = ma.Integer(dump_only=True)
+    22	    total = ma.Integer(dump_only=True)
+    23	
+    24	    @validates_schema
+    25	    def validate_schema(self, data, **kwargs):
+    26	        if data.get('offset') is not None and data.get('after') is not None:
+    27	            raise ValidationError('Cannot specify both offset and after')
+    28	
+    29	
+    30	class StringPaginationSchema(ma.Schema):
+    31	    class Meta:
+    32	        ordered = True
+    33	
+    34	    limit = ma.Integer()
+    35	    offset = ma.Integer()
+    36	    after = ma.String(load_only=True)
+    37	    count = ma.Integer(dump_only=True)
+    38	    total = ma.Integer(dump_only=True)
+    39	
+    40	    @validates_schema
+    41	    def validate_schema(self, data, **kwargs):
+    42	        if data.get('offset') is not None and data.get('after') is not None:
+    43	            raise ValidationError('Cannot specify both offset and after')
+    44	
+    45	
+    46	def PaginatedCollection(schema, pagination_schema=StringPaginationSchema):
+    47	    if schema in paginated_schema_cache:
+    48	        return paginated_schema_cache[schema]
+    49	
+    50	    class PaginatedSchema(ma.Schema):
+    51	        class Meta:
+    52	            ordered = True
+    53	
+    54	        pagination = ma.Nested(pagination_schema)
+    55	        data = ma.Nested(schema, many=True)
+    56	
+    57	    PaginatedSchema.__name__ = 'Paginated{}'.format(schema.__class__.__name__)
+    58	    paginated_schema_cache[schema] = PaginatedSchema
+    59	    return PaginatedSchema
+    60	
+    61	
+    62	class UserSchema(ma.SQLAlchemySchema):
+    63	    class Meta:
+    64	        model = User
+    65	        ordered = True
+    66	
+    67	    id = ma.auto_field(dump_only=True)
+    68	    url = ma.String(dump_only=True)
+    69	    username = ma.auto_field(required=True,
+    70	                             validate=validate.Length(min=3, max=64))
+    71	    email = ma.auto_field(required=True, validate=[validate.Length(max=120),
+    72	                                                   validate.Email()])
+    73	    password = ma.String(required=True, load_only=True,
+    74	                         validate=validate.Length(min=3))
+    75	    has_password = ma.Boolean(dump_only=True)
+    76	    avatar_url = ma.String(dump_only=True)
+    77	    about_me = ma.auto_field()
+    78	    first_seen = ma.auto_field(dump_only=True)
+    79	    last_seen = ma.auto_field(dump_only=True)
+    80	    posts_url = ma.URLFor('posts.user_all', values={'id': '<id>'},
+    81	                          dump_only=True)
+    82	
+    83	    @validates('username')
+    84	    def validate_username(self, value):
+    85	        if not value[0].isalpha():
+    86	            raise ValidationError('Username must start with a letter')
+    87	        user = token_auth.current_user()
+    88	        old_username = user.username if user else None
+    89	        if value != old_username and \
+    90	                db.session.scalar(User.select().filter_by(username=value)):
+    91	            raise ValidationError('Use a different username.')
+    92	
+    93	    @validates('email')
+    94	    def validate_email(self, value):
+    95	        user = token_auth.current_user()
+    96	        old_email = user.email if user else None
+    97	        if value != old_email and \
+    98	                db.session.scalar(User.select().filter_by(email=value)):
+    99	            raise ValidationError('Use a different email.')
+   100	
+   101	    @post_dump
+   102	    def fix_datetimes(self, data, **kwargs):
+   103	        data['first_seen'] += 'Z'
+   104	        data['last_seen'] += 'Z'
+   105	        return data
+   106	
+   107	
+   108	class UpdateUserSchema(UserSchema):
+   109	    old_password = ma.String(load_only=True, validate=validate.Length(min=3))
+   110	
+   111	    @validates('old_password')
+   112	    def validate_old_password(self, value):
+   113	        if not token_auth.current_user().verify_password(value):
+   114	            raise ValidationError('Password is incorrect')
+   115	
+   116	
+   117	class PostSchema(ma.SQLAlchemySchema):
+   118	    class Meta:
+   119	        model = Post
+   120	        include_fk = True
+   121	        ordered = True
+   122	
+   123	    id = ma.auto_field(dump_only=True)
+   124	    url = ma.String(dump_only=True)
+   125	    text = ma.auto_field(required=True, validate=validate.Length(
+   126	        min=1, max=280))
+   127	    timestamp = ma.auto_field(dump_only=True)
+   128	    author = ma.Nested(UserSchema, dump_only=True)
+   129	
+   130	    @post_dump
+   131	    def fix_datetimes(self, data, **kwargs):
+   132	        data['timestamp'] += 'Z'
+   133	        return data
+   134	
+   135	
+   136	class TokenSchema(ma.Schema):
+   137	    class Meta:
+   138	        ordered = True
+   139	
+   140	    access_token = ma.String(required=True)
+   141	    refresh_token = ma.String()
+   142	
+   143	
+   144	class PasswordResetRequestSchema(ma.Schema):
+   145	    class Meta:
+   146	        ordered = True
+   147	
+   148	    email = ma.String(required=True, validate=[validate.Length(max=120),
+   149	                                               validate.Email()])
+   150	
+   151	
+   152	class PasswordResetSchema(ma.Schema):
+   153	    class Meta:
+   154	        ordered = True
+   155	
+   156	    token = ma.String(required=True)
+   157	    new_password = ma.String(required=True, validate=validate.Length(min=3))
+   158	
+   159	
+   160	class OAuth2Schema(ma.Schema):
+   161	    code = ma.String(required=True)
+   162	    state = ma.String(required=True)
+=== api/tokens.py ===
+     1	import secrets
+     2	from urllib.parse import urlencode
+     3	
+     4	from flask import Blueprint, request, abort, current_app, url_for, session
+     5	from werkzeug.http import dump_cookie
+     6	from apifairy import authenticate, body, response, other_responses
+     7	import requests
+     8	
+     9	from api.app import db
+    10	from api.auth import basic_auth, token_auth
+    11	from api.email import send_email
+    12	from api.models import User, Token
+    13	from api.schemas import TokenSchema, PasswordResetRequestSchema, \
+    14	    PasswordResetSchema, OAuth2Schema, EmptySchema
+    15	
+    16	tokens = Blueprint('tokens', __name__)
+    17	token_schema = TokenSchema()
+    18	oauth2_schema = OAuth2Schema()
+    19	
+    20	
+    21	def token_response(token):
+    22	    headers = {}
+    23	    if current_app.config['REFRESH_TOKEN_IN_COOKIE']:
+    24	        samesite = 'strict'
+    25	        if current_app.config['USE_CORS']:  # pragma: no branch
+    26	            samesite = 'none' if not current_app.debug else 'lax'
+    27	        headers['Set-Cookie'] = dump_cookie(
+    28	            'refresh_token', token.refresh_token,
+    29	            path=url_for('tokens.new'), secure=not current_app.debug,
+    30	            httponly=True, samesite=samesite)
+    31	    return {
+    32	        'access_token': token.access_token_jwt,
+    33	        'refresh_token': token.refresh_token
+    34	        if current_app.config['REFRESH_TOKEN_IN_BODY'] else None,
+    35	    }, 200, headers
+    36	
+    37	
+    38	@tokens.route('/tokens', methods=['POST'])
+    39	@authenticate(basic_auth)
+    40	@response(token_schema)
+    41	@other_responses({401: 'Invalid username or password'})
+    42	def new():
+    43	    """Create new access and refresh tokens
+    44	
+    45	    The refresh token is returned in the body of the request or as a hardened
+    46	    cookie, depending on configuration. A cookie should be used when the
+    47	    client is running in an insecure environment such as a web browser, and
+    48	    cannot adequately protect the refresh token against unauthorized access.
+    49	    """
+    50	    user = basic_auth.current_user()
+    51	    token = user.generate_auth_token()
+    52	    db.session.add(token)
+    53	    Token.clean()  # keep token table clean of old tokens
+    54	    db.session.commit()
+    55	    return token_response(token)
+    56	
+    57	
+    58	@tokens.route('/tokens', methods=['PUT'])
+    59	@body(token_schema)
+    60	@response(token_schema, description='Newly issued access and refresh tokens')
+    61	@other_responses({401: 'Invalid access or refresh token'})
+    62	def refresh(args):
+    63	    """Refresh an access token
+    64	
+    65	    The client has the option to pass the refresh token in the body of the
+    66	    request or in a `refresh_token` cookie. The access token must be passed in
+    67	    the body of the request.
+    68	    """
+    69	    access_token_jwt = args['access_token']
+    70	    refresh_token = args.get('refresh_token', request.cookies.get(
+    71	        'refresh_token'))
+    72	    if not access_token_jwt or not refresh_token:
+    73	        abort(401)
+    74	    token = User.verify_refresh_token(refresh_token, access_token_jwt)
+    75	    if not token:
+    76	        abort(401)
+    77	    token.expire()
+    78	    new_token = token.user.generate_auth_token()
+    79	    db.session.add_all([token, new_token])
+    80	    db.session.commit()
+    81	    return token_response(new_token)
+    82	
+    83	
+    84	@tokens.route('/tokens', methods=['DELETE'])
+    85	@authenticate(token_auth)
+    86	@response(EmptySchema, status_code=204, description='Token revoked')
+    87	@other_responses({401: 'Invalid access token'})
+    88	def revoke():
+    89	    """Revoke an access token"""
+    90	    access_token_jwt = request.headers['Authorization'].split()[1]
+    91	    token = Token.from_jwt(access_token_jwt)
+    92	    if not token:  # pragma: no cover
+    93	        abort(401)
+    94	    token.expire()
+    95	    db.session.commit()
+    96	    return {}
+    97	
+    98	
+    99	@tokens.route('/tokens/reset', methods=['POST'])
+   100	@body(PasswordResetRequestSchema)
+   101	@response(EmptySchema, status_code=204,
+   102	          description='Password reset email sent')
+   103	def reset(args):
+   104	    """Request a password reset token"""
+   105	    user = db.session.scalar(User.select().filter_by(email=args['email']))
+   106	    if user is not None:
+   107	        reset_token = user.generate_reset_token()
+   108	        reset_url = current_app.config['PASSWORD_RESET_URL'] + \
+   109	            '?token=' + reset_token
+   110	        send_email(args['email'], 'Reset Your Password', 'reset',
+   111	                   username=user.username, token=reset_token, url=reset_url)
+   112	    return {}
+   113	
+   114	
+   115	@tokens.route('/tokens/reset', methods=['PUT'])
+   116	@body(PasswordResetSchema)
+   117	@response(EmptySchema, status_code=204,
+   118	          description='Password reset successful')
+   119	@other_responses({400: 'Invalid reset token'})
+   120	def password_reset(args):
+   121	    """Reset a user password"""
+   122	    user = User.verify_reset_token(args['token'])
+   123	    if user is None:
+   124	        abort(400)
+   125	    user.password = args['new_password']
+   126	    db.session.commit()
+   127	    return {}
+   128	
+   129	
+   130	@tokens.route('/tokens/oauth2/<provider>', methods=['GET'])
+   131	@response(EmptySchema, status_code=302,
+   132	          description="Redirect to OAuth2 provider's authentication page")
+   133	@other_responses({404: 'Unknown OAuth2 provider'})
+   134	def oauth2_authorize(provider):
+   135	    """Initiate OAuth2 authentication with a third-party provider"""
+   136	    provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
+   137	    if provider_data is None:
+   138	        abort(404)
+   139	    session['oauth2_state'] = secrets.token_urlsafe(16)
+   140	    qs = urlencode({
+   141	        'client_id': provider_data['client_id'],
+   142	        'redirect_uri': current_app.config['OAUTH2_REDIRECT_URI'].format(
+   143	            provider=provider),
+   144	        'response_type': 'code',
+   145	        'scope': ' '.join(provider_data['scopes']),
+   146	        'state': session['oauth2_state'],
+   147	    })
+   148	    return {}, 302, {'Location': provider_data['authorize_url'] + '?' + qs}
+   149	
+   150	
+   151	@tokens.route('/tokens/oauth2/<provider>', methods=['POST'])
+   152	@body(oauth2_schema)
+   153	@response(token_schema)
+   154	@other_responses({401: 'Invalid code or state',
+   155	                  404: 'Unknown OAuth2 provider'})
+   156	def oauth2_new(args, provider):
+   157	    """Create new access and refresh tokens with OAuth2 authentication
+   158	
+   159	    The refresh token is returned in the body of the request or as a hardened
+   160	    cookie, depending on configuration. A cookie should be used when the
+   161	    client is running in an insecure environment such as a web browser, and
+   162	    cannot adequately protect the refresh token against unauthorized access.
+   163	    """
+   164	    provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
+   165	    if provider_data is None:
+   166	        abort(404)
+   167	    if args['state'] != session.get('oauth2_state'):
+   168	        abort(401)
+   169	    response = requests.post(provider_data['access_token_url'], data={
+   170	        'client_id': provider_data['client_id'],
+   171	        'client_secret': provider_data['client_secret'],
+   172	        'code': args['code'],
+   173	        'grant_type': 'authorization_code',
+   174	        'redirect_uri': current_app.config['OAUTH2_REDIRECT_URI'].format(
+   175	            provider=provider),
+   176	    }, headers={'Accept': 'application/json'})
+   177	    if response.status_code != 200:
+   178	        abort(401)
+   179	    oauth2_token = response.json().get('access_token')
+   180	    if not oauth2_token:
+   181	        abort(401)
+   182	    response = requests.get(provider_data['get_user']['url'], headers={
+   183	        'Authorization': 'Bearer ' + oauth2_token,
+   184	        'Accept': 'application/json',
+   185	    })
+   186	    if response.status_code != 200:
+   187	        abort(401)
+   188	    email = provider_data['get_user']['email'](response.json())
+   189	    user = db.session.scalar(User.select().where(User.email == email))
+   190	    if user is None:
+   191	        user = User(email=email, username=email.split('@')[0])
+   192	        db.session.add(user)
+   193	    token = user.generate_auth_token()
+   194	    db.session.add(token)
+   195	    Token.clean()  # keep token table clean of old tokens
+   196	    db.session.commit()
+   197	    return token_response(token)
+=== api/users.py ===
+     1	from apifairy.decorators import other_responses
+     2	from flask import Blueprint, abort
+     3	from apifairy import authenticate, body, response
+     4	
+     5	from api import db
+     6	from api.models import User
+     7	from api.schemas import UserSchema, UpdateUserSchema, EmptySchema
+     8	from api.auth import token_auth
+     9	from api.decorators import paginated_response
+    10	
+    11	users = Blueprint('users', __name__)
+    12	user_schema = UserSchema()
+    13	users_schema = UserSchema(many=True)
+    14	update_user_schema = UpdateUserSchema(partial=True)
+    15	
+    16	
+    17	@users.route('/users', methods=['POST'])
+    18	@body(user_schema)
+    19	@response(user_schema, 201)
+    20	def new(args):
+    21	    """Register a new user"""
+    22	    user = User(**args)
+    23	    db.session.add(user)
+    24	    db.session.commit()
+    25	    return user
+    26	
+    27	
+    28	@users.route('/users', methods=['GET'])
+    29	@authenticate(token_auth)
+    30	@paginated_response(users_schema)
+    31	def all():
+    32	    """Retrieve all users"""
+    33	    return User.select()
+    34	
+    35	
+    36	@users.route('/users/<int:id>', methods=['GET'])
+    37	@authenticate(token_auth)
+    38	@response(user_schema)
+    39	@other_responses({404: 'User not found'})
+    40	def get(id):
+    41	    """Retrieve a user by id"""
+    42	    return db.session.get(User, id) or abort(404)
+    43	
+    44	
+    45	@users.route('/users/<username>', methods=['GET'])
+    46	@authenticate(token_auth)
+    47	@response(user_schema)
+    48	@other_responses({404: 'User not found'})
+    49	def get_by_username(username):
+    50	    """Retrieve a user by username"""
+    51	    return db.session.scalar(User.select().filter_by(username=username)) or \
+    52	        abort(404)
+    53	
+    54	
+    55	@users.route('/me', methods=['GET'])
+    56	@authenticate(token_auth)
+    57	@response(user_schema)
+    58	def me():
+    59	    """Retrieve the authenticated user"""
+    60	    return token_auth.current_user()
+    61	
+    62	
+    63	@users.route('/me', methods=['PUT'])
+    64	@authenticate(token_auth)
+    65	@body(update_user_schema)
+    66	@response(user_schema)
+    67	def put(data):
+    68	    """Edit user information"""
+    69	    user = token_auth.current_user()
+    70	    if 'password' in data and ('old_password' not in data or
+    71	                               not user.verify_password(data['old_password'])):
+    72	        abort(400)
+    73	    user.update(data)
+    74	    db.session.commit()
+    75	    return user
+    76	
+    77	
+    78	@users.route('/me/following', methods=['GET'])
+    79	@authenticate(token_auth)
+    80	@paginated_response(users_schema, order_by=User.username)
+    81	def my_following():
+    82	    """Retrieve the users the logged in user is following"""
+    83	    user = token_auth.current_user()
+    84	    return user.following.select()
+    85	
+    86	
+    87	@users.route('/me/followers', methods=['GET'])
+    88	@authenticate(token_auth)
+    89	@paginated_response(users_schema, order_by=User.username)
+    90	def my_followers():
+    91	    """Retrieve the followers of the logged in user"""
+    92	    user = token_auth.current_user()
+    93	    return user.followers.select()
+    94	
+    95	
+    96	@users.route('/me/following/<int:id>', methods=['GET'])
+    97	@authenticate(token_auth)
+    98	@response(EmptySchema, status_code=204,
+    99	          description='User is followed.')
+   100	@other_responses({404: 'User is not followed'})
+   101	def is_followed(id):
+   102	    """Check if a user is followed"""
+   103	    user = token_auth.current_user()
+   104	    followed_user = db.session.get(User, id) or abort(404)
+   105	    if not user.is_following(followed_user):
+   106	        abort(404)
+   107	    return {}
+   108	
+   109	
+   110	@users.route('/me/following/<int:id>', methods=['POST'])
+   111	@authenticate(token_auth)
+   112	@response(EmptySchema, status_code=204,
+   113	          description='User followed successfully.')
+   114	@other_responses({404: 'User not found', 409: 'User already followed.'})
+   115	def follow(id):
+   116	    """Follow a user"""
+   117	    user = token_auth.current_user()
+   118	    followed_user = db.session.get(User, id) or abort(404)
+   119	    if user.is_following(followed_user):
+   120	        abort(409)
+   121	    user.follow(followed_user)
+   122	    db.session.commit()
+   123	    return {}
+   124	
+   125	
+   126	@users.route('/me/following/<int:id>', methods=['DELETE'])
+   127	@authenticate(token_auth)
+   128	@response(EmptySchema, status_code=204,
+   129	          description='User unfollowed successfully.')
+   130	@other_responses({404: 'User not found', 409: 'User is not followed.'})
+   131	def unfollow(id):
+   132	    """Unfollow a user"""
+   133	    user = token_auth.current_user()
+   134	    unfollowed_user = db.session.get(User, id) or abort(404)
+   135	    if not user.is_following(unfollowed_user):
+   136	        abort(409)
+   137	    user.unfollow(unfollowed_user)
+   138	    db.session.commit()
+   139	    return {}
+   140	
+   141	
+   142	@users.route('/users/<int:id>/following', methods=['GET'])
+   143	@authenticate(token_auth)
+   144	@paginated_response(users_schema, order_by=User.username)
+   145	@other_responses({404: 'User not found'})
+   146	def following(id):
+   147	    """Retrieve the users this user is following"""
+   148	    user = db.session.get(User, id) or abort(404)
+   149	    return user.following.select()
+   150	
+   151	
+   152	@users.route('/users/<int:id>/followers', methods=['GET'])
+   153	@authenticate(token_auth)
+   154	@paginated_response(users_schema, order_by=User.username)
+   155	@other_responses({404: 'User not found'})
+   156	def followers(id):
+   157	    """Retrieve the followers of the user"""
+   158	    user = db.session.get(User, id) or abort(404)
+   159	    return user.followers.select()
+=== api/posts.py ===
+     1	from flask import Blueprint, abort
+     2	from apifairy import authenticate, body, response, other_responses
+     3	
+     4	from api import db
+     5	from api.models import User, Post
+     6	from api.schemas import PostSchema
+     7	from api.auth import token_auth
+     8	from api.decorators import paginated_response
+     9	from api.schemas import DateTimePaginationSchema
+    10	
+    11	posts = Blueprint('posts', __name__)
+    12	post_schema = PostSchema()
+    13	posts_schema = PostSchema(many=True)
+    14	update_post_schema = PostSchema(partial=True)
+    15	
+    16	
+    17	@posts.route('/posts', methods=['POST'])
+    18	@authenticate(token_auth)
+    19	@body(post_schema)
+    20	@response(post_schema, 201)
+    21	def new(args):
+    22	    """Create a new post"""
+    23	    user = token_auth.current_user()
+    24	    post = Post(author=user, **args)
+    25	    db.session.add(post)
+    26	    db.session.commit()
+    27	    return post
+    28	
+    29	
+    30	@posts.route('/posts/<int:id>', methods=['GET'])
+    31	@authenticate(token_auth)
+    32	@response(post_schema)
+    33	@other_responses({404: 'Post not found'})
+    34	def get(id):
+    35	    """Retrieve a post by id"""
+    36	    return db.session.get(Post, id) or abort(404)
+    37	
+    38	
+    39	@posts.route('/posts', methods=['GET'])
+    40	@authenticate(token_auth)
+    41	@paginated_response(posts_schema, order_by=Post.timestamp,
+    42	                    order_direction='desc',
+    43	                    pagination_schema=DateTimePaginationSchema)
+    44	def all():
+    45	    """Retrieve all posts"""
+    46	    return Post.select()
+    47	
+    48	
+    49	@posts.route('/users/<int:id>/posts', methods=['GET'])
+    50	@authenticate(token_auth)
+    51	@paginated_response(posts_schema, order_by=Post.timestamp,
+    52	                    order_direction='desc',
+    53	                    pagination_schema=DateTimePaginationSchema)
+    54	@other_responses({404: 'User not found'})
+    55	def user_all(id):
+    56	    """Retrieve all posts from a user"""
+    57	    user = db.session.get(User, id) or abort(404)
+    58	    return user.posts.select()
+    59	
+    60	
+    61	@posts.route('/posts/<int:id>', methods=['PUT'])
+    62	@authenticate(token_auth)
+    63	@body(update_post_schema)
+    64	@response(post_schema)
+    65	@other_responses({403: 'Not allowed to edit this post',
+    66	                  404: 'Post not found'})
+    67	def put(data, id):
+    68	    """Edit a post"""
+    69	    post = db.session.get(Post, id) or abort(404)
+    70	    if post.author != token_auth.current_user():
+    71	        abort(403)
+    72	    post.update(data)
+    73	    db.session.commit()
+    74	    return post
+    75	
+    76	
+    77	@posts.route('/posts/<int:id>', methods=['DELETE'])
+    78	@authenticate(token_auth)
+    79	@other_responses({403: 'Not allowed to delete the post'})
+    80	def delete(id):
+    81	    """Delete a post"""
+    82	    post = db.session.get(Post, id) or abort(404)
+    83	    if post.author != token_auth.current_user():
+    84	        abort(403)
+    85	    db.session.delete(post)
+    86	    db.session.commit()
+    87	    return '', 204
+    88	
+    89	
+    90	@posts.route('/feed', methods=['GET'])
+    91	@authenticate(token_auth)
+    92	@paginated_response(posts_schema, order_by=Post.timestamp,
+    93	                    order_direction='desc',
+    94	                    pagination_schema=DateTimePaginationSchema)
+    95	def feed():
+    96	    """Retrieve the user's post feed"""
+    97	    user = token_auth.current_user()
+    98	    return user.followed_posts_select()

@@ -1,0 +1,23 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/Storage.java (added against State A) ===
+@@ lines 64-84 of 832
+64 +|  * <p>
+65 +|  * Since some persisted data can be cached, we don't want any other modules of the codebase to need to worry about DB vs cache access, and
+66 +|  * instead encapsulate all of that logic here.
+67 +|  *
+68 +|  * <p>
+69 +|  * <b>NOTE:</b> Should only be used by {@link FoldingStatsService}, other classes should not go use this class.
+70 +|  */
+71 +| @Component
+72 +| public class Storage {
+73 +| 
+74 +|     private static final Logger LOGGER = LogManager.getLogger();
+75 +|     private static final DbManager DB_MANAGER = DbManagerRetriever.get();
+76 +| 
+77 +|     // POJO caches
+78 +|     private final HardwareCache hardwareCache = HardwareCache.getInstance();
+79 +|     private final TeamCache teamCache = TeamCache.getInstance();
+80 +|     private final UserCache userCache = UserCache.getInstance();
+81 +| 
+82 +|     // Stats caches
+83 +|     private final CompetitionSummaryCache competitionSummaryCache = CompetitionSummaryCache.getInstance();
+84 +|     private final InitialStatsCache initialStatsCache = InitialStatsCache.getInstance();

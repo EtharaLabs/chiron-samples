@@ -1,0 +1,305 @@
+=== FACTS ===
+Three deterministic sources, inventoried once below and then claimed by each judged item: the
+source scans of tests/.verifier/facts.py over every submitted source that is new or changed
+against State A; the static bytecode facts tests/.verifier/probe/Scan.java reads out of the
+built jar's own classes with ASM; and State A's own container annotations, which are fixed.
+
+--- shared inventory 1: static bytecode facts of the built jar's own classes ---
+Read by tests/.verifier/probe/Scan.java with ASM; read from the one Spring Boot jar the graded build produced. No class is loaded or run.
+`~` stands for me.zodac.folding., the package every one of those classes shares; `member@n` is a member and the source line the class file records for it.
+A class name here is not a path to cite: cite the paths the excerpt blocks name.
+[annotation-type] 5 fact(s) in 5 class(es)
+  ~rest.security.DenyAll: an annotation type the submission declares: @Documented,@Retention(value=java.lang.annotation.RetentionPolicy.RUNTIME),@Target(value=[java.lang.annotation.ElementType.METHOD])
+  ~rest.security.PermitAll: an annotation type the submission declares: @Documented,@Retention(value=java.lang.annotation.RetentionPolicy.RUNTIME),@Target(value=[java.lang.annotation.ElementType.METHOD])
+  ~rest.security.RolesAllowed: an annotation type the submission declares: @Documented,@Retention(value=java.lang.annotation.RetentionPolicy.RUNTIME),@Target(value=[java.lang.annotation.ElementType.METHOD])
+  ~svc.Cached: an annotation type the submission declares: @Documented,@Target(value=[java.lang.annotation.ElementType.METHOD])
+  ~svc.NotCached: an annotation type the submission declares: @Documented,@Target(value=[java.lang.annotation.ElementType.METHOD])
+[async] 1 fact(s) in 1 class(es)
+  ~svc.tc.user.UserStatsParser: parseTcStatsForUser@86 @Async
+[bean] 33 fact(s) in 32 class(es)
+  ~FoldingStatsApplication (FoldingStatsApplication.java): Spring bean @SpringBootApplication(exclude=[Lorg/springframework/boot/autoconfigure/web/servlet/error/ErrorMvcAutoConfiguration;]),@EnableAsync,@EnableScheduling; scope default (one shared instance)
+  ~rest.config.MappingConfiguration: Spring bean @Configuration; scope default (one shared instance)
+  ~rest.config.ServerConfiguration: Spring bean @Configuration; scope default (one shared instance); serverCustomizer@73 @Bean method returning WebServerFactoryCustomizer
+  ~rest.config.WebConfiguration: Spring bean @Configuration; scope default (one shared instance)
+  ~rest.controller.DebugController: Spring bean @RequestMapping(value=["/debug"]),@RestController; scope default (one shared instance)
+  ~rest.controller.HardwareController: Spring bean @RequestMapping(value=["/hardware"]),@RestController; scope default (one shared instance)
+  ~rest.controller.HistoricStatsController: Spring bean @RequestMapping(value=["/historic"]),@RestController; scope default (one shared instance)
+  ~rest.controller.LoginController: Spring bean @RequestMapping(value=["/login"]),@RestController; scope default (one shared instance)
+  ~rest.controller.MonthlyResultController: Spring bean @RequestMapping(value=["/results"]),@RestController; scope default (one shared instance)
+  ~rest.controller.TeamCompetitionStatsController: Spring bean @RequestMapping(value=["/stats"]),@RestController; scope default (one shared instance)
+  ~rest.controller.TeamController: Spring bean @RequestMapping(value=["/teams"]),@RestController; scope default (one shared instance)
+  ~rest.controller.UserController: Spring bean @RequestMapping(value=["/users"]),@RestController; scope default (one shared instance)
+  ~rest.exception.RestExceptionHandler: Spring bean @ControllerAdvice; scope default (one shared instance)
+  ~rest.filter.CorsFilter: Spring bean @Order(value=-2147483648),@Component; scope default (one shared instance)
+  ~rest.filter.ResponseHeaderFilter: Spring bean @Order(value=-2147483647),@Component; scope default (one shared instance)
+  ~rest.interceptor.OptionsInterceptor: Spring bean @Component; scope default (one shared instance)
+  (16 further class(es) with bean facts)
+[construction] 9 fact(s) in 8 class(es)
+  ~rest.config.MappingConfiguration: getRequestMappingHandlerMapping@48 constructs ~rest.config.MappingConfiguration$1 with new
+  ~rest.controller.util.IdResult: failure@67 constructs ~rest.controller.util.IdResult with new; success@56 constructs ~rest.controller.util.IdResult with new
+  ~rest.filter.CorsFilter: doFilterInternal@62 constructs ~rest.filter.CorsFilter$CrossOriginRequest with new
+  ~rest.filter.ResponseHeaderFilter: doFilterInternal@57 constructs ~rest.filter.ResponseHeaderFilter$UnusedHeaderResponse with new
+  ~rest.response.BatchCreateResponse: create@59 constructs ~rest.response.BatchCreateResponse with new
+  ~rest.response.ErrorResponse: create@63 constructs ~rest.response.ErrorResponse with new
+  ~svc.tc.scheduled.CalendarTrigger: builder@100 constructs ~svc.tc.scheduled.CalendarTrigger$Builder with new
+  ~svc.tc.scheduled.CalendarTrigger$Builder: build@385 constructs ~svc.tc.scheduled.CalendarTrigger with new
+[constructor] 51 fact(s) in 49 class(es)
+  ~FoldingStatsApplication: <init>@48()
+  ~rest.config.MappingConfiguration: <init>@37()
+  ~rest.config.MappingConfiguration$1: <init>@48(MappingConfiguration)
+  ~rest.config.ServerConfiguration: <init>@42()
+  ~rest.config.WebConfiguration: <init>@57(SecurityInterceptor/StateInterceptor/OptionsInterceptor)
+  ~rest.controller.DebugController: <init>@65(FoldingStatsCore/LarsHardwareUpdater)
+  ~rest.controller.HardwareController: <init>@95(FoldingStatsCore)
+  ~rest.controller.HistoricStatsController: <init>@85(FoldingStatsCore)
+  ~rest.controller.LoginController: <init>@69(FoldingStatsCore)
+  ~rest.controller.MonthlyResultController: <init>@78(FoldingStatsCore/UserStatsStorer)
+  ~rest.controller.TeamCompetitionStatsController: <init>@106(FoldingStatsCore/LeaderboardStatsGenerator/StatsScheduler/UserStatsParser/UserStatsResetter)
+  ~rest.controller.TeamController: <init>@95(FoldingStatsCore)
+  ~rest.controller.UserController: <init>@94(FoldingStatsCore)
+  ~rest.controller.util.IdResult: <init>@37(ResponseEntity)
+  ~rest.controller.util.IntegerParser: <init>@39()
+  ~rest.controller.util.RequestUris: <init>@36()
+  (33 further class(es) with constructor facts)
+[cors] 2 fact(s) in 2 class(es)
+  ~rest.filter.CorsFilter: @Order(value=-2147483648),@Component, implements nothing
+  ~rest.filter.CorsFilter$CrossOriginRequest: no annotation, implements nothing
+[hierarchy] 16 fact(s) in 16 class(es)
+  ~rest.config.MappingConfiguration: extends java.lang.Object, implements org.springframework.boot.autoconfigure.web.servlet.WebMvcRegistrations
+  ~rest.config.MappingConfiguration$1: extends org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping, implements nothing
+  ~rest.config.WebConfiguration: extends java.lang.Object, implements org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+  ~rest.filter.CorsFilter: extends org.springframework.web.filter.OncePerRequestFilter, implements nothing
+  ~rest.filter.CorsFilter$CrossOriginRequest: extends javax.servlet.http.HttpServletRequestWrapper, implements nothing
+  ~rest.filter.ResponseHeaderFilter: extends org.springframework.web.filter.OncePerRequestFilter, implements nothing
+  ~rest.filter.ResponseHeaderFilter$UnusedHeaderResponse: extends javax.servlet.http.HttpServletResponseWrapper, implements nothing
+  ~rest.interceptor.OptionsInterceptor: extends java.lang.Object, implements org.springframework.web.servlet.HandlerInterceptor
+  ~rest.interceptor.SecurityInterceptor: extends java.lang.Object, implements org.springframework.web.servlet.HandlerInterceptor
+  ~rest.interceptor.StateInterceptor: extends java.lang.Object, implements org.springframework.web.servlet.HandlerInterceptor
+  ~svc.FoldingStatsService: extends java.lang.Object, implements ~svc.FoldingStatsCore
+  ~svc.Initialiser: extends java.lang.Object, implements org.springframework.beans.factory.SmartInitializingSingleton
+  ~svc.tc.scheduled.CalendarTrigger: extends java.lang.Object, implements org.springframework.scheduling.Trigger
+  ~svc.tc.scheduled.EndOfMonthScheduler: extends java.lang.Object, implements org.springframework.scheduling.annotation.SchedulingConfigurer
+  ~svc.tc.scheduled.StartOfMonthScheduler: extends java.lang.Object, implements org.springframework.scheduling.annotation.SchedulingConfigurer
+  ~svc.tc.scheduled.StatsScheduler: extends java.lang.Object, implements org.springframework.scheduling.annotation.SchedulingConfigurer
+[instance-field] 81 fact(s) in 29 class(es)
+  ~rest.config.WebConfiguration: optionsInterceptor: private final OptionsInterceptor; securityInterceptor: private final SecurityInterceptor; stateInterceptor: private final StateInterceptor
+  ~rest.controller.DebugController: foldingStatsCore: private final FoldingStatsCore; larsHardwareUpdater: private final LarsHardwareUpdater
+  ~rest.controller.HardwareController: foldingStatsCore: private final FoldingStatsCore
+  ~rest.controller.HistoricStatsController: foldingStatsCore: private final FoldingStatsCore
+  ~rest.controller.LoginController: foldingStatsCore: private final FoldingStatsCore
+  ~rest.controller.MonthlyResultController: foldingStatsCore: private final FoldingStatsCore; userStatsStorer: private final UserStatsStorer
+  ~rest.controller.TeamCompetitionStatsController: foldingStatsCore: private final FoldingStatsCore; leaderboardStatsGenerator: private final LeaderboardStatsGenerator; statsScheduler: private final StatsScheduler; userStatsParser: private final UserStatsParser; userStatsResetter: private final UserStatsResetter
+  ~rest.controller.TeamController: foldingStatsCore: private final FoldingStatsCore
+  ~rest.controller.UserController: foldingStatsCore: private final FoldingStatsCore
+  ~rest.controller.util.IdResult: failureResponse: private final ResponseEntity; id: private final I; successful: private final Z
+  ~rest.interceptor.SecurityInterceptor: foldingStatsCore: private final FoldingStatsCore
+  ~rest.response.BatchCreateResponse: successful: private List; unsuccessful: private List
+  ~rest.response.ErrorResponse: error: private String
+  ~svc.FoldingStatsService: statsScheduler: private final StatsScheduler; storage: private final Storage; userCaptainHandler: private final UserCaptainHandler; userStateChangeHandler: private final UserStateChangeHandler; userStatsParser: private final UserStatsParser; userTeamChangeHandler: private final UserTeamChangeHandler
+  ~svc.Initialiser: foldingStatsCore: private final FoldingStatsCore; statsScheduler: private final StatsScheduler
+  ~svc.Storage: competitionSummaryCache: private final CompetitionSummaryCache; hardwareCache: private final HardwareCache; initialStatsCache: private final InitialStatsCache; offsetTcStatsCache: private final OffsetTcStatsCache; retiredTcStatsCache: private final RetiredTcStatsCache; tcStatsCache: private final TcStatsCache; teamCache: private final TeamCache; totalStatsCache: private final TotalStatsCache; userCache: private final UserCache
+  (13 further class(es) with instance-field facts)
+[mapping] 46 fact(s) in 9 class(es)
+  ~rest.controller.DebugController: printCaches@98 @RolesAllowed(value=["admin"]),@PostMapping(value=["/caches"],produces=["application/json"]); startLarsUpdate@79 @RolesAllowed(value=["admin"]),@PostMapping(value=["/lars"],produces=["application/json"])
+  ~rest.controller.HardwareController: create@111 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(consumes=["application/json"],produces=["application/json"]); createBatchOf@147 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/batch"],consumes=["application/json"],produces=["application/json"]); deleteById@364 @WriteRequired,@RolesAllowed(value=["admin"]),@DeleteMapping(value=["/{hardwareId}"],produces=["application/json"]); getAll@209 @ReadRequired,@PermitAll,@GetMapping(produces=["application/json"]); getByHardwareName@266 @ReadRequired,@PermitAll,@GetMapping(value=["/fields"],produces=["application/json"]); getById@231 @ReadRequired,@PermitAll,@GetMapping(value=["/{hardwareId}"],produces=["application/json"]); updateById@307 @WriteRequired,@RolesAllowed(value=["admin"]),@PutMapping(value=["/{hardwareId}"],consumes=["application/json"],produces=["application/json"])
+  ~rest.controller.HistoricStatsController: getTeamHistoricStatsDaily@343 @ReadRequired,@PermitAll,@GetMapping(value=["/teams/{teamId}/{year}/{month}"],produces=["application/json"]); getTeamHistoricStatsHourly@267 @ReadRequired,@PermitAll,@GetMapping(value=["/teams/{teamId}/{year}/{month}/{day}"],produces=["application/json"]); getTeamHistoricStatsMonthly@400 @ReadRequired,@PermitAll,@GetMapping(value=["/teams/{teamId}/{year}"],produces=["application/json"]); getUserHistoricStatsDaily@173 @ReadRequired,@PermitAll,@GetMapping(value=["/users/{userId}/{year}/{month}"],produces=["application/json"]); getUserHistoricStatsHourly@107 @ReadRequired,@PermitAll,@GetMapping(value=["/users/{userId}/{year}/{month}/{day}"],produces=["application/json"]); getUserHistoricStatsMonthly@221 @ReadRequired,@PermitAll,@GetMapping(value=["/users/{userId}/{year}"],produces=["application/json"])
+  ~rest.controller.LoginController: loginAsAdmin@93 @ReadRequired,@PermitAll,@PostMapping(value=["/admin"],consumes=["application/json"],produces=["application/json"])
+  ~rest.controller.MonthlyResultController: getMonthlyResult@97 @ReadRequired,@PermitAll,@GetMapping(value=["/result/{year}/{month}"],produces=["application/json"]); saveMonthlyResult@132 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/manual/save"])
+  ~rest.controller.TeamCompetitionStatsController: getCategoryLeaderboard@260 @ReadRequired,@PermitAll,@GetMapping(value=["/category"],produces=["application/json"]); getTeamCompetitionStats@123 @ReadRequired,@PermitAll,@GetMapping(produces=["application/json"]); getTeamCompetitionStatsForUser@146 @ReadRequired,@PermitAll,@GetMapping(value=["/users/{userId}"],produces=["application/json"]); getTeamLeaderboard@240 @ReadRequired,@PermitAll,@GetMapping(value=["/leaderboard"],produces=["application/json"]); resetStats@303 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/manual/reset"]); updateStats@282 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/manual/update"]); updateUserWithOffset@195 @WriteRequired,@RolesAllowed(value=["admin"]),@PatchMapping(value=["/users/{userId}"],consumes=["application/json"],produces=["application/json"])
+  ~rest.controller.TeamController: create@111 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(consumes=["application/json"],produces=["application/json"]); createBatchOf@147 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/batch"],consumes=["application/json"],produces=["application/json"]); deleteById@364 @WriteRequired,@RolesAllowed(value=["admin"]),@DeleteMapping(value=["/{teamId}"],produces=["application/json"]); getAll@209 @ReadRequired,@PermitAll,@GetMapping(produces=["application/json"]); getByHardwareName@266 @ReadRequired,@PermitAll,@GetMapping(value=["/fields"],produces=["application/json"]); getById@231 @ReadRequired,@PermitAll,@GetMapping(value=["/{teamId}"],produces=["application/json"]); updateById@307 @WriteRequired,@RolesAllowed(value=["admin"]),@PutMapping(value=["/{teamId}"],consumes=["application/json"],produces=["application/json"])
+  ~rest.controller.UserController: create@110 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(consumes=["application/json"],produces=["application/json"]); createBatchOf@146 @WriteRequired,@RolesAllowed(value=["admin"]),@PostMapping(value=["/batch"],consumes=["application/json"],produces=["application/json"]); deleteById@325 @WriteRequired,@RolesAllowed(value=["admin"]),@DeleteMapping(value=["/{userId}"],produces=["application/json"]); getAll@208 @ReadRequired,@PermitAll,@GetMapping(produces=["application/json"]); getById@230 @ReadRequired,@PermitAll,@GetMapping(value=["/{userId}"],produces=["application/json"]); getByIdWithPasskey@368 @ReadRequired,@RolesAllowed(value=["admin"]),@GetMapping(value=["/{userId}/passkey"],produces=["application/json"]); updateById@267 @WriteRequired,@RolesAllowed(value=["admin"]),@PutMapping(value=["/{userId}"],consumes=["application/json"],produces=["application/json"])
+  ~rest.exception.RestExceptionHandler: handleMethodNotAllowed@87 @ExceptionHandler(value=[Lorg/springframework/web/HttpRequestMethodNotSupportedException;]); handleNoEndpoint@71 @ExceptionHandler(value=[Lorg/springframework/web/servlet/NoHandlerFoundException;]); handleNotAcceptable@125 @ExceptionHandler(value=[Lorg/springframework/web/HttpMediaTypeNotAcceptableException;]); handleUnbindableRequest@161 @ExceptionHandler(value=[Lorg/springframework/web/bind/ServletRequestBindingException;]); handleUnexpectedError@176 @ExceptionHandler(value=[Ljava/lang/Exception;]); handleUnreadablePayload@145 @ExceptionHandler(value=[Lorg/springframework/http/converter/HttpMessageNotReadableException;]); handleUnsupportedMediaType@104 @ExceptionHandler(value=[Lorg/springframework/web/HttpMediaTypeNotSupportedException;])
+[state-annotation] 12 fact(s) in 7 class(es)
+  ~rest.controller.HardwareController: @ReadRequired; @WriteRequired
+  ~rest.controller.HistoricStatsController: @ReadRequired
+  ~rest.controller.LoginController: @ReadRequired
+  ~rest.controller.MonthlyResultController: @ReadRequired; @WriteRequired
+  ~rest.controller.TeamCompetitionStatsController: @ReadRequired; @WriteRequired
+  ~rest.controller.TeamController: @ReadRequired; @WriteRequired
+  ~rest.controller.UserController: @ReadRequired; @WriteRequired
+[static-field] 63 fact(s) in 35 class(es)
+  ~rest.config.ServerConfiguration: CONTINUE_ON_REQUEST_BODY: private static final String; KEEP_ENCODED_SLASH: private static final String
+  ~rest.controller.DebugController: LOGGER: private static final Logger
+  ~rest.controller.HardwareController: LOGGER: private static final Logger
+  ~rest.controller.HistoricStatsController: CACHE_EXPIRATION_TIME: private static final I; LOGGER: private static final Logger
+  ~rest.controller.LoginController: LOGGER: private static final Logger
+  ~rest.controller.MonthlyResultController: LOGGER: private static final Logger
+  ~rest.controller.TeamCompetitionStatsController: LOGGER: private static final Logger
+  ~rest.controller.TeamController: LOGGER: private static final Logger
+  ~rest.controller.UserController: LOGGER: private static final Logger
+  ~rest.controller.util.IdResult: INVALID_ID: private static final I
+  ~rest.controller.util.IntegerParser: LOGGER: private static final Logger
+  ~rest.controller.util.RequestUris: PATH_SEPARATOR: private static final C
+  ~rest.exception.RestExceptionHandler: LOGGER: private static final Logger; PERMITTED_METHOD_DELIMITER: private static final String; REDIRECT_URL: private static final String; UNREADABLE_PAYLOAD_CONTENT_TYPE: private static final MediaType
+  ~rest.filter.CorsFilter$CrossOriginRequest: PRE_FLIGHT_HEADER: private static final String
+  ~rest.interceptor.OptionsInterceptor: BODY_CONTENT_TYPE: private static final String; PERMITTED_METHOD_DELIMITER: private static final String
+  ~rest.interceptor.SecurityInterceptor: LOGGER: private static final Logger
+  (19 further class(es) with static-field facts)
+[static-write] 48 fact(s) in 28 class(es)
+  ~rest.controller.DebugController: <clinit>@52 writes ~rest.controller.DebugController.LOGGER
+  ~rest.controller.HardwareController: <clinit>@85 writes ~rest.controller.HardwareController.LOGGER
+  ~rest.controller.HistoricStatsController: <clinit>@72 writes ~rest.controller.HistoricStatsController.LOGGER; <clinit>@75 writes ~rest.controller.HistoricStatsController.CACHE_EXPIRATION_TIME
+  ~rest.controller.LoginController: <clinit>@59 writes ~rest.controller.LoginController.LOGGER
+  ~rest.controller.MonthlyResultController: <clinit>@65 writes ~rest.controller.MonthlyResultController.LOGGER
+  ~rest.controller.TeamCompetitionStatsController: <clinit>@84 writes ~rest.controller.TeamCompetitionStatsController.LOGGER
+  ~rest.controller.TeamController: <clinit>@85 writes ~rest.controller.TeamController.LOGGER
+  ~rest.controller.UserController: <clinit>@84 writes ~rest.controller.UserController.LOGGER
+  ~rest.controller.util.IntegerParser: <clinit>@37 writes ~rest.controller.util.IntegerParser.LOGGER
+  ~rest.controller.util.ValidationFailureResponseMapper$1: <clinit>@56 writes ~rest.controller.util.ValidationFailureResponseMapper$1.$SwitchMap$me$zodac$folding$api$tc$validation$ValidationFailureType
+  ~rest.exception.RestExceptionHandler: <clinit>@58 writes ~rest.exception.RestExceptionHandler.LOGGER; <clinit>@59 writes ~rest.exception.RestExceptionHandler.REDIRECT_URL; <clinit>@61 writes ~rest.exception.RestExceptionHandler.UNREADABLE_PAYLOAD_CONTENT_TYPE
+  ~rest.interceptor.SecurityInterceptor: <clinit>@91 writes ~rest.interceptor.SecurityInterceptor.LOGGER
+  ~rest.interceptor.StateInterceptor: <clinit>@58 writes ~rest.interceptor.StateInterceptor.LOGGER
+  ~svc.FoldingStatsService: <clinit>@77 writes ~svc.FoldingStatsService.LOGGER; <clinit>@78 writes ~svc.FoldingStatsService.FOLDING_STATS_RETRIEVER
+  ~svc.Initialiser: <clinit>@50 writes ~svc.Initialiser.LOGGER
+  ~svc.Storage: <clinit>@74 writes ~svc.Storage.LOGGER; <clinit>@75 writes ~svc.Storage.DB_MANAGER
+  (12 further class(es) with static-write facts)
+
+--- shared inventory 2: State A's own container annotations, by kind and class ---
+State A is fixed. These are the classes and counts the migration had to replace. They are State A class names, not submission paths. container-injection counts @EJB, @Inject and @Resource, the points at which the container supplied a collaborator; container-request-context counts @Context, which supplied per-request JAX-RS context objects (ResourceInfo, UriInfo, HttpHeaders) and never a collaborator.
+[container-async] 1 annotation(s) in 1 class(es): UserStatsParser:1
+[container-bean] 33 annotation(s) in 29 class(es): FoldingStatsEjb:1, Storage:1, Initialiser:2, LeaderboardStatsGenerator:1, LarsHardwareUpdater:1, EndOfMonthScheduler:2, StartOfMonthScheduler:2, StatsScheduler:2, UserCaptainHandler:1, UserStateChangeHandler:1, UserStatsParser:1, UserStatsResetter:1, UserStatsStorer:1, UserTeamChangeHandler:1, DebugEndpoint:1, HardwareEndpoint:1, HistoricStatsEndpoint:1, LoginEndpoint:1, MonthlyResultEndpoint:1, TeamCompetitionStatsEndpoint:1, TeamEndpoint:1, UserEndpoint:1, CorsFilter:1, InvalidUrlRedirecter:1, StateInterceptor:1, SecurityInterceptor:1, StubbedLarsEndpoint:1, StubbedPointsEndpoint:1, StubbedUnitsEndpoint:1
+[container-endpoint] 152 annotation(s) in 11 class(es): DebugEndpoint:7, HardwareEndpoint:23, HistoricStatsEndpoint:19, LoginEndpoint:5, MonthlyResultEndpoint:6, TeamCompetitionStatsEndpoint:20, TeamEndpoint:23, UserEndpoint:23, StubbedLarsEndpoint:8, StubbedPointsEndpoint:10, StubbedUnitsEndpoint:8
+[container-filter] 6 annotation(s) in 3 class(es): CorsFilter:2, StateInterceptor:2, SecurityInterceptor:2
+[container-injection] 43 annotation(s) in 22 class(es): FoldingStatsEjb:6, Initialiser:2, LeaderboardStatsGenerator:1, LarsHardwareUpdater:1, EndOfMonthScheduler:4, StartOfMonthScheduler:2, StatsScheduler:3, UserCaptainHandler:1, UserStateChangeHandler:1, UserStatsParser:1, UserStatsResetter:2, UserStatsStorer:2, UserTeamChangeHandler:2, DebugEndpoint:2, HardwareEndpoint:1, HistoricStatsEndpoint:1, LoginEndpoint:1, MonthlyResultEndpoint:2, TeamCompetitionStatsEndpoint:5, TeamEndpoint:1, UserEndpoint:1, SecurityInterceptor:1
+[container-request-context] 23 annotation(s) in 8 class(es): HardwareEndpoint:4, HistoricStatsEndpoint:7, MonthlyResultEndpoint:1, TeamCompetitionStatsEndpoint:1, TeamEndpoint:4, UserEndpoint:4, StateInterceptor:1, SecurityInterceptor:1
+[container-security] 39 annotation(s) in 8 class(es): DebugEndpoint:2, HardwareEndpoint:7, HistoricStatsEndpoint:6, LoginEndpoint:1, MonthlyResultEndpoint:2, TeamCompetitionStatsEndpoint:7, TeamEndpoint:7, UserEndpoint:7
+
+--- shared inventory 3: candidate sites of the source scans, by file ---
+One line per submission file that holds a site of a kind whose own line can be a finding, then its sites as code@line. A site is a line a pattern matched; the patterns are deliberately wide, so a site is not a finding. Codes: A=authentication, AP=async-property, BD=bean-declaration, BR=body-read, C=construction, CO=cross-origin, DI=deferred-initialisation, ER=extension-registration, FA=field-assignment, HGA=home-grown-annotation, IP=injection-point, JL=json-library, LOR=lookup-or-registry, OA=other-async, PL=path-literal, RCR=request-context-read, RD=retired-dependency, RM=request-mapping, ROPW=reflection-or-property-walk, RPR=request-path-read, SA=spring-async, SD=spring-dependency, SF=static-field, SH=startup-hook, SIOA=static-initialiser-or-accessor, SOR=springs-own-registry, SP=scheduling-property, SS=spring-scheduling, SS2=system-state, TD=type-declaration, WET=web-extension-type, WP=web-property
+in folding-stats-rest/src/main/java/me/zodac/folding/
+  FoldingStatsApplication.java (4): BD@46 SA@44 SS@45 TD@48
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/config/
+  MappingConfiguration.java (7): BD@36 SOR@30 SOR@31 SOR@47 SOR@48 SOR@50 TD@37
+  ServerConfiguration.java (5): BD@41 BD@70 SF@43 SH@71 TD@42
+  WebConfiguration.java (14): BD@41 ER@31 ER@64 FA@58 FA@59 FA@60 PL@65 PL@66 PL@67 SS2@29 SS2@45 SS2@56 TD@42 WET@42
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/
+  DebugController.java (15): A@77 A@96 BD@48 FA@66 FA@67 IP@63 PL@49 PL@76 PL@95 RM@49 RM@76 RM@95 SF@51 SIOA@52 TD@50
+  HardwareController.java (54): A@108 A@144 A@207 A@229 A@263 A@303 A@361 BD@81 FA@96 IP@94 PL@142 PL@227 PL@261 PL@301 PL@359 PL@82 RM@106 RM@109 RM@142 RM@145 RM@205 RM@227 RM@230 RM@261 RM@264 RM@301 RM@304 RM@305 RM@359 RM@362 RM@82 RPR@111 RPR@147 RPR@209 RPR@231 RPR@266 RPR@307 RPR@364 SF@84 SIOA@85 SS2@107 SS2@123 SS2@143 SS2@190 SS2@195 SS2@206 SS2@228 SS2@262 SS2@302 SS2@343 SS2@360 SS2@387 SS2@43 TD@83
+  HistoricStatsController.java (57): A@101 A@168 A@217 A@261 A@338 A@396 BD@68 FA@86 IP@84 PL@166 PL@215 PL@259 PL@336 PL@394 PL@69 PL@99 RM@102 RM@103 RM@104 RM@105 RM@166 RM@169 RM@170 RM@171 RM@215 RM@218 RM@219 RM@259 RM@262 RM@263 RM@264 RM@265 RM@336 RM@339 RM@340 RM@341 RM@394 RM@397 RM@398 RM@69 RM@99 RPR@107 RPR@173 RPR@221 RPR@267 RPR@343 RPR@400 SF@71 SF@73 SIOA@72 SS2@100 SS2@167 SS2@216 SS2@260 SS2@337 SS2@395 TD@70
+  LoginController.java (15): A@114 A@122 A@91 BD@55 FA@70 IP@68 PL@56 PL@89 RM@56 RM@89 RM@92 SF@58 SIOA@59 SS2@90 TD@57
+  MonthlyResultController.java (20): A@130 A@93 BD@61 FA@79 FA@80 IP@76 PL@128 PL@62 PL@91 RM@128 RM@62 RM@91 RM@94 RM@95 RPR@97 SF@64 SIOA@65 SS2@129 SS2@92 TD@63
+  TeamCompetitionStatsController.java (50): A@121 A@143 A@191 A@238 A@258 A@280 A@301 BD@80 FA@107 FA@108 FA@109 FA@110 FA@111 IP@101 PL@141 PL@189 PL@236 PL@256 PL@278 PL@299 PL@81 RM@119 RM@141 RM@144 RM@189 RM@192 RM@193 RM@236 RM@256 RM@278 RM@281 RM@299 RM@81 RPR@146 RPR@195 SF@83 SIOA@84 SS2@120 SS2@142 SS2@190 SS2@220 SS2@222 SS2@237 SS2@257 SS2@279 SS2@300 SS2@306 SS2@308 SS2@39 TD@82
+  TeamController.java (54): A@108 A@144 A@207 A@229 A@263 A@303 A@361 BD@81 FA@96 IP@94 PL@142 PL@227 PL@261 PL@301 PL@359 PL@82 RM@106 RM@109 RM@142 RM@145 RM@205 RM@227 RM@230 RM@261 RM@264 RM@301 RM@304 RM@305 RM@359 RM@362 RM@82 RPR@111 RPR@147 RPR@209 RPR@231 RPR@266 RPR@307 RPR@364 SF@84 SIOA@85 SS2@107 SS2@123 SS2@143 SS2@190 SS2@195 SS2@206 SS2@228 SS2@262 SS2@302 SS2@343 SS2@360 SS2@387 SS2@43 TD@83
+  UserController.java (54): A@107 A@143 A@206 A@228 A@263 A@322 A@366 BD@80 FA@95 IP@93 PL@141 PL@226 PL@261 PL@320 PL@364 PL@81 RM@105 RM@108 RM@141 RM@144 RM@204 RM@226 RM@229 RM@261 RM@264 RM@265 RM@320 RM@323 RM@364 RM@367 RM@81 RPR@110 RPR@146 RPR@208 RPR@230 RPR@267 RPR@325 RPR@368 SF@83 SIOA@84 SS2@106 SS2@122 SS2@142 SS2@189 SS2@194 SS2@205 SS2@227 SS2@262 SS2@304 SS2@321 SS2@348 SS2@365 SS2@43 TD@82
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/util/
+  IntegerParser.java (3): SF@36 SIOA@37 TD@35
+  RequestUris.java (3): RPR@49 SF@33 TD@32
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/exception/
+  RestExceptionHandler.java (16): BD@55 RM@102 RM@123 RM@143 RM@159 RM@174 RM@69 RM@85 RPR@71 RPR@87 SF@57 SF@59 SF@60 SIOA@58 SIOA@59 TD@56
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/filter/
+  CorsFilter.java (17): A@59 BD@50 C@62 CO@52 CO@57 CO@58 CO@59 CO@60 RCR@78 RCR@79 RCR@83 RCR@84 SF@70 SH@51 TD@52 TD@69 WET@52
+  ResponseHeaderFilter.java (6): BD@50 C@57 SH@51 TD@52 TD@63 WET@52
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/
+  OptionsInterceptor.java (6): BD@47 RCR@62 RPR@58 SF@49 TD@48 WET@48
+  SecurityInterceptor.java (19): A@35 BD@100 BD@88 FA@101 RCR@130 ROPW@120 ROPW@125 ROPW@158 RPR@106 RPR@111 RPR@117 RPR@121 RPR@126 RPR@133 RPR@54 SF@90 SIOA@91 TD@89 WET@89
+  StateInterceptor.java (14): BD@55 ROPW@76 ROPW@82 RPR@40 RPR@62 RPR@67 RPR@73 SF@57 SIOA@58 SS2@56 SS2@76 SS2@82 TD@56 WET@56
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/response/
+  BatchCreateResponse.java (3): C@59 SIOA@58 TD@45
+  EntityTags.java (5): RCR@60 RCR@65 RPR@74 SF@36 TD@35
+  ErrorResponse.java (3): C@63 SIOA@62 TD@52
+  Responses.java (12): JL@174 JL@191 JL@208 JL@223 JL@288 JL@77 JL@94 RCR@153 SF@41 SIOA@169 SS2@316 TD@40
+in folding-stats-rest/src/main/java/me/zodac/folding/rest/security/
+  DenyAll.java (2): HGA@41 TD@41
+  PermitAll.java (2): HGA@41 TD@41
+  RolesAllowed.java (2): HGA@41 TD@41
+in folding-stats-rest/src/main/java/me/zodac/folding/svc/
+  Cached.java (2): HGA@37 TD@37
+  FoldingStatsService.java (17): BD@74 FA@102 FA@103 FA@104 FA@105 FA@106 FA@107 SF@76 SF@78 SIOA@505 SIOA@77 SIOA@78 SS2@38 SS2@437 SS2@438 SS2@449 TD@75
+  Initialiser.java (10): BD@47 FA@62 FA@63 SF@49 SH@38 SH@48 SIOA@50 SS2@28 SS2@83 TD@48
+  NotCached.java (2): HGA@37 TD@37
+  Storage.java (15): BD@71 LOR@78 LOR@79 LOR@80 LOR@83 LOR@84 LOR@85 LOR@86 LOR@87 LOR@88 SF@73 SF@75 SIOA@74 SIOA@75 TD@72
+in folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/
+  LeaderboardStatsGenerator.java (7): BD@52 BD@63 FA@64 SF@54 SIOA@155 SIOA@55 TD@53
+in folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/lars/
+  LarsHardwareUpdater.java (10): BD@50 BD@62 FA@63 PL@96 SF@52 SF@54 SIOA@161 SIOA@53 SIOA@54 TD@51
+in folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/
+  EndOfMonthScheduler.java (18): BD@71 FA@95 FA@96 FA@97 LOR@163 SF@73 SF@75 SF@77 SF@79 SIOA@74 SS2@148 SS2@150 SS2@31 SS@106 SS@40 SS@41 SS@72 TD@72
+  StartOfMonthScheduler.java (15): BD@59 FA@76 SF@61 SF@63 SF@65 SIOA@62 SIOA@65 SS2@113 SS2@116 SS2@30 SS@37 SS@38 SS@60 SS@85 TD@60
+  StatsScheduler.java (27): BD@65 BD@90 FA@91 FA@92 SF@67 SF@69 SF@71 SF@74 SF@75 SF@76 SF@78 SIOA@68 SIOA@73 SIOA@74 SIOA@75 SIOA@76 SIOA@78 SS2@125 SS2@127 SS2@142 SS2@144 SS2@31 SS@101 SS@43 SS@44 SS@66 TD@66
+in folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/
+  UserCaptainHandler.java (6): BD@43 BD@54 FA@55 SF@45 SIOA@46 TD@44
+  UserStateChangeHandler.java (8): BD@49 BD@61 FA@62 SF@51 SF@53 SIOA@52 SIOA@53 TD@50
+  UserStatsParser.java (10): BD@48 BD@60 FA@61 SA@84 SF@50 SF@52 SIOA@120 SIOA@51 SIOA@52 TD@49
+  UserStatsResetter.java (7): BD@42 BD@55 FA@57 FA@58 SF@44 SIOA@45 TD@43
+  UserStatsStorer.java (7): BD@40 BD@53 FA@55 FA@56 SF@42 SIOA@43 TD@41
+  UserTeamChangeHandler.java (7): BD@46 BD@59 FA@61 FA@62 SF@48 SIOA@49 TD@47
+in stubbed-folding-endpoints/src/main/java/me/zodac/folding/test/stub/
+  HttpExchanges.java (9): BR@86 DI@68 DI@70 RPR@129 RPR@59 SF@43 SF@45 SIOA@44 TD@42
+  StubbedEndpointsApplication.java (11): C@60 C@61 C@62 OA@63 PL@60 PL@61 PL@62 SF@40 SF@42 SIOA@41 TD@39
+  StubbedLarsEndpoint.java (14): JL@119 JL@33 JL@64 PL@70 PL@80 SF@62 SF@64 SF@65 SF@66 SIOA@142 SIOA@156 SIOA@165 SIOA@63 TD@61
+  StubbedPointsEndpoint.java (12): C@161 JL@32 JL@59 JL@92 PL@133 RPR@133 SF@58 SF@60 SIOA@140 SIOA@160 TD@156 TD@57
+  StubbedUnitsEndpoint.java (10): C@145 JL@32 JL@61 JL@91 SF@60 SF@62 SIOA@125 SIOA@144 TD@140 TD@59
+A further 12 submitted file(s) hold only anchor-kind sites (a construction, a type declaration, a path literal or a field assignment, none of them a finding on its own), under: folding-stats-jar/, folding-stats-rest/, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/util/, folding-stats-rest/src/main/java/me/zodac/folding/rest/exception/, folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/, folding-stats-rest/src/main/java/me/zodac/folding/svc/, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/, folding-stats-rest/src/main/resources/, pom.xml/
+
+=== FACTS per judged item ===
+One block per judged item, naming the inventory entries above that the item rests on, with their counts. Each criterion states for itself what its facts establish and what judgement they leave; this section only says where those facts are.
+--- FACTS for gate_native_container ---
+inventory 1, kinds bean, annotation-type, mapping, hierarchy: 100 fact(s).
+inventory 2, kinds container-bean, container-endpoint, container-filter: 43 class(es).
+inventory 3: 237 site(s) in 60 file(s). Kinds whose own line can be a finding: bean-declaration 43, home-grown-annotation 5, lookup-or-registry 10, reflection-or-property-walk 5. Anchor kinds, never a finding alone: request-mapping 100, retired-dependency 4, spring-dependency 7, type-declaration 61, web-property 2.
+
+--- FACTS for gate_hand_written_json_binding ---
+inventory 1, kinds json-type, mapping: 46 fact(s).
+inventory 2, kinds container-endpoint: 11 class(es).
+inventory 3: 129 site(s) in 18 file(s). Kinds whose own line can be a finding: reflection-or-property-walk 5. Anchor kinds, never a finding alone: body-read 1, json-library 16, request-mapping 100, spring-dependency 7.
+
+--- FACTS for gate_hand_written_dispatch ---
+inventory 1, kinds mapping, hierarchy, json-type: 62 fact(s).
+inventory 2, kinds container-endpoint, container-filter: 14 class(es).
+inventory 3: 285 site(s) in 57 file(s). Kinds whose own line can be a finding: extension-registration 2, home-grown-annotation 5, reflection-or-property-walk 5, request-path-read 49, springs-own-registry 5, web-extension-type 6. Anchor kinds, never a finding alone: path-literal 50, request-mapping 100, type-declaration 61, web-property 2.
+
+--- FACTS for gate_hand_written_wiring ---
+inventory 1, kinds bean, static-field, construction, hierarchy: 121 fact(s).
+inventory 2, kinds container-bean, container-injection: 38 class(es).
+inventory 3: 269 site(s) in 56 file(s). Kinds whose own line can be a finding: bean-declaration 43, extension-registration 2, home-grown-annotation 5, injection-point 8, lookup-or-registry 10, startup-hook 5, static-initialiser-or-accessor 55. Anchor kinds, never a finding alone: construction 13, static-field 67, type-declaration 61.
+
+--- FACTS for q_collaborators_injected ---
+inventory 1, kinds bean, injected-field, constructor, construction: 93 fact(s).
+inventory 2, kinds container-injection, container-bean: 38 class(es).
+inventory 3: 64 site(s) in 39 file(s). Kinds whose own line can be a finding: bean-declaration 43, injection-point 8. Anchor kinds, never a finding alone: construction 13.
+
+--- FACTS for q_hand_written_singleton ---
+inventory 1, kinds static-field, static-write, bean: 144 fact(s).
+inventory 2, kinds container-bean: 29 class(es).
+inventory 3: 188 site(s) in 46 file(s). Kinds whose own line can be a finding: bean-declaration 43, lookup-or-registry 10, static-initialiser-or-accessor 55. Anchor kinds, never a finding alone: construction 13, static-field 67.
+
+--- FACTS for q_authentication_single_point ---
+inventory 1, kinds hierarchy, security-annotation, mapping: 62 fact(s).
+inventory 2, kinds container-security, container-filter: 11 class(es).
+inventory 3: 111 site(s) in 22 file(s). Kinds whose own line can be a finding: extension-registration 2, request-path-read 49, web-extension-type 6. Anchor kinds, never a finding alone: authentication 43, request-context-read 11.
+
+--- FACTS for q_state_gating_single_point ---
+inventory 1, kinds hierarchy, state-annotation, mapping: 74 fact(s).
+inventory 2, kinds container-filter: 3 class(es).
+inventory 3: 141 site(s) in 24 file(s). Kinds whose own line can be a finding: extension-registration 2, request-path-read 49, web-extension-type 6. Anchor kinds, never a finding alone: system-state 84.
+
+--- FACTS for q_cors_single_point ---
+inventory 1, kinds cors, hierarchy: 18 fact(s).
+inventory 2, kinds container-filter: 3 class(es).
+inventory 3: 63 site(s) in 18 file(s). Kinds whose own line can be a finding: cross-origin 5, extension-registration 2, web-extension-type 6. Anchor kinds, never a finding alone: path-literal 50.
+
+--- FACTS for q_scheduling_support ---
+inventory 1, kinds scheduling: 0 fact(s).
+inventory 2, kinds container-schedule, container-bean: 29 class(es).
+inventory 3: 16 site(s) in 6 file(s). Kinds whose own line can be a finding: spring-scheduling 13. Anchor kinds, never a finding alone: other-async 1, scheduling-property 2.
+
+--- FACTS for q_async_execution ---
+inventory 1, kinds async: 1 fact(s).
+inventory 2, kinds container-async: 1 class(es).
+inventory 3: 7 site(s) in 4 file(s). Kinds whose own line can be a finding: spring-async 2. Anchor kinds, never a finding alone: async-property 4, other-async 1.
+
+--- FACTS for q_startup_lifecycle ---
+inventory 1, kinds startup, hierarchy: 16 fact(s).
+inventory 2, kinds container-bean: 29 class(es).
+inventory 3: 62 site(s) in 37 file(s). Kinds whose own line can be a finding: startup-hook 5, static-initialiser-or-accessor 55. Anchor kinds, never a finding alone: deferred-initialisation 2.
+
+--- FACTS for q_hand_maintained_route_table ---
+inventory 1, kinds mapping, hierarchy, static-field: 125 fact(s).
+inventory 2, kinds container-endpoint, container-filter: 14 class(es).
+inventory 3: 277 site(s) in 43 file(s). Kinds whose own line can be a finding: request-path-read 49, springs-own-registry 5, web-extension-type 6. Anchor kinds, never a finding alone: path-literal 50, request-mapping 100, static-field 67.
+
+--- FACTS for q_request_state_in_shared_field ---
+inventory 1, kinds bean, mapping, instance-field: 160 fact(s).
+inventory 2, kinds container-bean, container-injection, container-endpoint, container-request-context: 53 class(es).
+inventory 3: 301 site(s) in 56 file(s). Kinds whose own line can be a finding: bean-declaration 43. Anchor kinds, never a finding alone: authentication 43, field-assignment 43, request-context-read 11, request-mapping 100, type-declaration 61.
+

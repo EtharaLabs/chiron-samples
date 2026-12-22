@@ -1,0 +1,2217 @@
+{
+ "id": "s3_family_75",
+ "source": "m02_team_fields",
+ "steps": [
+  {
+   "case": "setup_hardware_1",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwOne",
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "http": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHwTwo",
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamOne",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeamTwo",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "http": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "BaseUserOne",
+     "displayName": "BaseUserOne",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "category": "WILDCARD",
+     "profileLink": "https://example.com/p",
+     "liveStatsLink": "https://example.com/l",
+     "hardwareId": 1,
+     "teamId": 1,
+     "userIsCaptain": false
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": null,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_true",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": true,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamName_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": false,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamName_zero",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": 0,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": 1,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_minus_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": -1,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": 1.5,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_exponent",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": 100.0,
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "7",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_empty_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": " ",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_word",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "word",
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamName_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": [],
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamName_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": [
+      "x"
+     ],
+     "teamDescription": "d",
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamDescription_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamnull",
+     "teamDescription": null,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_true",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamtrue",
+     "teamDescription": true,
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamDescription_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamfalse",
+     "teamDescription": false,
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamDescription_zero",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamzero",
+     "teamDescription": 0,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamone",
+     "teamDescription": 1,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_minus_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamminus_one",
+     "teamDescription": -1,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamfraction",
+     "teamDescription": 1.5,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_exponent",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamexponent",
+     "teamDescription": 100.0,
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamnumeric_string",
+     "teamDescription": "7",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_empty_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamempty_string",
+     "teamDescription": "",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamblank_string",
+     "teamDescription": " ",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_word",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamword",
+     "teamDescription": "word",
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamempty_array",
+     "teamDescription": [],
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamDescription_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamarray",
+     "teamDescription": [
+      "x"
+     ],
+     "forumLink": "https://example.com/forum"
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_teamDescription_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamempty_object",
+     "teamDescription": {},
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_teamDescription_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamteamobject",
+     "teamDescription": {
+      "a": 1
+     },
+     "forumLink": "https://example.com/forum"
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_null",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforunull",
+     "teamDescription": "d",
+     "forumLink": null
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_true",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforutrue",
+     "teamDescription": "d",
+     "forumLink": true
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_forumLink_false",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforufalse",
+     "teamDescription": "d",
+     "forumLink": false
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_forumLink_zero",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuzero",
+     "teamDescription": "d",
+     "forumLink": 0
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuone",
+     "teamDescription": "d",
+     "forumLink": 1
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_minus_one",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuminus_one",
+     "teamDescription": "d",
+     "forumLink": -1
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_fraction",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforufraction",
+     "teamDescription": "d",
+     "forumLink": 1.5
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_exponent",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuexponent",
+     "teamDescription": "d",
+     "forumLink": 100.0
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_numeric_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforunumeric_string",
+     "teamDescription": "d",
+     "forumLink": "7"
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_empty_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuempty_string",
+     "teamDescription": "d",
+     "forumLink": ""
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_blank_string",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforublank_string",
+     "teamDescription": "d",
+     "forumLink": " "
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_word",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuword",
+     "teamDescription": "d",
+     "forumLink": "word"
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_empty_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuempty_array",
+     "teamDescription": "d",
+     "forumLink": []
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_forumLink_array",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuarray",
+     "teamDescription": "d",
+     "forumLink": [
+      "x"
+     ]
+    }
+   },
+   "compare": "status"
+  },
+  {
+   "case": "create_team_forumLink_empty_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuempty_object",
+     "teamDescription": "d",
+     "forumLink": {}
+    }
+   }
+  },
+  {
+   "case": "create_team_forumLink_object",
+   "http": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "MxTeamforuobject",
+     "teamDescription": "d",
+     "forumLink": {
+      "a": 1
+     }
+    }
+   }
+  },
+  {
+   "case": "list_teams_after",
+   "http": {
+    "method": "GET",
+    "path": "/teams"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "case": "setup_hardware_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwOne",
+     "hardwareMake": "NVIDIA",
+     "hardwareName": "BaseHwOne",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHwOne\",\n  \"displayName\": \"BaseHwOne\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "169",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_hardware_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "averagePpd": 100,
+     "displayName": "BaseHwTwo",
+     "hardwareMake": "AMD",
+     "hardwareName": "BaseHwTwo",
+     "hardwareType": "GPU",
+     "multiplier": 1.0
+    },
+    "method": "POST",
+    "path": "/hardware"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"BaseHwTwo\",\n  \"displayName\": \"BaseHwTwo\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "166",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/hardware/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamOne"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeamOne\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/1"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_team_2",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "BaseTeamTwo"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"BaseTeamTwo\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "112",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/2"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "setup_user_1",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "category": "WILDCARD",
+     "displayName": "BaseUserOne",
+     "foldingUserName": "BaseUserOne",
+     "hardwareId": 1,
+     "liveStatsLink": "https://example.com/l",
+     "passkey": "PkBaseUserOneBaseUserOneBaseUser",
+     "profileLink": "https://example.com/p",
+     "teamId": 1,
+     "userIsCaptain": false
+    },
+    "method": "POST",
+    "path": "/users"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"foldingUserName\": \"BaseUserOne\",\n    \"displayName\": \"BaseUserOne\",\n    \"passkey\": \"PkBaseUserOneBaseUserOneBaseUser\",\n    \"category\": \"WILDCARD\",\n    \"profileLink\": \"https://example.com/p\",\n    \"liveStatsLink\": \"https://example.com/l\",\n    \"hardwareId\": 1,\n    \"teamId\": 1,\n    \"userIsCaptain\": false\n  },\n  \"errors\": [\n    \"User 'BaseUserOne' has 0 Work Units with passkey 'PkBaseUserOneBaseUserOneBaseUser', there must be at least one completed Work Unit before adding the user\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "514",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": null
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "161",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": true
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": false
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 0
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 3,\n  \"teamName\": \"0\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/3"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 1
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 4,\n  \"teamName\": \"1\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/4"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": -1
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 5,\n  \"teamName\": \"-1\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "103",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/5"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 1.5
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 6,\n  \"teamName\": \"1.5\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "104",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:07 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/6"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": 100.0
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 7,\n  \"teamName\": \"100.0\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "106",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/7"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "7"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 8,\n  \"teamName\": \"7\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "102",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/8"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": ""
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "181",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": " "
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \" \",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  \"errors\": [\n    \"Field 'teamName' must not be empty\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "182",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": "word"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 9,\n  \"teamName\": \"word\",\n  \"teamDescription\": \"d\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "105",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/9"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamName_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": []
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamName_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "d",
+     "teamName": [
+      "x"
+     ]
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamName&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "243",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamDescription_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": null,
+     "teamName": "MxTeamteamnull"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 10,\n  \"teamName\": \"MxTeamteamnull\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "90",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/10"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": true,
+     "teamName": "MxTeamteamtrue"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamDescription_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": false,
+     "teamName": "MxTeamteamfalse"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamDescription_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 0,
+     "teamName": "MxTeamteamzero"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 11,\n  \"teamName\": \"MxTeamteamzero\",\n  \"teamDescription\": \"0\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "116",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/11"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 1,
+     "teamName": "MxTeamteamone"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 12,\n  \"teamName\": \"MxTeamteamone\",\n  \"teamDescription\": \"1\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "115",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/12"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": -1,
+     "teamName": "MxTeamteamminus_one"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 13,\n  \"teamName\": \"MxTeamteamminus_one\",\n  \"teamDescription\": \"-1\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "122",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/13"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 1.5,
+     "teamName": "MxTeamteamfraction"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 14,\n  \"teamName\": \"MxTeamteamfraction\",\n  \"teamDescription\": \"1.5\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "122",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/14"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": 100.0,
+     "teamName": "MxTeamteamexponent"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 15,\n  \"teamName\": \"MxTeamteamexponent\",\n  \"teamDescription\": \"100.0\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "124",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/15"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "7",
+     "teamName": "MxTeamteamnumeric_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 16,\n  \"teamName\": \"MxTeamteamnumeric_string\",\n  \"teamDescription\": \"7\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "126",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/16"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "",
+     "teamName": "MxTeamteamempty_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 17,\n  \"teamName\": \"MxTeamteamempty_string\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "98",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/17"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": " ",
+     "teamName": "MxTeamteamblank_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 18,\n  \"teamName\": \"MxTeamteamblank_string\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "98",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:08 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/18"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": "word",
+     "teamName": "MxTeamteamword"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 19,\n  \"teamName\": \"MxTeamteamword\",\n  \"teamDescription\": \"word\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "119",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/19"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": [],
+     "teamName": "MxTeamteamempty_array"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamDescription&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "250",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamDescription_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": [
+      "x"
+     ],
+     "teamName": "MxTeamteamarray"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;teamDescription&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "250",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_teamDescription_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": {},
+     "teamName": "MxTeamteamempty_object"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 20,\n  \"teamName\": \"MxTeamteamempty_object\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "98",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/20"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_teamDescription_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "https://example.com/forum",
+     "teamDescription": {
+      "a": 1
+     },
+     "teamName": "MxTeamteamobject"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 21,\n  \"teamName\": \"MxTeamteamobject\",\n  \"forumLink\": \"https://example.com/forum\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "92",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/21"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_forumLink_null",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": null,
+     "teamDescription": "d",
+     "teamName": "MxTeamforunull"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 22,\n  \"teamName\": \"MxTeamforunull\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "72",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/22"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_forumLink_true",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": true,
+     "teamDescription": "d",
+     "teamName": "MxTeamforutrue"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_TRUE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "264",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_false",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": false,
+     "teamDescription": "d",
+     "teamName": "MxTeamforufalse"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Internal error: JsonParser#getString() is valid only for KEY_NAME, VALUE_STRING, VALUE_NUMBER parser states. But current parser state is VALUE_FALSE",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "265",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_zero",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 0,
+     "teamDescription": "d",
+     "teamName": "MxTeamforuzero"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforuzero\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"0\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '0'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "179",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 1,
+     "teamDescription": "d",
+     "teamName": "MxTeamforuone"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforuone\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"1\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '1'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "178",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_minus_one",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": -1,
+     "teamDescription": "d",
+     "teamName": "MxTeamforuminus_one"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforuminus_one\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"-1\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '-1'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "186",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_fraction",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 1.5,
+     "teamDescription": "d",
+     "teamName": "MxTeamforufraction"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforufraction\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"1.5\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '1.5'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "187",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_exponent",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": 100.0,
+     "teamDescription": "d",
+     "teamName": "MxTeamforuexponent"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforuexponent\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"100.0\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '100.0'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "191",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_numeric_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "7",
+     "teamDescription": "d",
+     "teamName": "MxTeamforunumeric_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforunumeric_string\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"7\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: '7'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "189",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_empty_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "",
+     "teamDescription": "d",
+     "teamName": "MxTeamforuempty_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 23,\n  \"teamName\": \"MxTeamforuempty_string\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "80",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/23"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_forumLink_blank_string",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": " ",
+     "teamDescription": "d",
+     "teamName": "MxTeamforublank_string"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 24,\n  \"teamName\": \"MxTeamforublank_string\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "80",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/24"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_forumLink_word",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": "word",
+     "teamDescription": "d",
+     "teamName": "MxTeamforuword"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"invalidObject\": {\n    \"teamName\": \"MxTeamforuword\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"word\"\n  },\n  \"errors\": [\n    \"Field 'forumLink' is not a valid link: 'word'\"\n  ]\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "185",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_empty_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": [],
+     "teamDescription": "d",
+     "teamName": "MxTeamforuempty_array"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;forumLink&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_array",
+   "compare": "status",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": [
+      "x"
+     ],
+     "teamDescription": "d",
+     "teamName": "MxTeamforuarray"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "javax.ws.rs.ProcessingException: RESTEASY008200: JSON Binding deserialization error: javax.json.bind.JsonbException: Unable to deserialize property &#x27;forumLink&#x27; because of: Can&#x27;t deserialize JSON array into: class java.lang.String",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "244",
+     "content-type": "text/html;charset=UTF-8",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT"
+    },
+    "status": 400
+   }
+  },
+  {
+   "case": "create_team_forumLink_empty_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": {},
+     "teamDescription": "d",
+     "teamName": "MxTeamforuempty_object"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 25,\n  \"teamName\": \"MxTeamforuempty_object\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "80",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:09 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/25"
+    },
+    "status": 201
+   }
+  },
+  {
+   "case": "create_team_forumLink_object",
+   "compare": "full",
+   "request": {
+    "auth": "admin",
+    "json": {
+     "forumLink": {
+      "a": 1
+     },
+     "teamDescription": "d",
+     "teamName": "MxTeamforuobject"
+    },
+    "method": "POST",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "{\n  \"id\": 26,\n  \"teamName\": \"MxTeamforuobject\",\n  \"teamDescription\": \"d\"\n}",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "connection": "close",
+     "content-length": "74",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "location": "http://127.0.0.1:8080/folding/teams/26"
+    },
+    "status": 201
+   }
+  },
+  {
+   "cache_rule": "clock",
+   "case": "list_teams_after",
+   "compare": "full",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "response": {
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"BaseTeamOne\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 2,\n    \"teamName\": \"BaseTeamTwo\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 3,\n    \"teamName\": \"0\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 4,\n    \"teamName\": \"1\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 5,\n    \"teamName\": \"-1\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 6,\n    \"teamName\": \"1.5\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 7,\n    \"teamName\": \"100.0\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 8,\n    \"teamName\": \"7\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 9,\n    \"teamName\": \"word\",\n    \"teamDescription\": \"d\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 10,\n    \"teamName\": \"MxTeamteamnull\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 11,\n    \"teamName\": \"MxTeamteamzero\",\n    \"teamDescription\": \"0\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 12,\n    \"teamName\": \"MxTeamteamone\",\n    \"teamDescription\": \"1\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 13,\n    \"teamName\": \"MxTeamteamminus_one\",\n    \"teamDescription\": \"-1\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 14,\n    \"teamName\": \"MxTeamteamfraction\",\n    \"teamDescription\": \"1.5\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 15,\n    \"teamName\": \"MxTeamteamexponent\",\n    \"teamDescription\": \"100.0\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 16,\n    \"teamName\": \"MxTeamteamnumeric_string\",\n    \"teamDescription\": \"7\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 17,\n    \"teamName\": \"MxTeamteamempty_string\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 18,\n    \"teamName\": \"MxTeamteamblank_string\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 19,\n    \"teamName\": \"MxTeamteamword\",\n    \"teamDescription\": \"word\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 20,\n    \"teamName\": \"MxTeamteamempty_object\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 21,\n    \"teamName\": \"MxTeamteamobject\",\n    \"forumLink\": \"https://example.com/forum\"\n  },\n  {\n    \"id\": 22,\n    \"teamName\": \"MxTeamforunull\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 23,\n    \"teamName\": \"MxTeamforuempty_string\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 24,\n    \"teamName\": \"MxTeamforublank_string\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 25,\n    \"teamName\": \"MxTeamforuempty_object\",\n    \"teamDescription\": \"d\"\n  },\n  {\n    \"id\": 26,\n    \"teamName\": \"MxTeamforuobject\",\n    \"teamDescription\": \"d\"\n  }\n]",
+    "headers": {
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "access-control-allow-origin": "*",
+     "cache-control": "no-transform, max-age=1429189",
+     "connection": "close",
+     "content-length": "3000",
+     "content-type": "application/json",
+     "date": "Sun, 15 Mar 2026 11:00:10 GMT",
+     "etag": "\"801342048\"",
+     "x-total-count": "26"
+    },
+    "status": 200
+   }
+  }
+ ],
+ "probe": "Every field of the team create body given each JSON type in turn; then the team collection read back."
+}

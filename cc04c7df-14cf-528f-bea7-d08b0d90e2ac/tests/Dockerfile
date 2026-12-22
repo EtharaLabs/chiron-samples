@@ -51,15 +51,17 @@ FROM public.ecr.aws/d4u1d3p6/chiron@sha256:33b1257b1c9437b84aa2f9779f581d688a58b
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG SOURCE_DATE_EPOCH
 USER 0:0
-COPY test.sh /tests/test.sh
-# Private tests become grader-only (uid 2002): the submission uid 2000 can read none of them.
+COPY *.sh /tests/
+# Private tests become grader-only (uid 2002): the submission uid 2000 can read none of them. Every
+# *.sh stays executable for its owner 2002, the user the verifier runs as: a trial runner may rename
+# test.sh or add scripts beside it.
 RUN --mount=type=bind,target=/ctx \
     cp -R /ctx/. /tests/ \
  && rm -rf /tests/.build \
  && chown -R 2002:2002 /tests \
  && find /tests -type d -exec chmod 0700 {} + \
  && find /tests -type f -exec chmod 0600 {} + \
- && chmod 0700 /tests/test.sh /tests/combine.sh \
+ && find /tests -maxdepth 1 -type f -name '*.sh' -exec chmod 0700 {} + \
  && find /tests -exec touch --no-dereference --date="@${SOURCE_DATE_EPOCH}" {} +
 USER 2002:2002
 

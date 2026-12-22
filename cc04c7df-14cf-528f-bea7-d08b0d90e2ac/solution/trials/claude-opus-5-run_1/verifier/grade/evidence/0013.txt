@@ -1,0 +1,33 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/StatsScheduler.java (added against State A) ===
+@@ lines 39-48 of 181
+39 +| import me.zodac.folding.svc.tc.user.UserStatsParser;
+40 +| import org.apache.logging.log4j.LogManager;
+41 +| import org.apache.logging.log4j.Logger;
+42 +| import org.springframework.context.annotation.Lazy;
+43 +| import org.springframework.scheduling.annotation.SchedulingConfigurer;
+44 +| import org.springframework.scheduling.config.ScheduledTaskRegistrar;
+45 +| import org.springframework.stereotype.Component;
+46 +| 
+47 +| /**
+48 +|  * Component which schedules the <code>Team Competition</code> stats retrieval for the system. By default, the
+@@ lines 58-77 of 181
+58 +|  *     <li>{@code STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH}</li>
+59 +|  *     <li>{@code STATS_PARSING_SCHEDULE_LAST_DAY_OF_MONTH}</li>
+60 +|  * </ul>
+61 +|  *
+62 +|  * <b>NOTE:</b> The {@link EndOfMonthScheduler} schedule cannot be modified, so you should be careful not to
+63 +|  * have the {@link StatsScheduler} conflict with the reset time.
+64 +|  */
+65 +| @Component
+66 +| public class StatsScheduler implements SchedulingConfigurer {
+67 +| 
+68 +|     private static final Logger LOGGER = LogManager.getLogger();
+69 +|     private static final boolean IS_STATS_SCHEDULED_PARSING_ENABLED =
+70 +|         parseBoolean(EnvironmentVariableUtils.getOrDefault("ENABLE_STATS_SCHEDULED_PARSING", "false"));
+71 +| 
+72 +|     // Default is to run every hour at 55 minutes past the hour
+73 +|     private static final String STATS_PARSING_SCHEDULE_HOUR = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_HOUR", "*");
+74 +|     private static final String STATS_PARSING_SCHEDULE_MINUTE = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_MINUTE", "55");
+75 +|     private static final String STATS_PARSING_SCHEDULE_SECOND = EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_SECOND", "0");
+76 +|     private static final String STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH =
+77 +|         EnvironmentVariableUtils.getOrDefault("STATS_PARSING_SCHEDULE_FIRST_DAY_OF_MONTH", "3");

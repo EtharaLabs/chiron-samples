@@ -96,7 +96,7 @@ PROJECTIONS = {"schema-shape": schema_shape, "export-status": export_status, "ex
 
 def export_progress_reads(case: dict) -> dict:
     """Step index -> 'status' | 'download' | 'tasks' for the reads the worker's progress can change."""
-    if case.get("kind") == "settings":
+    if case.get("kind") in ("settings", "model"):
         return {}
     jobs: set = set()
     started = False
@@ -119,7 +119,7 @@ def export_progress_reads(case: dict) -> dict:
 
 def projection_for(case: dict, idx: str) -> str | None:
     """The projection the statement applies to one step, or None for a full comparison."""
-    if case.get("kind") == "settings":
+    if case.get("kind") in ("settings", "model"):
         return None
     kind = export_progress_reads(case).get(str(idx))
     if kind == "status":

@@ -1,0 +1,689 @@
+##### src/pydatalab/config.py
+     1	import hashlib
+     2	import json
+     3	import logging
+     4	import os
+     5	import platform
+     6	from pathlib import Path
+     7	from typing import Any
+     8	
+     9	from pydantic import (
+    10	    AnyUrl,
+    11	    BaseModel,
+    12	    BaseSettings,
+    13	    Field,
+    14	    ValidationError,
+    15	    root_validator,
+    16	    validator,
+    17	)
+    18	
+    19	from pydatalab.models import Person
+    20	from pydatalab.models.utils import RandomAlphabeticalRefcodeFactory, RefCodeFactory
+    21	
+    22	__all__ = ("CONFIG", "ServerConfig", "DeploymentMetadata", "RemoteFilesystem")
+    23	
+    24	config_logger = logging.getLogger("pydatalab.config")
+    25	
+    26	
+    27	def config_file_settings(settings: BaseSettings) -> dict[str, Any]:
+    28	    """Returns a dictionary of server settings loaded from the default or specified
+    29	    JSON config file location (via the env var `PYDATALAB_CONFIG_FILE`).
+    30	
+    31	    """
+    32	    config_file = Path(os.getenv("PYDATALAB_CONFIG_FILE", "/app/config.json"))
+    33	
+    34	    res = {}
+    35	    if config_file.is_file():
+    36	        config_logger.debug("Loading from config file at %s", config_file)
+    37	        config_file_content = config_file.read_text(encoding=settings.__config__.env_file_encoding)
+    38	
+    39	        try:
+    40	            res = json.loads(config_file_content)
+    41	        except json.JSONDecodeError as json_exc:
+    42	            raise RuntimeError(f"Unable to read JSON config file {config_file}") from json_exc
+    43	
+    44	    else:
+    45	        config_logger.debug("Unable to load from config file at %s", config_file)
+    46	        res = {}
+    47	
+    48	    return res
+    49	
+    50	
+    51	class DeploymentMetadata(BaseModel):
+    52	    """A model for specifying metadata about a datalab deployment."""
+    53	
+    54	    maintainer: Person | None
+    55	    issue_tracker: AnyUrl | None = Field("https://github.com/datalab-org/datalab/issues")
+    56	    homepage: AnyUrl | None
+    57	    source_repository: AnyUrl | None = Field("https://github.com/datalab-org/datalab")
+    58	
+    59	    @validator("maintainer")
+    60	    def strip_fields_from_person(cls, v):
+    61	        if not v.contact_email:
+    62	            raise ValueError("Must provide contact email for maintainer.")
+    63	
+    64	        return Person(contact_email=v.contact_email, display_name=v.display_name)
+    65	
+    66	    class Config:
+    67	        extra = "allow"
+    68	
+    69	
+    70	class BackupStrategy(BaseModel):
+    71	    """This model describes the config of a particular backup strategy."""
+    72	
+    73	    active: bool | None = Field(
+    74	        True,
+    75	        description="Whether this backup strategy is active; i.e., whether it is actually used. All strategies will be disabled in testing scenarios.",
+    76	    )
+    77	    hostname: str | None = Field(
+    78	        description="The hostname of the SSH-accessible server on which to store the backup (`None` indicates local backups)."
+    79	    )
+    80	    location: Path = Field(
+    81	        description="The location under which to store the backups on the host. Each backup will be date-stamped and stored in a subdirectory of this location."
+    82	    )
+    83	    retention: int | None = Field(
+    84	        None,
+    85	        description="How many copies of this backup type to keep. For example, if the backup runs daily, this number indicates how many previous days worth of backup to keep. If the backup size ever decreases between days, the largest backup will always be kept.",
+    86	    )
+    87	    frequency: str | None = Field(
+    88	        None,
+    89	        description="The frequency of the backup, described in the crontab syntax.",
+    90	        pattern=r"^(?:\*|\d+(?:-\d+)?)(?:\/\d+)?(?:,\d+(?:-\d+)?(?:\/\d+)?)*$",
+    91	    )
+    92	    notification_email_address: str | None = Field(
+    93	        None, description="An email address to send backup notifications to."
+    94	    )
+    95	    notify_on_success: bool = Field(
+    96	        True,
+    97	        description="Whether to send a notification email on successful backup, or just for failures/warnings.",
+    98	    )
+    99	
+   100	
+   101	class RemoteFilesystem(BaseModel):
+   102	    """Configuration for specifying a single remote filesystem
+   103	    accessible from the server.
+   104	    """
+   105	
+   106	    name: str = Field(description="The name of the filesystem to use in the UI.")
+   107	    hostname: str | None = Field(
+   108	        None,
+   109	        description="The hostname for the filesystem. `None` indicates the filesystem is already mounted locally.",
+   110	    )
+   111	    path: Path = Field(description="The path to the base of the filesystem to include.")
+   112	
+   113	
+   114	class SMTPSettings(BaseModel):
+   115	    """Configuration for specifying SMTP settings for sending emails."""
+   116	
+   117	    MAIL_SERVER: str = Field("127.0.0.1", description="The SMTP server to use for sending emails.")
+   118	    MAIL_PORT: int = Field(587, description="The port to use for the SMTP server.")
+   119	    MAIL_USERNAME: str = Field(
+   120	        "",
+   121	        description="The username to use for the SMTP server. Will use the externally provided `MAIL_PASSWORD` environment variable for authentication.",
+   122	    )
+   123	    MAIL_USE_TLS: bool = Field(True, description="Whether to use TLS for the SMTP connection.")
+   124	    MAIL_DEFAULT_SENDER: str = Field(
+   125	        "", description="The email address to use as the sender for emails."
+   126	    )
+   127	
+   128	
+   129	class ServerConfig(BaseSettings):
+   130	    """A model that provides settings for deploying the API."""
+   131	
+   132	    APP_URL: str | None = Field(
+   133	        None,
+   134	        description="The canonical URL for any UI associated with this instance; will be used for redirects on user login/registration.",
+   135	    )
+   136	
+   137	    ROOT_PATH: str = Field(
+   138	        "/",
+   139	        description="The root path of the application, e.g., `/api` if hosting from a subpath.",
+   140	    )
+   141	
+   142	    TESTING: bool = Field(
+   143	        False, description="Whether to run the server in testing mode, i.e., without user auth."
+   144	    )
+   145	
+   146	    SECRET_KEY: str = Field(
+   147	        None,
+   148	        description="The secret key to use for Flask. This value should be changed and/or loaded from an environment variable for production deployments.",
+   149	    )
+   150	
+   151	    MONGO_URI: str = Field(
+   152	        "mongodb://localhost:27017/datalabvue",
+   153	        description="The URI for the underlying MongoDB.",
+   154	    )
+   155	    SESSION_LIFETIME: int = Field(
+   156	        7 * 24,
+   157	        description="The lifetime of each authenticated session, in hours.",
+   158	    )
+   159	
+   160	    FILE_DIRECTORY: str | Path = Field(
+   161	        Path(__file__).parent.joinpath("../files").resolve(),
+   162	        description="The path under which to place stored files uploaded to the server.",
+   163	    )
+   164	
+   165	    LOG_FILE: str | Path | None = Field(
+   166	        None,
+   167	        description="The path to the log file to use for the server and all associated processes (e.g., invoke tasks)",
+   168	    )
+   169	
+   170	    DEBUG: bool = Field(True, description="Whether to enable debug-level logging in the server.")
+   171	
+   172	    IDENTIFIER_PREFIX: str = Field(
+   173	        None,
+   174	        description="The prefix to use for identifiers in this deployment, e.g., 'grey' in `grey:AAAAAA`",
+   175	    )
+   176	
+   177	    REFCODE_GENERATOR: type[RefCodeFactory] = Field(
+   178	        RandomAlphabeticalRefcodeFactory, description="The class to use to generate refcodes."
+   179	    )
+   180	
+   181	    REMOTE_FILESYSTEMS: list[RemoteFilesystem] = Field(
+   182	        [],
+   183	        description="A list of dictionaries describing remote filesystems to be accessible from the server.",
+   184	    )
+   185	
+   186	    REMOTE_CACHE_MAX_AGE: int = Field(
+   187	        60,
+   188	        description="The maximum age, in minutes, of the remote filesystem cache after which it should be invalidated.",
+   189	    )
+   190	
+   191	    REMOTE_CACHE_MIN_AGE: int = Field(
+   192	        1,
+   193	        description="The minimum age, in minutes, of the remote filesystem cache, below which the cache will not be invalidated if an update is manually requested.",
+   194	    )
+   195	
+   196	    BEHIND_REVERSE_PROXY: bool = Field(
+   197	        False,
+   198	        description="Whether the Flask app is being deployed behind a reverse proxy. If `True`, the reverse proxy middleware described in the [Flask docs](https://flask.palletsprojects.com/en/2.2.x/deploying/proxy_fix/) will be attached to the app.",
+   199	    )
+   200	
+   201	    USE_X_ACCEL_REDIRECT: bool = Field(
+   202	        False,
+   203	        description="Whether to offload large file/export downloads to the reverse proxy via the `X-Accel-Redirect` header rather than streaming them through a Flask worker. Requires an **nginx** proxy with a matching `internal` location; leave `False` for other proxies (Caddy, traefik) or when running without a proxy.",
+   204	    )
+   205	
+   206	    GITHUB_ORG_ALLOW_LIST: list[str] | None = Field(
+   207	        [],
+   208	        description="A list of GitHub organization IDs (available from `https://api.github.com/orgs/<org_name>`, and are immutable) or organisation names (which can change, so be warned), that the membership of which will be required to register a new datalab account. Setting the value to `None` will allow any GitHub user to register an account.",
+   209	    )
+   210	
+   211	    DEPLOYMENT_METADATA: DeploymentMetadata | None = Field(
+   212	        None, description="A dictionary containing metadata to serve at `/info`."
+   213	    )
+   214	
+   215	    EMAIL_AUTO_ACTIVATE_ACCOUNTS: bool = Field(
+   216	        False,
+   217	        description="Whether to automatically activate accounts created via email registration.",
+   218	    )
+   219	
+   220	    AUTO_ACTIVATE_ACCOUNTS: bool = Field(
+   221	        False,
+   222	        description="Whether to automatically activate accounts created via any registration method.",
+   223	    )
+   224	
+   225	    EMAIL_DOMAIN_ALLOW_LIST: list[str] | None = Field(
+   226	        [],
+   227	        description="A list of domains for which users will be able to register accounts if they have a matching verified email address, which still need to be verified by an admin. Setting the value to `None` will allow any email addresses at any domain to register *and activate* an account, otherwise the default `[]` will not allow any email addresses registration.",
+   228	    )
+   229	
+   230	    EMAIL_AUTH_SMTP_SETTINGS: SMTPSettings | None = Field(
+   231	        None,
+   232	        description="A dictionary containing SMTP settings for sending emails for account registration.",
+   233	    )
+   234	
+   235	    DISABLE_MAGIC_LINK_AUTH: bool = Field(
+   236	        False,
+   237	        description="Whether to disable magic-link email authentication while retaining SMTP-backed notification emails.",
+   238	    )
+   239	
+   240	    MAX_CONTENT_LENGTH: int = Field(
+   241	        10 * 1000**3,
+   242	        description=r"""Direct mapping to the equivalent Flask setting. In practice, limits the file size that can be uploaded.
+   243	Defaults to 10 GB to avoid filling the tmp directory of a server.
+   244	
+   245	Warning: this value will overwrite any other values passed to `FLASK_MAX_CONTENT_LENGTH` but is included here to clarify
+   246	its importance when deploying a datalab instance.""",
+   247	    )
+   248	
+   249	    MAX_BATCH_CREATE_SIZE: int = Field(
+   250	        10_000,
+   251	        description="Maximum number of items that can be created in a single batch operation.",
+   252	    )
+   253	
+   254	    ASYNC_BLOCK_TYPES: list[str] = Field(
+   255	        [],
+   256	        description="A list of block type slugs (e.g. ['cycle', 'xrd']) that should be processed asynchronously via the task queue. Defaults to no blocks.",
+   257	    )
+   258	
+   259	    BACKUP_STRATEGIES: dict[str, BackupStrategy] | None = Field(
+   260	        {
+   261	            "daily-snapshots": BackupStrategy(
+   262	                hostname=None,
+   263	                location="/tmp/datalab-backups/daily-snapshots/",  # noqa: S108
+   264	                frequency="5 4 * * *",  # 4:05 every day
+   265	                retention=7,
+   266	            ),
+   267	            "weekly-snapshots": BackupStrategy(
+   268	                hostname=None,
+   269	                location="/tmp/datalab-backups/weekly-snapshots/",  # noqa: S108
+   270	                frequency="5 3 * * 1",  # 03:05 every Monday
+   271	                retention=5,
+   272	            ),
+   273	            "quarterly-snapshots": BackupStrategy(
+   274	                hostname=None,
+   275	                location="/tmp/datalab-backups/quarterly-snapshots/",  # noqa: S108
+   276	                frequency="5 2 1 1,4,7,10 *",  # first of January, April, July, October at 02:05
+   277	                retention=4,
+   278	            ),
+   279	        },
+   280	        description="The desired backup configuration.",
+   281	    )
+   282	
+   283	    @root_validator
+   284	    def validate_cache_ages(cls, values):
+   285	        if values.get("REMOTE_CACHE_MIN_AGE") > values.get("REMOTE_CACHE_MAX_AGE"):
+   286	            raise RuntimeError(
+   287	                f"The maximum cache age must be greater than the minimum cache age: min {values.get('REMOTE_CACHE_MIN_AGE')=}, max {values.get('REMOTE_CACHE_MAX_AGE')=}"
+   288	            )
+   289	        return values
+   290	
+   291	    @validator("SECRET_KEY", pre=True, always=True)
+   292	    def validate_secret_key(cls, v, values):
+   293	        if v is None:
+   294	            if values.get("TESTING"):
+   295	                config_logger.error(
+   296	                    "`CONFIG.TESTING` is enabled - generating a deterministic secret key for testing purposes. This MUST be updated for production deployments."
+   297	                )
+   298	                return hashlib.sha512(
+   299	                    (platform.platform() + str(platform.python_build)).encode()
+   300	                ).hexdigest()
+   301	
+   302	        return v
+   303	
+   304	    @validator("ROOT_PATH")
+   305	    def validate_root_path(cls, v):
+   306	        if not v.startswith("/"):
+   307	            v = "/" + v
+   308	
+   309	        if not v.endswith("/"):
+   310	            v = v + "/"
+   311	
+   312	        return v
+   313	
+   314	    @validator("IDENTIFIER_PREFIX", pre=True, always=True)
+   315	    def validate_identifier_prefix(cls, v, values):
+   316	        """Make sure that the identifier prefix is set and is valid, raising clear error messages if not.
+   317	
+   318	        If in testing mode, then set the prefix to 'test' too.
+   319	        The app startup will test for this value and should also warn aggressively that this is unset.
+   320	
+   321	        """
+   322	        if values.get("TESTING") or v is None:
+   323	            return "test"
+   324	
+   325	        if len(v) > 12:
+   326	            raise RuntimeError(
+   327	                "Identifier prefix must be less than 12 characters long, received {v=}"
+   328	            )
+   329	
+   330	        # test a trial refcode
+   331	        from pydatalab.models.utils import Refcode
+   332	
+   333	        try:
+   334	            Refcode(f"{v}:AAAAAA")
+   335	        except ValidationError as exc:
+   336	            raise RuntimeError(
+   337	                f"Invalid identifier prefix: {v}. Validation with refcode `AAAAAA` returned error: {exc}"
+   338	            )
+   339	
+   340	        return v
+   341	
+   342	    @root_validator
+   343	    def deactivate_backup_strategies_during_testing(cls, values):
+   344	        if values.get("TESTING"):
+   345	            for name in values.get("BACKUP_STRATEGIES", {}):
+   346	                values["BACKUP_STRATEGIES"][name].active = False
+   347	
+   348	        return values
+   349	
+   350	    @validator("LOG_FILE")
+   351	    def make_missing_log_directory(cls, v):
+   352	        """Make sure that the log directory exists and is writable."""
+   353	        if v is None:
+   354	            return v
+   355	        try:
+   356	            v = Path(v)
+   357	            v.parent.mkdir(exist_ok=True, parents=True)
+   358	            v.touch(exist_ok=True)
+   359	        except Exception as exc:
+   360	            raise RuntimeError(f"Unable to create log file at {v}") from exc
+   361	        return v
+   362	
+   363	    class Config:
+   364	        env_prefix = "pydatalab_"
+   365	        extra = "allow"
+   366	        env_file = ".env"
+   367	        env_file_encoding = "utf-8"
+   368	        validate_assignment = True
+   369	
+   370	        @classmethod
+   371	        def customise_sources(
+   372	            cls,
+   373	            init_settings,
+   374	            env_settings,
+   375	            file_secret_settings,
+   376	        ):
+   377	            return (init_settings, env_settings, config_file_settings, file_secret_settings)
+   378	
+   379	    def update(self, mapping):
+   380	        for key in mapping:
+   381	            setattr(self, key.upper(), mapping[key])
+   382	
+   383	
+   384	CONFIG: ServerConfig = ServerConfig()
+   385	"""The global server configuration object.
+   386	This is a singleton instance of the `ServerConfig` model.
+   387	"""
+##### src/pydatalab/errors.py
+     1	from collections.abc import Callable, Iterable
+     2	from typing import Any
+     3	
+     4	from flask import Response, jsonify
+     5	from pydantic import ValidationError
+     6	from werkzeug.exceptions import Forbidden, HTTPException, RequestEntityTooLarge
+     7	
+     8	from pydatalab.logger import LOGGER
+     9	
+    10	
+    11	class UserRegistrationForbidden(Forbidden):
+    12	    """Raised when a user tries to register via OAuth without the appropriate
+    13	    properties/credentials, e.g., public membership of a GitHub organization
+    14	    that is on the allow list.
+    15	    """
+    16	
+    17	    description: str = """<html><head></head>
+    18	    <body>
+    19	    <h1>403 Forbidden</h1>
+    20	
+    21	<h2>Unable to create account</h2>
+    22	
+    23	<p>No user data will be stored as a result of this interaction, but you may wish to clear your cookies for this site.</p>
+    24	
+    25	<p>
+    26	The OAuth identity used for registration is not on the allow list.
+    27	If you believe this to be an error, please first verify with the deployment manager
+    28	that you are allowed to make an account.
+    29	</p>
+    30	
+    31	<p>If this was not an error, you may wish to revoke any permissions given to the datalab OAuth application.</p>
+    32	</body>
+    33	</html>
+    34	"""
+    35	
+    36	
+    37	def handle_http_exception(exc: HTTPException) -> tuple[Response, int]:
+    38	    """Return a specific error message and status code if the exception stores them."""
+    39	    response = {
+    40	        "title": exc.__class__.__name__,
+    41	        "message": exc.description,
+    42	        "status": "error",
+    43	    }
+    44	    status_code = exc.code if exc.code else 400
+    45	
+    46	    return jsonify(response), status_code
+    47	
+    48	
+    49	def render_unauthorised_user_template(exc: UserRegistrationForbidden) -> tuple[Response, int]:
+    50	    """Return a rich HTML page on user account creation failure."""
+    51	    return Response(response=exc.description), exc.code
+    52	
+    53	
+    54	def handle_large_file_exception(exc: RequestEntityTooLarge) -> tuple[Response, int]:
+    55	    """Return a JSON response with a specific error message about file size."""
+    56	    from pydatalab.config import CONFIG
+    57	
+    58	    response = {
+    59	        "title": exc.__class__.__name__,
+    60	        "status": "error",
+    61	        "message": f"""Uploaded file is too large.
+    62	The maximum file size is {CONFIG.MAX_CONTENT_LENGTH / 1024**3:.2f} GB.
+    63	Contact your datalab administrator if you need to upload larger files.""",
+    64	    }
+    65	    return jsonify(response), 413
+    66	
+    67	
+    68	def handle_pydantic_validation_error(exc: ValidationError) -> tuple[Response, int]:
+    69	    """Handle pydantic validation errors separately from other exceptions.
+    70	    These always come from malformed data, so should not necessarily trigger the
+    71	    Flask debugger.
+    72	    """
+    73	    response = {
+    74	        "title": exc.__class__.__name__,
+    75	        "message": str(exc.args[:]) if exc.args else "",
+    76	        "status": "error",
+    77	    }
+    78	    return jsonify(response), 500
+    79	
+    80	
+    81	def handle_generic_exception(exc: Exception) -> tuple[Response, int]:
+    82	    """Return a specific error message and status code if the exception stores them."""
+    83	
+    84	    LOGGER.exception("An unhandled exception occurred: %s", exc)
+    85	
+    86	    response = {
+    87	        "title": "Internal Server Error",
+    88	        "message": exc.__class__.__name__ + " " + str(exc.args) if exc.args else "",
+    89	        "status": "error",
+    90	    }
+    91	    return jsonify(response), 500
+    92	
+    93	
+    94	ERROR_HANDLERS: Iterable[tuple[Any, Callable[[Any], tuple[Response, int]]]] = [
+    95	    (UserRegistrationForbidden, render_unauthorised_user_template),
+    96	    (RequestEntityTooLarge, handle_large_file_exception),
+    97	    (HTTPException, handle_http_exception),
+    98	    (Exception, handle_generic_exception),
+    99	]
+##### src/pydatalab/feature_flags.py
+     1	import math
+     2	import os
+     3	from collections import Counter
+     4	
+     5	from pydantic import BaseModel
+     6	
+     7	from pydatalab.config import CONFIG
+     8	from pydatalab.logger import LOGGER
+     9	
+    10	__all__ = ("FEATURE_FLAGS", "check_feature_flags", "FeatureFlags")
+    11	
+    12	
+    13	class AuthMechanisms(BaseModel):
+    14	    github: bool = False
+    15	    orcid: bool = False
+    16	    email: bool = False
+    17	    google: bool = False
+    18	    microsoft: bool = False
+    19	
+    20	
+    21	class AIIntegrations(BaseModel):
+    22	    openai: bool = False
+    23	    anthropic: bool = False
+    24	
+    25	
+    26	class FeatureFlags(BaseModel):
+    27	    auth_mechanisms: AuthMechanisms = AuthMechanisms()
+    28	    ai_integrations: AIIntegrations = AIIntegrations()
+    29	    email_notifications: bool = False
+    30	
+    31	
+    32	FEATURE_FLAGS: FeatureFlags = FeatureFlags()
+    33	"""The global feature flags object.
+    34	
+    35	This is a singleton of `FeatureFlags` that can be used to see
+    36	the enabled features of the app at a higher-level to the
+    37	configuration (e.g., includes runtime environment checks).
+    38	"""
+    39	
+    40	
+    41	def _check_key_strength(s: str, min_entropy: float = 3.8) -> None:
+    42	    (
+    43	        """Compute the Shannon entropy of a string and raise a `RuntimeError` if it is below a threshold.""",
+    44	    )
+    45	
+    46	    def shannon_entropy(s: str) -> float:
+    47	        return sum(-math.log2(c / len(s)) * (c / len(s)) for c in Counter(s).values())
+    48	
+    49	    if shannon_entropy(s) < min_entropy:
+    50	        raise RuntimeError(
+    51	            f"`SECRET_KEY` does not have enough Shannon entropy ({shannon_entropy(s)} vs {min_entropy}), please set `CONFIG.SECRET_KEY` or the `PYDATALAB_SECRET_KEY` environment variable to a more secure value."
+    52	        )
+    53	
+    54	
+    55	def check_feature_flags(app):
+    56	    """Loop over various secrets and settings and populate the logs if
+    57	    missing or invalid, as well as setting the global `FEATURE_FLAGS`
+    58	    object reported by the API for use in UIs.
+    59	
+    60	    """
+    61	
+    62	    if CONFIG.EMAIL_AUTH_SMTP_SETTINGS is None:
+    63	        LOGGER.warning(
+    64	            "No email auth SMTP settings provided, email registration will not be enabled."
+    65	        )
+    66	    else:
+    67	        FEATURE_FLAGS.email_notifications = True
+    68	        if app.config["MAIL_SERVER"] and not app.config.get("MAIL_PASSWORD"):
+    69	            LOGGER.critical(
+    70	                "CONFIG.EMAIL_AUTH_SMTP_SETTINGS.MAIL_SERVER was set to '%s' but no `MAIL_PASSWORD` was provided. "
+    71	                "This can be passed in a `.env` file (as `MAIL_PASSWORD`) or as an environment variable.",
+    72	                app.config["MAIL_SERVER"],
+    73	            )
+    74	            FEATURE_FLAGS.email_notifications = False
+    75	        if not app.config["MAIL_DEFAULT_SENDER"]:
+    76	            LOGGER.critical(
+    77	                "CONFIG.EMAIL_AUTH_SMTP_SETTINGS.MAIL_DEFAULT_SENDER is not set in the config. "
+    78	                "Email authentication may not work correctly."
+    79	                "This can be set in the config above or equivalently via `MAIL_DEFAULT_SENDER` in a `.env` file, "
+    80	                "or as an environment variable."
+    81	            )
+    82	            FEATURE_FLAGS.email_notifications = False
+    83	
+    84	        if CONFIG.DISABLE_MAGIC_LINK_AUTH:
+    85	            FEATURE_FLAGS.auth_mechanisms.email = False
+    86	            LOGGER.warning(
+    87	                "`CONFIG.DISABLE_MAGIC_LINK_AUTH` is set; email magic-link authentication will not be enabled."
+    88	            )
+    89	        elif (
+    90	            CONFIG.EMAIL_DOMAIN_ALLOW_LIST is None or CONFIG.EMAIL_DOMAIN_ALLOW_LIST
+    91	        ) and FEATURE_FLAGS.email_notifications:
+    92	            FEATURE_FLAGS.auth_mechanisms.email = True
+    93	        else:
+    94	            LOGGER.warning(
+    95	                "`CONFIG.EMAIL_DOMAIN_ALLOW_LIST` is unset or empty; email registration will not be enabled."
+    96	            )
+    97	
+    98	    if CONFIG.IDENTIFIER_PREFIX == "test":
+    99	        LOGGER.critical(
+   100	            "You should configure an identifier prefix for this deployment. "
+   101	            "You should attempt to make it unique to your deployment or group. "
+   102	            "In the future these will be optionally globally validated versus all deployments for uniqueness. "
+   103	            "For now the value of %s will be used.",
+   104	            CONFIG.IDENTIFIER_PREFIX,
+   105	        )
+   106	
+   107	    if not CONFIG.TESTING:
+   108	        if not CONFIG.SECRET_KEY:
+   109	            raise RuntimeError(
+   110	                "No secret key provided, please set `CONFIG.SECRET_KEY` or the `PYDATALAB_SECRET_KEY` environment variable."
+   111	            )
+   112	
+   113	        if os.environ.get("PYDATALAB_ALLOW_INSECURE_SECRET_KEY") == "1":
+   114	            LOGGER.critical(
+   115	                "Insecure secret key allowed via `PYDATALAB_ALLOW_INSECURE_SECRET_KEY`, this MUST NOT be used in production."
+   116	            )
+   117	            return
+   118	
+   119	        _check_key_strength(CONFIG.SECRET_KEY)
+   120	
+   121	    def _check_secret_and_warn(secret: str, error: str, environ: bool = False) -> bool:
+   122	        """Checks if a secret has been set, and if so, return True.
+   123	
+   124	        Otherwise, warn and return False.
+   125	
+   126	        Parameters:
+   127	            secret: The secret to check.
+   128	            error: The error message to log if the secret is missing.
+   129	            environ: Whether the secret should also be checked as an environment variable.
+   130	        """
+   131	        if not app.config.get(secret):
+   132	            LOGGER.warning("%s: please set `%s`", error, secret)
+   133	            return False
+   134	        if environ and not os.environ.get(secret):
+   135	            LOGGER.warning("%s: please set as an environment variable too `%s`", error, secret)
+   136	            return False
+   137	
+   138	        return True
+   139	
+   140	    if _check_secret_and_warn(
+   141	        "GITHUB_OAUTH_CLIENT_ID",
+   142	        "No GitHub OAuth client ID provided, GitHub login will not work",
+   143	    ) and _check_secret_and_warn(
+   144	        "GITHUB_OAUTH_CLIENT_SECRET",
+   145	        "No GitHub OAuth client secret provided, GitHub login will not work",
+   146	    ):
+   147	        FEATURE_FLAGS.auth_mechanisms.github = True
+   148	    if _check_secret_and_warn(
+   149	        "ORCID_OAUTH_CLIENT_SECRET",
+   150	        "No ORCID OAuth client secret provided, ORCID login will not work",
+   151	    ) and _check_secret_and_warn(
+   152	        "ORCID_OAUTH_CLIENT_ID", "No ORCID OAuth client ID provided, ORCID login will not work"
+   153	    ):
+   154	        FEATURE_FLAGS.auth_mechanisms.orcid = True
+   155	    if _check_secret_and_warn(
+   156	        "OPENAI_API_KEY",
+   157	        "No OpenAI API key provided, OpenAI-based ChatBlock will not work",
+   158	        environ=True,
+   159	    ):
+   160	        FEATURE_FLAGS.ai_integrations.openai = True
+   161	    if _check_secret_and_warn(
+   162	        "ANTHROPIC_API_KEY",
+   163	        "No Anthropic API key provided, Claude-based ChatBlock will not work",
+   164	        environ=True,
+   165	    ):
+   166	        FEATURE_FLAGS.ai_integrations.anthropic = True
+   167	    if _check_secret_and_warn(
+   168	        "GOOGLE_OAUTH_CLIENT_ID",
+   169	        "No Google OAuth client ID provided, Google login will not work",
+   170	    ) and _check_secret_and_warn(
+   171	        "GOOGLE_OAUTH_CLIENT_SECRET",
+   172	        "No Google OAuth client secret provided, Google login will not work",
+   173	    ):
+   174	        FEATURE_FLAGS.auth_mechanisms.google = True
+   175	
+   176	    if _check_secret_and_warn(
+   177	        "MICROSOFT_OAUTH_CLIENT_ID",
+   178	        "No Microsoft OAuth client ID provided, Microsoft login will not work",
+   179	    ) and _check_secret_and_warn(
+   180	        "MICROSOFT_OAUTH_CLIENT_SECRET",
+   181	        "No Microsoft OAuth client secret provided, Microsoft login will not work",
+   182	    ):
+   183	        FEATURE_FLAGS.auth_mechanisms.microsoft = True
+   184	    if CONFIG.DEBUG:
+   185	        LOGGER.warning("Running with debug logs enabled")
+   186	
+   187	    if CONFIG.TESTING:
+   188	        LOGGER.critical(
+   189	            "Running in testing mode, with no authentication required; this is not recommended for production use: set `CONFIG.TESTING`"
+   190	        )
+   191	
+   192	    if not CONFIG.DEPLOYMENT_METADATA:
+   193	        LOGGER.warning(
+   194	            "No deployment metadata provided, please set `CONFIG.DEPLOYMENT_METADATA` to allow the UI to provide helpful information to users"
+   195	        )
+   196	
+   197	    if not CONFIG.APP_URL:
+   198	        LOGGER.warning(
+   199	            "Canonical URL for deployment is not set, please set `CONFIG.APP_URL` otherwise some features (redirects, email notifications) may not work correctly."
+   200	        )

@@ -1,0 +1,32 @@
+#!/bin/bash
+# oracle-serve [--seed] [PORT]
+#
+# Run the original Flask microblog-api, from the read-only copy in
+# /opt/oracle/app, on 127.0.0.1:PORT (default 5000). Every start gets a fresh
+# SQLite database created from the original models; its URL is printed first.
+# With --seed the demo data of oracle-seed is added before the server starts.
+# The variables the original reads from the environment (SECRET_KEY,
+# REFRESH_TOKEN_IN_BODY, ACCESS_TOKEN_MINUTES, MAIL_SERVER, USE_CORS, ...)
+# are passed through; DATABASE_URL is always the fresh database.
+set -euo pipefail
+seed=no
+if [ "${1:-}" = "--seed" ]; then
+    seed=yes
+    shift
+fi
+port=${1:-5000}
+case $port in
+    '' | *[!0-9]*) echo "usage: oracle-serve [--seed] [PORT]" >&2; exit 2 ;;
+esac
+dir=$(mktemp -d "${TMPDIR:-/tmp}/oracle.XXXXXX")
+export DATABASE_URL="sqlite:///$dir/microblog.sqlite"
+export ORACLE_APP=/opt/oracle/app PYTHONDONTWRITEBYTECODE=1
+python=/opt/oracle/venv/bin/python
+"$python" /opt/oracle/bin/oracle_tool.py create-db
+if [ "$seed" = yes ]; then
+    "$python" /opt/oracle/bin/oracle_tool.py seed
+fi
+echo "oracle-serve: database $DATABASE_URL" >&2
+cd /opt/oracle/app
+exec "$python" -m gunicorn --bind "127.0.0.1:$port" --workers 1 \
+    --threads 4 --access-logfile - microblog:app

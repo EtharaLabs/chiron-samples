@@ -15,25 +15,29 @@ CENTRAL=https://repo1.maven.org/maven2
 ATTEMPTS=10
 
 one() { # url sha256 dest
-  local url="$1" sha="$2" dest="$3" n=0 delay=2 rc code
+  local url="$1" sha="$2" dest="$3" n=0 delay=2 rc code source
   mkdir -p "$(dirname "$dest")"
   while :; do
     n=$((n + 1)); rc=0
+    source="$url"
+    if [[ $n == 2 && $url == https://snapshot.ubuntu.com/ubuntu/*/pool/*.deb ]]; then
+      source="https://launchpad.net/ubuntu/+archive/primary/+files/${url##*/}"
+    fi
     code=$(curl -sS -L --proto '=https' --proto-redir '=https' --connect-timeout 20 \
-      --speed-limit 1024 --speed-time 60 --max-time 1800 -o "$dest.part" -w '%{http_code}' "$url") || rc=$?
+      --speed-limit 1024 --speed-time 60 --max-time 1800 -o "$dest.part" -w '%{http_code}' "$source") || rc=$?
     if [ "$rc" -eq 0 ] && [ "$code" = 200 ]; then
       if [ "$(sha256sum "$dest.part" | cut -d' ' -f1)" = "$sha" ]; then
         mv "$dest.part" "$dest"; return 0
       fi
-      echo "fetch: sha256 mismatch on $url (attempt $n)" >&2
+      echo "fetch: sha256 mismatch on $source (attempt $n)" >&2
     else
       case "$code" in
         000 | 408 | 425 | 429 | 5??) ;;
-        *) if [ "$rc" -eq 0 ] || [ "$rc" -eq 22 ]; then
-             echo "fetch: permanent HTTP $code on $url" >&2; rm -f "$dest.part"; return 1
+         *) if [[ $source == "$url" ]] && { [ "$rc" -eq 0 ] || [ "$rc" -eq 22 ]; }; then
+              echo "fetch: permanent HTTP $code on $source" >&2; rm -f "$dest.part"; return 1
            fi ;;
       esac
-      echo "fetch: transient failure (curl $rc, HTTP $code) on $url (attempt $n)" >&2
+      echo "fetch: retryable failure (curl $rc, HTTP $code) on $source (attempt $n)" >&2
     fi
     rm -f "$dest.part"
     if [ "$n" -ge "$ATTEMPTS" ]; then echo "fetch: giving up on $url" >&2; return 1; fi

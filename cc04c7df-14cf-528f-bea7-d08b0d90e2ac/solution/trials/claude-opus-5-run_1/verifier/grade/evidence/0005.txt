@@ -1,0 +1,58 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/TeamCompetitionStatsController.java (added against State A) ===
+@@ lines 35-43 of 315
+35 +| import java.util.Map;
+36 +| import java.util.Optional;
+37 +| import javax.servlet.http.HttpServletRequest;
+38 +| import me.zodac.folding.api.state.ReadRequired;
+39 +| import me.zodac.folding.api.state.SystemState;
+40 +| import me.zodac.folding.api.state.WriteRequired;
+41 +| import me.zodac.folding.api.tc.Category;
+42 +| import me.zodac.folding.api.tc.Hardware;
+43 +| import me.zodac.folding.api.tc.User;
+@@ lines 73-88 of 315
+73 +| 
+74 +| /**
+75 +|  * REST endpoint for <code>Team Competition</code> stats.
+76 +|  *
+77 +|  * @see me.zodac.folding.client.java.request.TeamCompetitionStatsRequestSender
+78 +|  * @see me.zodac.folding.client.java.response.TeamCompetitionStatsResponseParser
+79 +|  */
+80 +| @RestController
+81 +| @RequestMapping("/stats")
+82 +| public class TeamCompetitionStatsController {
+83 +| 
+84 +|     private static final Logger LOGGER = LogManager.getLogger();
+85 +| 
+86 +|     private final FoldingStatsCore foldingStatsCore;
+87 +|     private final LeaderboardStatsGenerator leaderboardStatsGenerator;
+88 +|     private final StatsScheduler statsScheduler;
+@@ lines 97-105 of 315
+97 +|      * @param statsScheduler the {@link StatsScheduler}
+98 +|      * @param userStatsParser the {@link UserStatsParser}
+99 +|      * @param userStatsResetter the {@link UserStatsResetter}
+100 +|      */
+101 +|     @Autowired
+102 +|     public TeamCompetitionStatsController(final FoldingStatsCore foldingStatsCore,
+103 +|                                           final LeaderboardStatsGenerator leaderboardStatsGenerator,
+104 +|                                           final StatsScheduler statsScheduler,
+105 +|                                           final UserStatsParser userStatsParser,
+@@ lines 142-150 of 315
+142 +|     @ReadRequired
+143 +|     @PermitAll
+144 +|     public ResponseEntity<String> getTeamCompetitionStatsForUser(@PathVariable("userId") final String userId,
+145 +|                                                                  final HttpServletRequest request) {
+146 +|         LOGGER.debug("GET request received to show TC stats for user received at '{}'", request.getRequestURL());
+147 +| 
+148 +|         try {
+149 +|             final IdResult idResult = IntegerParser.parsePositive(userId);
+150 +|             if (idResult.isFailure()) {
+@@ lines 191-199 of 315
+191 +|     @RolesAllowed("admin")
+192 +|     public ResponseEntity<String> updateUserWithOffset(@PathVariable("userId") final String userId,
+193 +|                                                        @RequestBody(required = false) final OffsetTcStats offsetTcStats,
+194 +|                                                        final HttpServletRequest request) {
+195 +|         LOGGER.debug("PATCH request to update offset for user received at '{}': {}", request.getRequestURL(), offsetTcStats);
+196 +| 
+197 +|         if (offsetTcStats == null || offsetTcStats.isEmpty()) {
+198 +|             LOGGER.error("Payload is null");
+199 +|             return nullRequest();

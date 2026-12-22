@@ -24,7 +24,7 @@ sed 's|<interactiveMode>|<localRepository>/opt/m2/target</localRepository>\n  <i
   "$ctx/settings-offline.xml" > "$a/home/agent/.m2/settings.xml"
 chmod 0644 "$a/home/agent/.m2/settings.xml"
 
-# Declared starting repository (ADR 0441): closed .git set, and an index rebuilt without stat data so it reproduces
+# Declared starting repository: closed .git set, and an index rebuilt without stat data so it reproduces
 (
   export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null HOME=/nonexistent \
          GIT_AUTHOR_NAME=start GIT_AUTHOR_EMAIL=start@chiron.invalid GIT_AUTHOR_DATE="$sde +0000" \

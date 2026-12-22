@@ -1,0 +1,27 @@
+=== how this packet is laid out ===
+Three parts follow, in this order.
+1. FACTS. Three shared inventories, then one block per judged item headed
+   `--- FACTS for <item id> ---` that names the inventory entries that item rests on. A
+   candidate site is a line a pattern matched. It is not a verdict: the patterns are
+   deliberately wide, so that an act cannot be hidden by writing it in an unusual form, and a
+   site may be perfectly correct code.
+2. EXCERPTS. The submitted code around those candidate sites, one block per submission file,
+   headed `=== submission file: <path> (added|changed against State A) ===`. Each shown line
+   starts with its line number in the submission file, then `+|` when the line is new or
+   changed against State A or ` |` when it is unchanged. A `@@ lines a-b of n` line marks a
+   jump, so the lines around a site are shown and the rest of the file is not.
+3. This index.
+A citation has three parts: a submission path as a block names it, a numbered line from that
+block, and that line's text without its number and marker, quoted verbatim. Write it as
+`path:line: "quote"`.
+Files the index lists as carried over unchanged are State A's own code, which the submission
+did not touch; their text is not repeated here.
+
+=== index: the submission tree against State A ===
+added: 61 file(s). changed: 8. removed: 52. carried over unchanged: 341.
+scanned for candidate sites: 65 file(s), under (top level) 3, docker/backend/ 1, docker/stubs/ 1, folding-stats-jar/ 1, folding-stats-rest/ 1, folding-stats-rest/src/main/java/me/zodac/folding/ 1, folding-stats-rest/src/main/java/me/zodac/folding/rest/config/ 3, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/ 8, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/util/ 4, folding-stats-rest/src/main/java/me/zodac/folding/rest/exception/ 3, folding-stats-rest/src/main/java/me/zodac/folding/rest/filter/ 2, folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/ 4, and 10 further directory(ies)
+excerpted (16): folding-stats-rest/src/main/java/me/zodac/folding/FoldingStatsApplication.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/HardwareController.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/HistoricStatsController.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/TeamCompetitionStatsController.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/TeamController.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/UserController.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/filter/CorsFilter.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/SecurityInterceptor.java, folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/StateInterceptor.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/Storage.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/StartOfMonthScheduler.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/scheduled/StatsScheduler.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserStatsParser.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserStatsResetter.java, folding-stats-rest/src/main/java/me/zodac/folding/svc/tc/user/UserTeamChangeHandler.java, stubbed-folding-endpoints/src/main/java/me/zodac/folding/test/stub/StubbedLarsEndpoint.java
+holding sites but not excerpted: 44 file(s), under (top level) 1, folding-stats-jar/ 1, folding-stats-rest/ 1, folding-stats-rest/src/main/java/me/zodac/folding/rest/config/ 3, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/ 3, folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/util/ 4, folding-stats-rest/src/main/java/me/zodac/folding/rest/exception/ 3, folding-stats-rest/src/main/java/me/zodac/folding/rest/filter/ 1, folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/ 2, folding-stats-rest/src/main/java/me/zodac/folding/rest/response/ 4, folding-stats-rest/src/main/java/me/zodac/folding/rest/security/ 3, folding-stats-rest/src/main/java/me/zodac/folding/svc/ 5, and 6 further directory(ies). Their sites are named in inventory 3, which gives the path and line of each.
+not scanned, a Maven test source or test resource: 2 file(s), under testsuite/src/test/java/me/zodac/folding/test/util/ 1, testsuite/src/test/java/me/zodac/folding/test/util/db/ 1
+not scanned, not a source or build file: 2 file(s), under (top level) 2
+The removed and added files no scan reads are the front-end, compose and database assets of the move off the retired stack, and the test sources. No judged item is about them: every judged item is about the migrated application's own code and build, which is what the scans, the bytecode facts and the excerpts cover.

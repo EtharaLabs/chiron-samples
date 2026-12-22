@@ -1,0 +1,717 @@
+=========== rest/endpoint/DebugEndpoint.java
+
+package me.zodac.folding.rest.endpoint;
+
+import static me.zodac.folding.rest.response.Responses.ok;
+import static me.zodac.folding.rest.response.Responses.serverError;
+
+import javax.annotation.security.RolesAllowed;
+import javax.ejb.EJB;
+import javax.enterprise.context.RequestScoped;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import me.zodac.folding.ejb.api.FoldingStatsCore;
+import me.zodac.folding.ejb.tc.lars.LarsHardwareUpdater;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * REST endpoints for debugging.
+ *
+ * <p>
+ * <b>NOTE:</b> There are no client-libraries for these endpoints.
+ */
+@Path("/debug/")
+@RequestScoped
+public class DebugEndpoint {
+
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    @EJB
+    private FoldingStatsCore foldingStatsCore;
+
+    @EJB
+    private LarsHardwareUpdater larsHardwareUpdater;
+
+    /**
+     * {@link POST} request to print the contents of all caches to the system log.
+     *
+     * @return {@link Response.Status#OK}
+     * @see LarsHardwareUpdater
+     */
+    @POST
+    @RolesAllowed("admin")
+    @Path("/lars")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response startLarsUpdate() {
+        LOGGER.info("GET request received to manually update hardware from LARS DB");
+        try {
+            larsHardwareUpdater.retrieveHardwareAndPersist();
+            return ok();
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error updating hardware from LARS", e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link POST} request to print the contents of all caches to the system log.
+     *
+     * @return {@link Response.Status#OK}
+     * @see FoldingStatsCore#printCacheContents()
+     */
+    @POST
+    @RolesAllowed("admin")
+    @Path("/caches")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response printCaches() {
+        LOGGER.info("Printing cache contents");
+        foldingStatsCore.printCacheContents();
+        return ok();
+    }
+}
+=========== rest/endpoint/LoginEndpoint.java
+
+package me.zodac.folding.rest.endpoint;
+
+import static me.zodac.folding.rest.response.Responses.badRequest;
+import static me.zodac.folding.rest.response.Responses.forbidden;
+import static me.zodac.folding.rest.response.Responses.ok;
+import static me.zodac.folding.rest.response.Responses.serverError;
+import static me.zodac.folding.rest.response.Responses.unauthorized;
+
+import java.util.Map;
+import javax.annotation.security.PermitAll;
+import javax.ejb.EJB;
+import javax.enterprise.context.RequestScoped;
+import javax.ws.rs.Consumes;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import me.zodac.folding.api.UserAuthenticationResult;
+import me.zodac.folding.api.state.ReadRequired;
+import me.zodac.folding.api.util.EncodingUtils;
+import me.zodac.folding.ejb.api.FoldingStatsCore;
+import me.zodac.folding.rest.api.LoginCredentials;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * REST endpoints to log in as a system user.
+ *
+ * @see me.zodac.folding.client.java.request.LoginRequestSender
+ */
+@Path("/login/")
+@RequestScoped
+public class LoginEndpoint {
+
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    @EJB
+    private FoldingStatsCore foldingStatsCore;
+
+    /**
+     * {@link POST} request to log in as an admin system user.
+     *
+     * <p>
+     * The {@link Response} will be one of:
+     * <ul>
+     *     <li>{@link me.zodac.folding.rest.response.Responses#ok()}</li>
+     *     <li>{@link me.zodac.folding.rest.response.Responses#badRequest(Object)}</li>
+     *     <li>{@link me.zodac.folding.rest.response.Responses#unauthorized()}</li>
+     *     <li>{@link me.zodac.folding.rest.response.Responses#forbidden()}</li>
+     *     <li>{@link me.zodac.folding.rest.response.Responses#serverError()}</li>
+     * </ul>
+     *
+     * @param loginCredentials the {@link LoginCredentials}
+     * @return one of the above {@link Response}s
+     */
+    @POST
+    @ReadRequired
+    @PermitAll
+    @Path("/admin/")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response loginAsAdmin(final LoginCredentials loginCredentials) {
+        LOGGER.debug("Login request received");
+
+        if (loginCredentials == null || EncodingUtils.isInvalidBasicAuthentication(loginCredentials.getEncodedUserNameAndPassword())) {
+            LOGGER.error("Invalid payload: {}", loginCredentials);
+            return badRequest(loginCredentials);
+        }
+
+        try {
+            final Map<String, String> decodedUserNameAndPassword =
+                EncodingUtils.decodeBasicAuthentication(loginCredentials.getEncodedUserNameAndPassword());
+            final String userName = decodedUserNameAndPassword.get(EncodingUtils.DECODED_USERNAME_KEY);
+            final String password = decodedUserNameAndPassword.get(EncodingUtils.DECODED_PASSWORD_KEY);
+            LOGGER.debug("Login request received for user: '{}'", userName);
+
+            final UserAuthenticationResult userAuthenticationResult = foldingStatsCore.authenticateSystemUser(userName, password);
+
+            if (!userAuthenticationResult.isUserExists() || !userAuthenticationResult.isPasswordMatch()) {
+                LOGGER.warn("Invalid user credentials supplied: {}", loginCredentials);
+                return unauthorized();
+            }
+
+            if (!userAuthenticationResult.isAdmin()) {
+                LOGGER.warn("User '{}' is not an admin", userName);
+                return forbidden();
+            }
+
+            LOGGER.info("Admin user '{}' logged in", userName);
+            return ok();
+        } catch (final IllegalArgumentException e) {
+            LOGGER.error("Encoded username and password was not a valid Base64 string", e);
+            return badRequest(loginCredentials);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error validating user credentials", e);
+            return serverError();
+        }
+    }
+}
+=========== rest/endpoint/MonthlyResultEndpoint.java
+
+package me.zodac.folding.rest.endpoint;
+
+import static me.zodac.folding.rest.response.Responses.badRequest;
+import static me.zodac.folding.rest.response.Responses.ok;
+import static me.zodac.folding.rest.response.Responses.serverError;
+
+import java.time.DateTimeException;
+import java.time.Month;
+import java.time.Year;
+import java.time.format.DateTimeParseException;
+import java.util.Optional;
+import javax.annotation.security.PermitAll;
+import javax.annotation.security.RolesAllowed;
+import javax.ejb.EJB;
+import javax.enterprise.context.RequestScoped;
+import javax.ws.rs.GET;
+import javax.ws.rs.POST;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
+import me.zodac.folding.api.state.ReadRequired;
+import me.zodac.folding.api.state.WriteRequired;
+import me.zodac.folding.api.tc.result.MonthlyResult;
+import me.zodac.folding.ejb.api.FoldingStatsCore;
+import me.zodac.folding.ejb.tc.user.UserStatsStorer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * REST endpoints for <code>Team Competition</code> {@link MonthlyResult}s.
+ *
+ * @see me.zodac.folding.client.java.request.MonthlyResultRequestSender
+ * @see me.zodac.folding.client.java.response.MonthlyResultResponseParser
+ */
+@Path("/results/")
+@RequestScoped
+public class MonthlyResultEndpoint {
+
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    @Context
+    private UriInfo uriContext;
+
+    @EJB
+    private FoldingStatsCore foldingStatsCore;
+
+    @EJB
+    private UserStatsStorer userStatsStorer;
+
+    /**
+     * {@link GET} request that retrieves a {@link MonthlyResult} for the given {@link Month}/{@link Year}.
+     *
+     * @param year  the {@link Year} of the {@link MonthlyResult}
+     * @param month the {@link Month} of the {@link MonthlyResult}
+     * @return {@link Response.Status#OK} with the {@link MonthlyResult}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/result/{year}/{month}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getMonthlyResult(@PathParam("year") final String year,
+                                     @PathParam("month") final String month) {
+        LOGGER.debug("GET request received to retrieve monthly TC result at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final Optional<MonthlyResult> monthlyResult = foldingStatsCore.getMonthlyResult(Month.of(Integer.parseInt(month)), Year.parse(year));
+            return ok(monthlyResult.orElse(MonthlyResult.empty()));
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final DateTimeException e) {
+            final String errorMessage = String.format("The month '%s' is not a valid format", month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final NumberFormatException e) {
+            final String errorMessage = String.format("The year '%s' or month '%s' is not a valid format", year, month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error retrieving TC result", e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link POST} request that performs a manual save of the current {@link MonthlyResult}.
+     *
+     * @return {@link Response.Status#OK}
+     */
+    @POST
+    @WriteRequired
+    @RolesAllowed("admin")
+    @Path("/manual/save/")
+    public Response saveMonthlyResult() {
+        LOGGER.info("GET request received to manually store monthly TC result");
+
+        try {
+            userStatsStorer.storeMonthlyResult();
+            return ok();
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error manually storing TC result", e);
+            return serverError();
+        }
+    }
+}
+=========== rest/endpoint/HistoricStatsEndpoint.java
+
+package me.zodac.folding.rest.endpoint;
+
+import static java.lang.Integer.parseInt;
+import static me.zodac.folding.rest.response.Responses.badRequest;
+import static me.zodac.folding.rest.response.Responses.cachedOk;
+import static me.zodac.folding.rest.response.Responses.notFound;
+import static me.zodac.folding.rest.response.Responses.serverError;
+
+import java.time.DateTimeException;
+import java.time.Month;
+import java.time.Year;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import javax.annotation.security.PermitAll;
+import javax.ejb.EJB;
+import javax.enterprise.context.RequestScoped;
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.Request;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
+import me.zodac.folding.api.state.ReadRequired;
+import me.zodac.folding.api.tc.Team;
+import me.zodac.folding.api.tc.User;
+import me.zodac.folding.ejb.api.FoldingStatsCore;
+import me.zodac.folding.rest.api.tc.historic.HistoricStats;
+import me.zodac.folding.rest.endpoint.util.IdResult;
+import me.zodac.folding.rest.endpoint.util.IntegerParser;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * REST endpoints for <code>Team Competition</code> {@link HistoricStats}.
+ *
+ * @see me.zodac.folding.client.java.request.HistoricStatsRequestSender
+ * @see me.zodac.folding.client.java.response.HistoricStatsResponseParser
+ */
+@Path("/historic/")
+@RequestScoped
+public class HistoricStatsEndpoint {
+
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    // Stat updates occur every hour, so we must invalidate responses every hour
+    private static final int CACHE_EXPIRATION_TIME = (int) TimeUnit.HOURS.toSeconds(1);
+
+    @Context
+    private UriInfo uriContext;
+
+    @EJB
+    private FoldingStatsCore foldingStatsCore;
+
+    /**
+     * {@link GET} request to retrieve a {@link User}'s hourly {@link HistoricStats} for a single {@code day}.
+     *
+     * @param userId  the ID of the {@link User} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param month   the {@link Month} of the {@link HistoricStats}
+     * @param day     the {@code day} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link User}'s hourly {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/users/{userId}/{year}/{month}/{day}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getUserHistoricStatsHourly(@PathParam("userId") final String userId,
+                                               @PathParam("year") final String year,
+                                               @PathParam("month") final String month,
+                                               @PathParam("day") final String day,
+                                               @Context final Request request) {
+        LOGGER.debug("GET request received to show hourly TC user stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final int dayAsInt = parseInt(day);
+            final int monthAsInt = parseInt(month);
+            final int yearAsInt = Year.parse(year).getValue();
+
+            final YearMonth date = YearMonth.of(yearAsInt, monthAsInt);
+            if (!date.isValidDay(dayAsInt)) {
+                final String errorMessage = String.format("The day '%s' is not a valid day for %s/%s", day, year, month);
+                LOGGER.error(errorMessage);
+                return badRequest(errorMessage);
+            }
+
+            final IdResult idResult = IntegerParser.parsePositive(userId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<User> user = foldingStatsCore.getUserWithPasskey(parsedId);
+            if (user.isEmpty()) {
+                LOGGER.error("No user found with ID: {}", parsedId);
+                return notFound();
+            }
+
+            final Collection<HistoricStats> historicStats = foldingStatsCore.getHistoricStats(user.get(), Year.parse(year), Month.of(monthAsInt),
+                dayAsInt);
+            return cachedOk(historicStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final DateTimeException e) {
+            final String errorMessage = String.format("The month '%s' is not a valid format", month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final NumberFormatException e) {
+            final String errorMessage = String.format("The month '%s' or day '%s' is not a valid format", month, day);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting user with ID: {}", userId, e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link GET} request to retrieve a {@link User}'s daily {@link HistoricStats} for a single {@link Month}.
+     *
+     * @param userId  the ID of the {@link User} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param month   the {@link Month} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link User}'s daily {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/users/{userId}/{year}/{month}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getUserHistoricStatsDaily(@PathParam("userId") final String userId,
+                                              @PathParam("year") final String year,
+                                              @PathParam("month") final String month,
+                                              @Context final Request request) {
+        LOGGER.debug("GET request received to show daily TC user stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final IdResult idResult = IntegerParser.parsePositive(userId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<User> user = foldingStatsCore.getUserWithPasskey(parsedId);
+            if (user.isEmpty()) {
+                LOGGER.error("No user found with ID: {}", parsedId);
+                return notFound();
+            }
+
+            final Collection<HistoricStats> historicStats =
+                foldingStatsCore.getHistoricStats(user.get(), Year.parse(year), Month.of(parseInt(month)));
+            return cachedOk(historicStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final DateTimeException | NumberFormatException e) {
+            final String errorMessage = String.format("The month '%s' is not a valid format", month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting user with ID: {}", userId, e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link GET} request to retrieve a {@link User}'s monthly {@link HistoricStats} for a single {@link Year}.
+     *
+     * @param userId  the ID of the {@link User} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link User}'s monthly {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/users/{userId}/{year}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getUserHistoricStatsMonthly(@PathParam("userId") final String userId,
+                                                @PathParam("year") final String year,
+                                                @Context final Request request) {
+        LOGGER.debug("GET request received to show monthly TC user stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final IdResult idResult = IntegerParser.parsePositive(userId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<User> user = foldingStatsCore.getUserWithPasskey(parsedId);
+            if (user.isEmpty()) {
+                LOGGER.error("No user found with ID: {}", parsedId);
+                return notFound();
+            }
+
+            final Collection<HistoricStats> historicStats = foldingStatsCore.getHistoricStats(user.get(), Year.parse(year));
+            return cachedOk(historicStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting user with ID: {}", userId, e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link GET} request to retrieve a {@link Team}'s hourly {@link HistoricStats} for a single {@code day}.
+     *
+     * @param teamId  the ID of the {@link Team} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param month   the {@link Month} of the {@link HistoricStats}
+     * @param day     the {@code day} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link Team}'s hourly {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/teams/{teamId}/{year}/{month}/{day}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTeamHistoricStatsHourly(@PathParam("teamId") final String teamId,
+                                               @PathParam("year") final String year,
+                                               @PathParam("month") final String month,
+                                               @PathParam("day") final String day,
+                                               @Context final Request request) {
+        LOGGER.debug("GET request received to show hourly TC user stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final int dayAsInt = parseInt(day);
+            final int monthAsInt = parseInt(month);
+            final int yearAsInt = Year.parse(year).getValue();
+
+            final YearMonth date = YearMonth.of(yearAsInt, monthAsInt);
+            if (!date.isValidDay(dayAsInt)) {
+                final String errorMessage = String.format("The day '%s' is not a valid day for %s/%s", day, year, month);
+                LOGGER.error(errorMessage);
+                return badRequest(errorMessage);
+            }
+
+            final IdResult idResult = IntegerParser.parsePositive(teamId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<Team> teamOptional = foldingStatsCore.getTeam(parsedId);
+            if (teamOptional.isEmpty()) {
+                LOGGER.error("No team found with ID: {}", parsedId);
+                return notFound();
+            }
+            final Team team = teamOptional.get();
+
+            final Collection<User> teamUsers = foldingStatsCore.getUsersOnTeam(team);
+            final List<HistoricStats> teamHourlyStats = new ArrayList<>(teamUsers.size());
+
+            for (final User user : teamUsers) {
+                LOGGER.debug("Getting historic stats for user with ID: {}", user.getId());
+                final Collection<HistoricStats> dailyStats =
+                    foldingStatsCore.getHistoricStats(user, Year.parse(year), Month.of(monthAsInt), dayAsInt);
+                teamHourlyStats.addAll(dailyStats);
+            }
+
+            final Collection<HistoricStats> combinedHistoricStats = HistoricStats.combine(teamHourlyStats);
+            return cachedOk(combinedHistoricStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final DateTimeException e) {
+            final String errorMessage = String.format("The month '%s' is not a valid format", month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final NumberFormatException e) {
+            final String errorMessage = String.format("The month '%s' or day '%s' is not a valid format", month, day);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting team with ID: {}", teamId, e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link GET} request to retrieve a {@link Team}'s daily {@link HistoricStats} for a single {@link Month}.
+     *
+     * @param teamId  the ID of the {@link Team} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param month   the {@link Month} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link Team}'s daily {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/teams/{teamId}/{year}/{month}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTeamHistoricStatsDaily(@PathParam("teamId") final String teamId,
+                                              @PathParam("year") final String year,
+                                              @PathParam("month") final String month,
+                                              @Context final Request request) {
+        LOGGER.debug("GET request received to show daily TC user stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final IdResult idResult = IntegerParser.parsePositive(teamId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<Team> teamOptional = foldingStatsCore.getTeam(parsedId);
+            if (teamOptional.isEmpty()) {
+                LOGGER.error("No team found with ID: {}", parsedId);
+                return notFound();
+            }
+            final Team team = teamOptional.get();
+
+            final Collection<User> teamUsers = foldingStatsCore.getUsersOnTeam(team);
+            final List<HistoricStats> teamDailyStats = new ArrayList<>(teamUsers.size());
+
+            for (final User user : teamUsers) {
+                LOGGER.debug("Getting historic stats for user with ID: {}", user.getId());
+                final Collection<HistoricStats> dailyStats = foldingStatsCore.getHistoricStats(user, Year.parse(year), Month.of(parseInt(month)));
+                teamDailyStats.addAll(dailyStats);
+            }
+
+            final Collection<HistoricStats> combinedHistoricStats = HistoricStats.combine(teamDailyStats);
+            return cachedOk(combinedHistoricStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final DateTimeException | NumberFormatException e) {
+            final String errorMessage = String.format("The month '%s' is not a valid format", month);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting team with ID: {}", teamId, e);
+            return serverError();
+        }
+    }
+
+    /**
+     * {@link GET} request to retrieve a {@link Team}'s monthly {@link HistoricStats} for a single {@link Year}.
+     *
+     * @param teamId  the ID of the {@link Team} whose {@link HistoricStats} are to be retrieved
+     * @param year    the {@link Year} of the {@link HistoricStats}
+     * @param request the {@link Request}, to be used for {@link javax.ws.rs.core.CacheControl}
+     * @return {@link Response.Status#OK} containing the {@link Team}'s monthly {@link HistoricStats}
+     */
+    @GET
+    @ReadRequired
+    @PermitAll
+    @Path("/teams/{teamId}/{year}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response getTeamHistoricStatsMonthly(@PathParam("teamId") final String teamId,
+                                                @PathParam("year") final String year,
+                                                @Context final Request request) {
+        LOGGER.info("GET request received to show monthly TC team stats at '{}'", uriContext.getAbsolutePath());
+
+        try {
+            final IdResult idResult = IntegerParser.parsePositive(teamId);
+            if (idResult.isFailure()) {
+                return idResult.getFailureResponse();
+            }
+            final int parsedId = idResult.getId();
+
+            final Optional<Team> teamOptional = foldingStatsCore.getTeam(parsedId);
+            if (teamOptional.isEmpty()) {
+                LOGGER.error("No team found with ID: {}", parsedId);
+                return notFound();
+            }
+            final Team team = teamOptional.get();
+
+            final Collection<User> teamUsers = foldingStatsCore.getUsersOnTeam(team);
+            final List<HistoricStats> teamMonthlyStats = new ArrayList<>(teamUsers.size());
+
+            for (final User user : teamUsers) {
+                LOGGER.debug("Getting historic stats for user with ID: {}", user.getId());
+                final Collection<HistoricStats> monthlyStats = foldingStatsCore.getHistoricStats(user, Year.parse(year));
+                teamMonthlyStats.addAll(monthlyStats);
+            }
+
+            final Collection<HistoricStats> combinedHistoricStats = HistoricStats.combine(teamMonthlyStats);
+            return cachedOk(combinedHistoricStats, request, CACHE_EXPIRATION_TIME);
+        } catch (final DateTimeParseException e) {
+            final String errorMessage = String.format("The year '%s' is not a valid format", year);
+            LOGGER.debug(errorMessage, e);
+            LOGGER.error(errorMessage);
+            return badRequest(errorMessage);
+        } catch (final Exception e) {
+            LOGGER.error("Unexpected error getting team with ID: {}", teamId, e);
+            return serverError();
+        }
+    }
+}

@@ -1,0 +1,21 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/filter/CorsFilter.java (added against State A) ===
+@@ lines 43-61 of 102
+43 +| /**
+44 +|  * Intercepts all REST requests and sets the <code>Access-Control-Allow-*</code> headers on the response.
+45 +|  *
+46 +|  * <p>
+47 +|  * Since every response permits every origin, a cross-origin request needs no answer of its own, and is answered by the
+48 +|  * endpoint it addresses like any other request.
+49 +|  */
+50 +| @Component
+51 +| @Order(Ordered.HIGHEST_PRECEDENCE)
+52 +| public class CorsFilter extends OncePerRequestFilter {
+53 +| 
+54 +|     @Override
+55 +|     protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain filterChain)
+56 +|         throws ServletException, IOException {
+57 +|         response.addHeader("Access-Control-Allow-Origin", "*");
+58 +|         response.addHeader("Access-Control-Allow-Credentials", "true");
+59 +|         response.addHeader("Access-Control-Allow-Headers", "origin, content-type, accept, Authorization");
+60 +|         response.addHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD");
+61 +| 

@@ -1,0 +1,10 @@
+#!/bin/bash
+# retry COMMAND...: run COMMAND up to five times, waiting longer after each
+# failure, and fail when every attempt failed.
+set -u
+for attempt in 1 2 3 4 5; do
+    "$@" && exit 0
+    echo "attempt $attempt of 5 failed: $*" >&2
+    [ "$attempt" -lt 5 ] && sleep $((attempt * 10))
+done
+exit 1

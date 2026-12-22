@@ -1,0 +1,5 @@
+target_sources(yosys_objs PRIVATE passes/opt/opt_clean/cells_all.cc)
+target_sources(yosys_objs PRIVATE passes/opt/opt_clean/cells_temp.cc)
+target_sources(yosys_objs PRIVATE passes/opt/opt_clean/wires.cc)
+target_sources(yosys_objs PRIVATE passes/opt/opt_clean/inits.cc)
+target_sources(yosys_objs PRIVATE passes/opt/opt_clean/opt_clean.cc)

@@ -1,0 +1,5 @@
+target_sources(yosys_objs PRIVATE passes/hierarchy/flatten.cc)
+target_sources(yosys_objs PRIVATE passes/hierarchy/hierarchy.cc)
+target_sources(yosys_objs PRIVATE passes/hierarchy/uniquify.cc)
+target_sources(yosys_objs PRIVATE passes/hierarchy/submod.cc)
+target_sources(yosys_objs PRIVATE passes/hierarchy/keep_hierarchy.cc)

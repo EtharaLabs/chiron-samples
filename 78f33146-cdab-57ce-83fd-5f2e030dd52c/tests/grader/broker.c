@@ -109,6 +109,33 @@ static void sandbox(void) {
     seccomp_release(ctx);
     ok(setsid(), "setsid");
 }
+/* Outputs become VUID:root, files 0640 and directories 0750 (request.py writes packet/);
+ * links, special files and hard-linked files are refused. */
+static void publish(int dir) {
+    DIR *d = fdopendir(dir);
+    if (!d) fail("publish fdopendir");
+    struct dirent *e;
+    errno = 0;
+    while ((e = readdir(d))) {
+        if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+        int fd = openat(dirfd(d), e->d_name, O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
+        ok(fd, "publish file");
+        struct stat st;
+        ok(fstat(fd, &st), "publish stat");
+        if (S_ISDIR(st.st_mode)) {
+            ok(fchown(fd, VUID, 0), "publish group");
+            ok(fchmod(fd, 0750), "publish mode");
+            publish(fd);
+        } else if (S_ISREG(st.st_mode) && st.st_nlink == 1) {
+            ok(fchown(fd, VUID, 0), "publish group");
+            ok(fchmod(fd, 0640), "publish mode");
+            ok(close(fd), "publish close");
+        } else { errno = EINVAL; fail("publish regular only"); }
+        errno = 0;
+    }
+    if (errno) fail("publish readdir");
+    ok(closedir(d), "publish closedir");
+}
 static double now(void) {
     struct timespec t;
     ok(clock_gettime(CLOCK_MONOTONIC, &t), "clock");
@@ -196,24 +223,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "publish")) {
         int logs = open("/logs/verifier", O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
         ok(logs, "publish directory");
-        DIR *d = fdopendir(logs);
-        if (!d) fail("publish fdopendir");
-        struct dirent *e;
-        errno = 0;
-        while ((e = readdir(d))) {
-            if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
-            int fd = openat(logs, e->d_name, O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
-            ok(fd, "publish file");
-            struct stat st;
-            ok(fstat(fd, &st), "publish stat");
-            if (!S_ISREG(st.st_mode) || st.st_nlink != 1) { errno = EINVAL; fail("publish regular only"); }
-            ok(fchown(fd, VUID, 0), "publish group");
-            ok(fchmod(fd, 0640), "publish mode");
-            ok(close(fd), "publish close");
-            errno = 0;
-        }
-        if (errno) fail("publish readdir");
-        ok(closedir(d), "publish closedir");
+        publish(logs);
         return 0;
     }
     if (argc >= 2 && !strcmp(argv[1], "run")) return supervise(argc, argv);

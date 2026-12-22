@@ -1,10 +1,9 @@
-"""Write /logs/verifier/detail.json: the reward Stage 1 wrote and the code behind every zero.
+"""Write /logs/verifier/detail.json: the reward test.sh wrote and the code behind a zero reward.
 
 Runs from the EXIT trap of test.sh as the grader user. It never writes a reward. Codes:
-  fault       V-CLAIM, V-SURVIVORS, V-REQUEST or V-ROUTE taken from verifier-error.txt (no reward)
-  zero        S1-EMPTY when the handed-in tree is empty or State A unchanged; otherwise the check ids
-              of the failed vetoed Stage I items (S1-C01..S1-C06, gate_hand_written_error_handling)
-              and the ids of the failed Stage II groups; C-COMPILED when no veto fired
+  fault       V-CLAIM, V-GRADE or V-SURVIVORS taken from verifier-error.txt, else V-NO-REWARD (no reward)
+  zero        S1-EMPTY when the handed-in tree is empty or State A unchanged; otherwise C-COMPILED.
+              No item vetoes another, so a zero reward means every scored item scored zero.
   failed      every failed compiled item with the code grade.py recorded for it
 """
 
@@ -13,7 +12,6 @@ import os
 import tomllib
 
 LOGS = "/logs/verifier"
-VETO = "/tests/.veto/veto.toml"
 REWARD_TOML = "/tests/reward.toml"
 CHECKS = {
     "s1_graded_build": "S1-C01",
@@ -42,17 +40,8 @@ def fault_code():
     return line.split(":", 1)[0] or "V-UNKNOWN"
 
 
-def vetoed_ids():
-    try:
-        with open(VETO, "rb") as handle:
-            document = tomllib.load(handle)
-    except (OSError, ValueError):
-        return []
-    return [item for veto in document.get("veto", []) for group in veto.get("groups", []) for item in group]
-
-
 def reward_key():
-    """The key Stage 1 writes the reward under: the name of the first [[reward]] table."""
+    """The key test.sh writes the reward under: the name of the first [[reward]] table."""
     try:
         with open(REWARD_TOML, "rb") as handle:
             document = tomllib.load(handle)
@@ -78,12 +67,7 @@ def main():
     else:
         detail["reward_file"] = reward
         if reward[key] == 0:
-            if run_zero:
-                codes = run_zero
-            else:
-                broken = {entry["id"] for entry in failed}
-                codes = [CHECKS.get(item, item) for item in vetoed_ids() if item in broken] or ["C-COMPILED"]
-            detail["zero"] = {"codes": codes}
+            detail["zero"] = {"codes": run_zero or ["C-COMPILED"]}
     try:
         with open(os.path.join(LOGS, "detail.json"), "w", encoding="utf-8") as handle:
             json.dump(detail, handle, indent=1, sort_keys=True)
@@ -91,7 +75,7 @@ def main():
     except OSError as err:
         print(f"detail.json not written: {err}")
     code = detail["fault"] or ",".join(map(str, (detail["zero"] or {}).get("codes", []))) or "no zero"
-    print(f"stage 1: reward={None if detail['reward_file'] is None else detail['reward_file'].get(key)} codes={code}")
+    print(f"verifier: reward={None if detail['reward_file'] is None else detail['reward_file'].get(key)} codes={code}")
 
 
 if __name__ == "__main__":

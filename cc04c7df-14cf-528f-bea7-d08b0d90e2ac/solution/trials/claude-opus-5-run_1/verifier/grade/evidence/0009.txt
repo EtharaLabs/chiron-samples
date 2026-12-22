@@ -1,0 +1,39 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/interceptor/SecurityInterceptor.java (added against State A) ===
+@@ lines 50-58 of 177
+50 +| import org.apache.logging.log4j.Logger;
+51 +| import org.springframework.context.annotation.Lazy;
+52 +| import org.springframework.http.ResponseEntity;
+53 +| import org.springframework.stereotype.Component;
+54 +| import org.springframework.web.method.HandlerMethod;
+55 +| import org.springframework.web.servlet.HandlerInterceptor;
+56 +| 
+57 +| /**
+58 +|  * {@link HandlerInterceptor} that intercepts all requests and verifies that the request is authorized and authenticated. Each request
+@@ lines 81-107 of 177
+81 +|  *             </li>
+82 +|  *         </ul>
+83 +|  *     </li>
+84 +|  * </ul>
+85 +|  *
+86 +|  * @see FoldingStatsCore#authenticateSystemUser(String, String)
+87 +|  */
+88 +| @Component
+89 +| public class SecurityInterceptor implements HandlerInterceptor {
+90 +| 
+91 +|     private static final Logger LOGGER = LogManager.getLogger();
+92 +| 
+93 +|     private final FoldingStatsCore foldingStatsCore;
+94 +| 
+95 +|     /**
+96 +|      * Creates an instance of {@link SecurityInterceptor}.
+97 +|      *
+98 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+99 +|      */
+100 +|     public SecurityInterceptor(@Lazy final FoldingStatsCore foldingStatsCore) {
+101 +|         this.foldingStatsCore = foldingStatsCore;
+102 +|     }
+103 +| 
+104 +|     @Override
+105 +|     public boolean preHandle(final HttpServletRequest request, final HttpServletResponse response, final Object handler) throws IOException {
+106 +|         LOGGER.info("Validating REST request at '{}'", request.getRequestURL());
+107 +| 

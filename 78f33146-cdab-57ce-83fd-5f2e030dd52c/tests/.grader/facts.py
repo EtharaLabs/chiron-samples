@@ -785,6 +785,46 @@ def scan_errors(subs: dict[str, Module], olds: dict[str, Module]) -> list[Findin
     return found
 
 
+def _hook_definitions(module: Module, owner: ast.ClassDef, hook: ast.AST) -> list[tuple[str, ast.stmt]]:
+    """The definitions a hook hands over by name, one level deep, in source order.
+
+    A hook that returns `_SCHEMA` or passes `cls._validate` shows only a name. The name resolves to
+    a module-level assignment of that module or to a method of the same class, reached through the
+    class name or the hook's first parameter. Names the hook binds itself stay local. Names inside
+    the resolved definitions are not followed.
+    """
+    body = [node for statement in getattr(hook, "body", []) for node in ast.walk(statement)]
+    parameters = (hook.args.posonlyargs + hook.args.args)[:1] \
+        if isinstance(hook, (ast.FunctionDef, ast.AsyncFunctionDef)) else []
+    receivers = {owner.name} | {parameter.arg for parameter in parameters}
+    local = {node.arg for node in ast.walk(hook) if isinstance(node, ast.arg)} | \
+            {node.id for node in body if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store)}
+    handed = [node.value for node in body
+              if isinstance(node, (ast.Return, ast.Yield, ast.YieldFrom)) and node.value is not None]
+    handed += [argument for node in body if isinstance(node, ast.Call)
+               for argument in (*node.args, *(keyword.value for keyword in node.keywords))]
+    assigned: dict[str, list[ast.stmt]] = {}
+    for statement in module.tree.body:
+        targets = statement.targets if isinstance(statement, ast.Assign) else \
+            [statement.target] if isinstance(statement, ast.AnnAssign) else []
+        for target in targets:
+            for name in _bound_names(target):
+                assigned.setdefault(name, []).append(statement)
+    methods = {method.name: method for method in owner.body
+               if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)) and method is not hook}
+    found: dict[int, tuple[str, ast.stmt]] = {}
+    for expression in handed:
+        for node in ast.walk(expression):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in local:
+                for statement in assigned.get(node.id, []):
+                    found.setdefault(statement.lineno, (node.id, statement))
+            elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and \
+                    node.value.id in receivers and node.attr in methods:
+                method = methods[node.attr]
+                found.setdefault(method.lineno, (_segment(module, node), method))
+    return [found[line] for line in sorted(found)]
+
+
 def scan_custom_types(subs: dict[str, Module], olds: dict[str, Module]) -> list[Finding]:
     """Candidate sites for Q-custom-types: every class that defines a protocol hook, and its hooks.
 
@@ -792,6 +832,8 @@ def scan_custom_types(subs: dict[str, Module], olds: dict[str, Module]) -> list[
     and schema protocol hook takes, and the fact names every dunder and every plain method it
     declares, so no hook is left out by name. The returned expressions and the excerpt go to the
     decorated dunders, the form these hooks are written in, and the judge reads what they return.
+    A module-level schema or a method of the class that a hook returns or passes by name gets its
+    own fact and excerpt, so the judge reads the schema or validator the name stands for.
     """
     found: list[Finding] = []
     for label, modules in ((SUBMISSION, subs), (STATE_A, _touched(subs, olds))):
@@ -821,6 +863,12 @@ def scan_custom_types(subs: dict[str, Module], olds: dict[str, Module]) -> list[
                                          f"{name}.{statement.name} decorated "
                                          f"{_marks(_decorators(module, statement))} returns or yields "
                                          f"{returns or 'no value'}", start, min(end, start + WINDOW_CAP)))
+                    for reference, definition in _hook_definitions(module, node, statement):
+                        start, end = _body_span(definition)
+                        found.append(Finding("Q-custom-types", label, path, definition.lineno,
+                                             f"{name}.{statement.name} hands over {reference}, defined at "
+                                             f"this line: {_quote(module, definition.lineno)}",
+                                             start, min(end, start + WINDOW_CAP)))
     for path in sorted(subs):
         module = subs[path]
         for node in ast.walk(module.tree):

@@ -1,0 +1,271 @@
+{
+ "id": "s3_family_68",
+ "cases": [
+  {
+   "case": "setup_hardware",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "BaseHw",
+     "displayName": "BaseHw",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/1",
+     "content-type": "application/json",
+     "content-length": "163",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"BaseHw\",\n  \"displayName\": \"BaseHw\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 100\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_team",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "BaseTeam"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/1",
+     "content-type": "application/json",
+     "content-length": "39",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"BaseTeam\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_name_as_number",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": 12345
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/2",
+     "content-type": "application/json",
+     "content-length": "36",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"teamName\": \"12345\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_name_as_boolean",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": true
+    }
+   },
+   "compare": "status",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/3",
+     "content-type": "application/json",
+     "content-length": "35",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 3,\n  \"teamName\": \"true\"\n}"
+   },
+   "clock_window": null,
+   "problems": [
+    "status 201 != recorded 400",
+    "content-type 'application/json' != recorded 'text/html;charset=UTF-8'",
+    "header location 'http://127.0.0.1:8080/folding/teams/3' != recorded None"
+   ],
+   "agrees": false
+  },
+  {
+   "case": "team_name_as_array",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": [
+      "ArrTeam"
+     ]
+    }
+   },
+   "compare": "status",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "text/html;charset=UTF-8",
+     "content-length": "115",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "JSON deserialization error: unable to read JSON into type: java.lang.String at (line no=1, column no=14, offset=-1)"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_description_as_object",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "ObjDescTeam",
+     "teamDescription": {
+      "a": 1
+     }
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "text/html;charset=UTF-8",
+     "content-length": "115",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "JSON deserialization error: unable to read JSON into type: java.lang.String at (line no=1, column no=48, offset=-1)"
+   },
+   "clock_window": null,
+   "problems": [
+    "status 400 != recorded 201",
+    "content-type 'text/html;charset=UTF-8' != recorded 'application/json'",
+    "header location None != recorded 'http://127.0.0.1:8080/folding/teams/3'",
+    "body differs: got 'JSON deserialization error: unable to read JSON into type: java.lang.String at (line no=1, column no=48, offset=-1)' recorded '{\\n  \"id\": 3,\\n  \"teamName\": \"ObjDescTeam\"\\n}'"
+   ],
+   "agrees": false
+  },
+  {
+   "case": "hardware_make_as_number",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "NumMakeHw",
+     "displayName": "NumMakeHw",
+     "hardwareMake": 1,
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 100
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 400,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "273",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"invalidObject\": {\n    \"hardwareName\": \"NumMakeHw\",\n    \"displayName\": \"NumMakeHw\",\n    \"hardwareMake\": \"1\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 100\n  },\n  \"errors\": [\n    \"Field 'hardwareMake' must be one of: [AMD, INTEL, NVIDIA]\"\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "list_teams",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-136757832\"",
+     "x-total-count": "3",
+     "cache-control": "no-transform, max-age=1429187",
+     "content-type": "application/json",
+     "content-length": "142",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"BaseTeam\"\n  },\n  {\n    \"id\": 2,\n    \"teamName\": \"12345\"\n  },\n  {\n    \"id\": 3,\n    \"teamName\": \"true\"\n  }\n]"
+   },
+   "clock_window": [
+    1773572412.537845,
+    1773572412.554955
+   ],
+   "problems": [
+    "body differs: got '[\\n  {\\n    \"id\": 1,\\n    \"teamName\": \"BaseTeam\"\\n  },\\n  {\\n    \"id\": 2,\\n    \"teamName\": \"12345\"\\n  },\\n  {\\n    \"id\": 3,\\n    \"teamName\": \"true\"\\n  }\\n]' recorded '[\\n  {\\n    \"id\": 1,\\n    \"teamName\": \"BaseTeam\"\\n  },\\n  {\\n    \"id\": 2,\\n    \"teamName\": \"12345\"\\n  },\\n  {\\n    \"id\": 3,\\n    \"teamName\": \"ObjDescTeam\"\\n  }\\n]'"
+   ],
+   "agrees": false
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": false
+}

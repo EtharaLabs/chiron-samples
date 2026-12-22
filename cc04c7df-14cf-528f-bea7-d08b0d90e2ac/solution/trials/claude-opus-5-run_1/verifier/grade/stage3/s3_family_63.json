@@ -1,0 +1,116 @@
+{
+ "id": "s3_family_63",
+ "cases": [
+  {
+   "case": "lars_update_field_mapping",
+   "request": {
+    "method": "POST",
+    "path": "/debug/lars",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_after_mapping",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-22469701\"",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "178",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Intel Xeon Phi 7120\",\n  \"displayName\": \"Xeon Phi\",\n  \"hardwareMake\": \"INTEL\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 5000\n}"
+   },
+   "clock_window": [
+    1773572413.087661,
+    1773572413.130683
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "lookup_by_model_info",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=Intel%20Xeon%20Phi%207120"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-22469701\"",
+     "cache-control": "no-transform, max-age=1429186",
+     "content-type": "application/json",
+     "content-length": "178",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"Intel Xeon Phi 7120\",\n  \"displayName\": \"Xeon Phi\",\n  \"hardwareMake\": \"INTEL\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 5000\n}"
+   },
+   "clock_window": [
+    1773572413.136354,
+    1773572413.153612
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "lookup_by_display_name_fails",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=Xeon%20Phi"
+   },
+   "compare": "full",
+   "response": {
+    "status": 404,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:13 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

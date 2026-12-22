@@ -5,11 +5,12 @@ usage: python drive.py <cases.json> <out.json> --files <project file list> [--wo
 Runs inside the interpreter of the build under test (State A on its retired
 set when recording, the graded build when grading). It talks to the
 application only through its HTTP interface (the Flask test client), its
-settings object and its MongoDB database, so the same cases replay on any
-migration. Besides the observations it reports three runtime probes that the
-Stage I items read: imports of pydantic.v1 attributed to project files,
-pydantic deprecation warnings attributed to project files, and the model
-classes the project defines.
+settings object, its MongoDB database and, for model cases, the model classes
+the original defines, so the same cases replay on any migration. Besides the
+observations it reports three runtime probes that the Stage I items read:
+imports of pydantic.v1 attributed to project files, pydantic deprecation
+warnings attributed to project files, and the model classes the project
+defines.
 """
 
 from __future__ import annotations
@@ -563,8 +564,39 @@ def settings_case(case: dict) -> dict:
     return json.loads((work / "out.json").read_text())
 
 
-def settings_child(case: dict) -> dict:
+def model_child(case: dict) -> dict:
+    """Construct application model classes, each named by its dotted path, from recorded keyword arguments.
 
+    Each call answers the encoded instance, or only that the construction was refused: neither the
+    refusal's message nor its exception class is recorded, as the two majors word and place them
+    differently.
+    """
+    import importlib
+
+    norm = Normalizer("test")
+    rows = []
+    for call in case["calls"]:
+        module_name, _, qualname = call["class"].rpartition(".")
+        try:
+            target = importlib.import_module(module_name)
+        except Exception:
+            rows.append({"import": "error"})
+            continue
+        for part in qualname.split("."):
+            target = getattr(target, part, None)
+        if not isinstance(target, type):
+            rows.append({"class": "<absent>"})
+            continue
+        try:
+            rows.append({"instance": norm(encode(target(**call["kwargs"])))})
+        except Exception:
+            rows.append({"construct": "error"})
+    return {"observations": rows}
+
+
+def settings_child(case: dict) -> dict:
+    if case.get("kind") == "model":
+        return model_child(case)
     try:
         from pydatalab.config import CONFIG
     except Exception:
@@ -658,7 +690,8 @@ def main():
         result["start_trace"] = traceback.format_exc()[-2000:]
         runner = None
     for case in cases:
-        if case.get("kind") == "settings":
+        if case.get("kind") in ("settings", "model"):
+            # A model case, like a settings case, runs in a fresh interpreter of the build.
             result["cases"][case["id"]] = [[0, settings_case(case).get("observations")]]
             continue
         if runner is None:

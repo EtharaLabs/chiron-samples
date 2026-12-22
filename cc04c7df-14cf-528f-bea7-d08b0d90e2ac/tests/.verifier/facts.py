@@ -1,8 +1,8 @@
-"""The Stage 2 packet: deterministic FACTS per judged item, then minimal excerpts.
+"""The judge's packet: deterministic FACTS per judged item, then minimal excerpts.
 
 grade.py calls :func:`write_packet` once per verification, after the graded build. The packet it
-writes under /logs/verifier/grade/evidence is what tests/.verifier/request.py concatenates into
-judge-request.json, and it is the only thing the judge sees of the submission.
+writes under /logs/verifier/grade/evidence is what the judge of test.sh (Block C) reads, and it is
+the only thing the judge sees of the submission.
 
 Three parts, in this order:
 
@@ -35,7 +35,7 @@ from typing import Callable, Iterable
 
 import scans
 
-# Every judged item of this bundle, gates first, in the order the packet shows them.
+# Every judged item of this task, gates first, in the order the packet shows them.
 GATES = ("gate_native_container", "gate_hand_written_json_binding", "gate_hand_written_dispatch",
          "gate_hand_written_wiring")
 QUALITY = ("q_collaborators_injected", "q_hand_written_singleton", "q_authentication_single_point",
@@ -799,7 +799,7 @@ def inventory(byte_facts: dict[str, dict[str, list[str]]], prefix: str, shape: d
               sites: list[Site], codes: dict[str, str], jar_note: str) -> list[str]:
     """The shared inventories: one copy of every fact, which the per-item blocks then name by kind.
 
-    Every judged item of a two-stage bundle reads one packet, so a fact that informs five items is
+    Every judged item reads one packet, so a fact that informs five items is
     written once here and claimed five times below, instead of being repeated five times.
     """
     out = ["--- shared inventory 1: static bytecode facts of the built jar's own classes ---",
@@ -944,8 +944,8 @@ def write_packet(evidence: Path, src: Path, statea: Path, state_a_index: dict[st
             changed.append(rel)
     removed = sorted(set(state_a_index) - present)
     if not added and not changed and not removed:
-        # State A untouched, or nothing handed in: Stage 1 zeroes the run through S1-EMPTY and the
-        # compiled veto, so this packet is never judged and carries no facts to carry.
+        # State A untouched: grade.py records S1-EMPTY and test.sh finds the tree unchanged and
+        # skips the judge, so this packet is never judged and carries no facts to carry.
         (evidence / "0000.txt").write_text(
             "=== the submission is State A unchanged: no file was added, changed or removed ===\n",
             encoding="utf-8")

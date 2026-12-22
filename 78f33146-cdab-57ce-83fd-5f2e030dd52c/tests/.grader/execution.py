@@ -45,7 +45,7 @@ class BrokerBoundary:
         tools = Path("/handoff/tools")
         tools.mkdir(mode=0o755)
         home = Path(__file__).parent
-        for name in ("worker.sh", "drive.py", "installed.py", "metadata_reader.py"):
+        for name in ("worker.sh", "platform_hashes.py", "drive.py", "installed.py", "metadata_reader.py"):
             shutil.copyfile(home / name, tools / name)
             (tools / name).chmod(0o444)
         cases = []

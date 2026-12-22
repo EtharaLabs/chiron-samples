@@ -1,0 +1,56 @@
+=== submission file: stubbed-folding-endpoints/src/main/java/me/zodac/folding/test/stub/StubbedLarsEndpoint.java (added against State A) ===
+@@ lines 29-37 of 183
+29 +| import static me.zodac.folding.test.stub.HttpExchanges.sendEmptyResponse;
+30 +| import static me.zodac.folding.test.stub.HttpExchanges.sendResponse;
+31 +| import static me.zodac.folding.test.stub.HttpExchanges.sendServerError;
+32 +| 
+33 +| import com.google.gson.Gson;
+34 +| import com.google.gson.reflect.TypeToken;
+35 +| import com.sun.net.httpserver.HttpExchange;
+36 +| import com.sun.net.httpserver.HttpHandler;
+37 +| import java.io.IOException;
+@@ lines 54-68 of 183
+54 +|  *
+55 +|  * <p>
+56 +|  * We expose additional endpoints to allow the tests to provide {@link LarsGpu}s to the system. The {@link LarsGpu}s are stored statically, so we can
+57 +|  * store updates across multiple HTTP requests and tests.
+58 +|  *
+59 +|  * @see <a href="https://folding.lar.systems/">LARS PPD DB</a>
+60 +|  */
+61 +| public class StubbedLarsEndpoint implements HttpHandler {
+62 +| 
+63 +|     private static final Logger LOGGER = Logger.getLogger(StubbedLarsEndpoint.class.getName());
+64 +|     private static final Gson GSON = new Gson();
+65 +|     private static final Map<String, LarsGpu> LARS_GPUS_BY_MODEL_INFO = new ConcurrentHashMap<>();
+66 +| 
+67 +|     private static final String LARS_GPU_TEMPLATE = "<tr>\n"
+68 +|         + "<td class=\"rank-num\">${rank}</td>\n"
+@@ lines 138-146 of 183
+138 +|         LARS_GPUS_BY_MODEL_INFO.clear();
+139 +|         sendEmptyResponse(exchange, HttpURLConnection.HTTP_OK);
+140 +|     }
+141 +| 
+142 +|     private static String createGpuPage() {
+143 +|         final StringBuilder htmlPage = new StringBuilder(67) // String literals have at least 67 characters
+144 +|             .append("<html><table id=\"primary-datatable\"<tbody>");
+145 +| 
+146 +|         final Collection<String> trElementsForHardwares = createTrElementsForHardwares();
+@@ lines 152-169 of 183
+152 +|             .append("</tbody></table></html>")
+153 +|             .toString();
+154 +|     }
+155 +| 
+156 +|     private static Collection<String> createTrElementsForHardwares() {
+157 +|         return LARS_GPUS_BY_MODEL_INFO
+158 +|             .values()
+159 +|             .stream()
+160 +|             .map(StubbedLarsEndpoint::createTrElementForHardware)
+161 +|             .filter(Objects::nonNull)
+162 +|             .collect(toList());
+163 +|     }
+164 +| 
+165 +|     private static String createTrElementForHardware(final LarsGpu larsGpu) {
+166 +|         try {
+167 +| 
+168 +|             final Map<String, String> substitutionValues = Map.of(
+169 +|                 "displayName", larsGpu.getDisplayName(),

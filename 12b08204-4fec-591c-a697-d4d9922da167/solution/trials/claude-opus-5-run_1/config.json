@@ -1,0 +1,38 @@
+{
+    "task": {
+        "path": "12b08204-4fec-591c-a697-d4d9922da167"
+    },
+    "trial_name": "12b08204-4fec-591c-a697-d4d9922d__8nwJxmP",
+    "trials_dir": "12b08204-4fec-591c-a697-d4d9922da167/trajectories",
+    "agent": {
+        "name": "claude-code",
+        "model_name": "anthropic/claude-opus-5",
+        "extra_allowed_hosts": [
+            "192.168.65.254"
+        ],
+        "kwargs": {
+            "version": "2.1.345"
+        },
+        "env": {
+            "ANTHROPIC_BASE_URL": "http://192.168.65.254:8765",
+            "ANTHROPIC_API_KEY": "sk-a****tub"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "mounts": [
+            {
+                "type": "bind",
+                "source": "bin/claude-2.1.345-linux-arm64",
+                "target": "/opt/claude/claude",
+                "read_only": true
+            },
+            {
+                "type": "bind",
+                "source": "bin/claude-wrapper.sh",
+                "target": "/usr/local/bin/claude",
+                "read_only": true
+            }
+        ]
+    }
+}

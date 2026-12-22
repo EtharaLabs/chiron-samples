@@ -35,31 +35,29 @@ RUN --mount=type=bind,source=grader/locks/rewardkit.txt,target=/tmp/rewardkit.tx
  && /opt/python/bin/python3.11 -B -c 'import tarfile; t=tarfile.open("/tmp/grader-python.tgz"); t.extractall("/opt/grader-python", filter="data")' \
  && rm -rf /opt/grader-python/python/lib/python3.12/site-packages/pip* /opt/grader-python/python/lib/python3.12/site-packages/setuptools* /opt/grader-python/python/lib/python3.12/ensurepip/_bundled \
  && uv venv --no-config --python /opt/grader-python/python/bin/python3.12 /opt/rewardkit \
- && uv pip install --no-config --default-index https://pypi.org/simple --python /opt/rewardkit/bin/python --require-hashes --no-build -r /tmp/rewardkit.txt \
+ && uv pip install --no-config --default-index=https://pypi.org/simple --python /opt/rewardkit/bin/python --require-hashes --no-build -r /tmp/rewardkit.txt \
  && rm /tmp/grader-python.tgz \
  && find /opt/grader-python /opt/rewardkit -newermt "@${SOURCE_DATE_EPOCH}" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 USER 24501:24501
-# The grading files, root-owned and readable by the verifier group only; test.sh alone is executable.
+# The grading files, root-owned and readable by the verifier group only; the top-level *.sh alone are executable.
 FROM public.ecr.aws/d4u1d3p6/chiron@sha256:3f43f21c74a958cb2cc09f8c56aa5a5a9892540b7efb17d0bfa148559847d7d3 AS tree
 USER 0:0
 ARG SOURCE_DATE_EPOCH
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
-# test.sh enters by COPY, so the recipe itself shows the grader landing at /tests/test.sh.
-COPY test.sh /tests/test.sh
+# Every top-level shell script enters by COPY, so the recipe itself shows the grader landing at
+# /tests/test.sh, and a runner that renames or wraps test.sh still finds the script it wrapped.
+COPY *.sh /tests/
 RUN --mount=type=bind,target=/mnt/context \
     install -d -o 0 -g 24501 -m 0750 /tests \
  && chmod 0750 /tests \
- && install -d -m 0755 /tests/.gate /tests/.veto /tests/.grader /tests/judge \
+ && install -d -m 0755 /tests/.grader \
  && cp -R /mnt/context/grader /tests/grader \
  && rm -rf /tests/grader/locks \
- && cp /mnt/context/test_output.py /mnt/context/reward.toml /mnt/context/cheat-checks.json /mnt/context/judge.toml /tests/ \
- && cp /mnt/context/.gate/zero.toml /mnt/context/.gate/judge.toml /tests/.gate/ \
- && cp /mnt/context/.veto/veto.toml /tests/.veto/ \
+ && cp /mnt/context/test_output.py /mnt/context/reward.toml /mnt/context/judge.toml /tests/ \
  && cp -R /mnt/context/.grader/. /tests/.grader/ \
- && cp -R /mnt/context/judge/. /tests/judge/ \
  && find /tests/grader -type d -exec chmod 0750 {} + \
  && find /tests -type f -exec chmod 0640 {} + \
- && chmod 0750 /tests/test.sh \
+ && find /tests -maxdepth 1 -type f -name '*.sh' -exec chmod 0750 {} + \
  && chown -R 0:24501 /tests \
  && ! find /tests \( -name .git -o -name packed-refs \) -print -quit | grep -q . \
  && find /tests -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +

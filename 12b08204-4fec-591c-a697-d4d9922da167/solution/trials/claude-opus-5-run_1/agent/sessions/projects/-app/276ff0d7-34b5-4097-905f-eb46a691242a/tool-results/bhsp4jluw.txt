@@ -1,0 +1,837 @@
+     1	import logging
+     2	from uuid import UUID
+     3	from flask import (
+     4	    Blueprint,
+     5	    make_response,
+     6	    redirect,
+     7	    request,
+     8	    send_file
+     9	)
+    10	import magic
+    11	
+    12	from coodie.exceptions import DocumentNotFound
+    13	
+    14	from argus.backend.error_handlers import handle_api_exception
+    15	from argus.backend.models.web import ArgusTest
+    16	from argus.backend.service.github_service import GithubService
+    17	from argus.backend.service.issue_service import IssueService
+    18	from argus.backend.service.jenkins_service import JenkinsService
+    19	from argus.backend.service.jira_service import JiraService
+    20	from argus.backend.service.results_service import ResultsService
+    21	from argus.backend.service.testrun import TestRunService
+    22	from argus.backend.service.user import api_login_required
+    23	from argus.backend.util.common import get_payload
+    24	from argus.common.enums import TestInvestigationStatus, TestStatus
+    25	
+    26	bp = Blueprint('testrun_api', __name__, 'testrun')
+    27	bp.register_error_handler(Exception, handle_api_exception)
+    28	LOGGER = logging.getLogger(__name__)
+    29	
+    30	
+    31	@bp.route("/test/<string:test_id>/runs")
+    32	@api_login_required
+    33	def get_runs_for_test(test_id: str):
+    34	    """
+    35	        Fetch test runs for a test using test id.
+    36	        This endpoint accepts the following query parameters
+    37	        limit (int) - How many runs from a partition to fetch
+    38	        before (float) - Timestamp to filter for runs submitted before it
+    39	        after (float) - Timestamp to filter for runs submitted after it
+    40	        full (str) - Any value here (for API usage purposes, '1') returns
+    41	                    the complete object instead of just meta fields
+    42	    """
+    43	    limit = request.args.get("limit")
+    44	    before = request.args.get("before")
+    45	    after = request.args.get("after")
+    46	    full = request.args.get("full")
+    47	    if not limit:
+    48	        limit = 10
+    49	    else:
+    50	        limit = int(limit)
+    51	    additional_runs = [UUID(run) for run in request.args.getlist('additionalRuns[]')]
+    52	    service = TestRunService()
+    53	
+    54	    runs = service.get_runs_by_test_id(test_id=UUID(test_id), additional_runs=additional_runs, limit=limit, full=bool(full), before=before, after=after)
+    55	
+    56	    return {
+    57	        "status": "ok",
+    58	        "response": runs
+    59	    }
+    60	
+    61	
+    62	@bp.route("/run/<string:run_id>/type")
+    63	@api_login_required
+    64	def get_type_for_run(run_id: str):
+    65	    service = TestRunService()
+    66	    run_type = service.get_test_type_for_run(run_id)
+    67	
+    68	    return {
+    69	        "status": "ok",
+    70	        "response": {
+    71	            "run_type": run_type,
+    72	        }
+    73	    }
+    74	
+    75	
+    76	@bp.route("/run/<string:run_type>/<string:run_id>")
+    77	@api_login_required
+    78	def get_testrun(run_type: str, run_id: str):
+    79	    run_id = UUID(run_id)
+    80	    service = TestRunService()
+    81	    test_run = service.get_run_response(run_type=run_type, run_id=run_id)
+    82	    return {
+    83	        "status": "ok",
+    84	        "response": test_run
+    85	    }
+    86	
+    87	
+    88	@bp.route("/run/<string:run_id>/activity")
+    89	@api_login_required
+    90	def test_run_activity(run_id: str):
+    91	    run_id = UUID(run_id)
+    92	    service = TestRunService()
+    93	    activity = service.get_run_events(run_id=run_id)
+    94	
+    95	    return {
+    96	        "status": "ok",
+    97	        "response": activity
+    98	    }
+    99	
+   100	
+   101	@bp.route("/run/<string:test_id>/<string:run_id>/fetch_results", methods=["GET"])
+   102	@api_login_required
+   103	def fetch_results(test_id: str, run_id: str):
+   104	    tables = ResultsService().get_run_results(test_id=UUID(test_id), run_id=UUID(run_id))
+   105	    return {
+   106	        "status": "ok",
+   107	        "tables": tables
+   108	    }
+   109	
+   110	
+   111	@bp.route("/test/<string:test_id>/run/<string:run_id>/status/set", methods=["POST"])
+   112	@api_login_required
+   113	def set_testrun_status(test_id: str, run_id: str):
+   114	    payload = get_payload(client_request=request)
+   115	    new_status = payload.get("status")
+   116	    if not new_status:
+   117	        raise Exception("Status not specified in the request")
+   118	    service = TestRunService()
+   119	    result = service.change_run_status(
+   120	        test_id=UUID(test_id),
+   121	        run_id=UUID(run_id),
+   122	        new_status=TestStatus(new_status)
+   123	    )
+   124	
+   125	    return {
+   126	        "status": "ok",
+   127	        "response": result
+   128	    }
+   129	
+   130	
+   131	@bp.route("/tests/<string:plugin_name>/<string:run_id>/log/<string:log_name>/download", methods=["GET"])
+   132	@api_login_required
+   133	def download_log(plugin_name: str, run_id: str, log_name: str):
+   134	    service = TestRunService()
+   135	    result = service.get_log(
+   136	        plugin_name=plugin_name,
+   137	        run_id=UUID(run_id),
+   138	        log_name=log_name,
+   139	    )
+   140	
+   141	    return redirect(result, code=302)
+   142	
+   143	
+   144	@bp.route("/tests/<string:plugin_name>/<string:run_id>/screenshot/<string:image_name>", methods=["GET"])
+   145	@api_login_required
+   146	def proxy_screenshot(plugin_name: str, run_id: str, image_name: str):
+   147	
+   148	    service = TestRunService()
+   149	    result = service.proxy_stored_s3_image(
+   150	        plugin_name=plugin_name,
+   151	        run_id=UUID(run_id),
+   152	        image_name=image_name,
+   153	    )
+   154	
+   155	    return redirect(result, code=302)
+   156	
+   157	
+   158	@bp.route("/test/<string:test_id>/run/<string:run_id>/investigation_status/set", methods=["POST"])
+   159	@api_login_required
+   160	def set_testrun_investigation_status(test_id: str, run_id: str):
+   161	    payload = get_payload(client_request=request)
+   162	    new_status = payload.get("investigation_status")
+   163	    if not new_status:
+   164	        raise Exception("Status not specified in the request")
+   165	    service = TestRunService()
+   166	    result = service.change_run_investigation_status(
+   167	        test_id=UUID(test_id),
+   168	        run_id=UUID(run_id),
+   169	        new_status=TestInvestigationStatus(new_status),
+   170	    )
+   171	
+   172	    return {
+   173	        "status": "ok",
+   174	        "response": result
+   175	    }
+   176	
+   177	
+   178	@bp.route("/test/<string:test_id>/run/<string:run_id>/assignee/set", methods=["POST"])
+   179	@api_login_required
+   180	def set_testrun_assignee(test_id: str, run_id: str):
+   181	    payload = get_payload(client_request=request)
+   182	    assignee = payload.get("assignee")
+   183	    if not assignee:
+   184	        raise Exception("Assignee not specified in the request")
+   185	    service = TestRunService()
+   186	    result = service.change_run_assignee(
+   187	        test_id=UUID(test_id),
+   188	        run_id=UUID(run_id),
+   189	        new_assignee=UUID(assignee) if assignee != TestRunService.ASSIGNEE_PLACEHOLDER else None,
+   190	    )
+   191	
+   192	    return {
+   193	        "status": "ok",
+   194	        "response": result
+   195	    }
+   196	
+   197	
+   198	@bp.route("/test/<string:test_id>/run/<string:run_id>/issues/submit", methods=["POST"])
+   199	@api_login_required
+   200	def issues_submit(test_id: str, run_id: str):
+   201	    payload = get_payload(client_request=request)
+   202	    service = IssueService()
+   203	    submit_result = service.submit(
+   204	        issue_url=payload["issue_url"],
+   205	        test_id=UUID(test_id),
+   206	        run_id=UUID(run_id)
+   207	    )
+   208	
+   209	    return {
+   210	        "status": "ok",
+   211	        "response": submit_result
+   212	    }
+   213	
+   214	
+   215	@bp.route("/test/<string:test_id>/run/<string:run_id>/issues/event/<string:event_id>/submit", methods=["POST"])
+   216	@api_login_required
+   217	def issues_submit_for_event(test_id: str, run_id: str, event_id: str):
+   218	    payload = get_payload(client_request=request)
+   219	    service = IssueService()
+   220	    submit_result = service.submit_for_sct_event(
+   221	        issue_url=payload["issue_url"],
+   222	        test_id=UUID(test_id),
+   223	        event_id=UUID(event_id),
+   224	        run_id=UUID(run_id)
+   225	    )
+   226	
+   227	    return {
+   228	        "status": "ok",
+   229	        "response": submit_result
+   230	    }
+   231	
+   232	
+   233	@bp.route("/issues/get", methods=["GET"])
+   234	@api_login_required
+   235	def issues_get():
+   236	    filter_key = request.args.get("filterKey")
+   237	    if not filter_key:
+   238	        raise Exception("Filter key not provided in the request")
+   239	    key_value = request.args.get("id")
+   240	    if not key_value:
+   241	        raise Exception("Id wasn't provided in the request")
+   242	    key_value = UUID(key_value)
+   243	    aggregate_by_issue = request.args.get("aggregateByIssue")
+   244	    aggregate_by_issue = bool(int(aggregate_by_issue)) if aggregate_by_issue else False
+   245	    product_version = request.args.get("productVersion") or None
+   246	    include_no_version = bool(int(request.args.get("includeNoVersion", 0)))
+   247	
+   248	    service = IssueService()
+   249	    issues = service.get(
+   250	        filter_key=filter_key,
+   251	        filter_id=key_value,
+   252	        aggregate_by_issue=aggregate_by_issue,
+   253	        product_version=product_version,
+   254	        include_no_version=include_no_version,
+   255	    )
+   256	
+   257	    return {
+   258	        "status": "ok",
+   259	        "response": issues
+   260	    }
+   261	
+   262	
+   263	@bp.route("/issues/delete", methods=["POST"])
+   264	@api_login_required
+   265	def issues_delete():
+   266	    payload = get_payload(client_request=request)
+   267	    service = IssueService()
+   268	    result = service.delete(issue_id=payload["issue_id"], run_id=payload["run_id"])
+   269	
+   270	    return {
+   271	        "status": "ok",
+   272	        "response": result
+   273	    }
+   274	
+   275	
+   276	@bp.route("/run/<string:run_id>/comments", methods=["GET"])
+   277	@api_login_required
+   278	def get_testrun_comments(run_id: str):
+   279	    service = TestRunService()
+   280	    comments = service.get_run_comments(
+   281	        run_id=UUID(run_id)
+   282	    )
+   283	
+   284	    return {
+   285	        "status": "ok",
+   286	        "response": comments
+   287	    }
+   288	
+   289	
+   290	@bp.route("/run/<string:run_id>/pytest/results", methods=["GET"])
+   291	@api_login_required
+   292	def get_testrun_pytest_results(run_id: str):
+   293	    service = TestRunService()
+   294	    res = service.get_pytest_run_results(
+   295	        run_id=UUID(run_id)
+   296	    )
+   297	
+   298	    return {
+   299	        "status": "ok",
+   300	        "response": res
+   301	    }
+   302	
+   303	
+   304	@bp.route("/comment/<string:comment_id>/get", methods=["GET"])
+   305	@api_login_required
+   306	def get_single_comment(comment_id: str):
+   307	    service = TestRunService()
+   308	    comment = service.get_run_comment(
+   309	        comment_id=UUID(comment_id)
+   310	    )
+   311	
+   312	    return {
+   313	        "status": "ok",
+   314	        "response": comment
+   315	    }
+   316	
+   317	
+   318	@bp.route("/test/<string:test_id>/run/<string:run_id>/comments/submit", methods=["POST"])
+   319	@api_login_required
+   320	def submit_testrun_comment(test_id: str, run_id: str):
+   321	    payload = get_payload(request)
+   322	    service = TestRunService()
+   323	    result = service.post_run_comment(
+   324	        test_id=UUID(test_id),
+   325	        run_id=UUID(run_id),
+   326	        message=payload["message"],
+   327	        reactions=payload["reactions"],
+   328	        mentions=payload["mentions"],
+   329	    )
+   330	
+   331	    return {
+   332	        "status": "ok",
+   333	        "response": result
+   334	    }
+   335	
+   336	
+   337	@bp.route("/test/<string:test_id>/run/<string:run_id>/comment/<string:comment_id>/update", methods=["POST"])
+   338	@api_login_required
+   339	def test_run_update_comment(test_id: str, run_id: str, comment_id: str):
+   340	    payload = get_payload(request)
+   341	    service = TestRunService()
+   342	    result = service.update_run_comment(
+   343	        test_id=UUID(test_id),
+   344	        run_id=UUID(run_id),
+   345	        comment_id=UUID(comment_id),
+   346	        message=payload["message"],
+   347	        reactions=payload["reactions"],
+   348	        mentions=payload["mentions"],
+   349	    )
+   350	
+   351	    return {
+   352	        "status": "ok",
+   353	        "response": result
+   354	    }
+   355	
+   356	
+   357	@bp.route("/test/<string:test_id>/run/<string:run_id>/comment/<string:comment_id>/delete", methods=["POST"])
+   358	@api_login_required
+   359	def test_run_delete_comment(test_id: str, run_id: str, comment_id: str):
+   360	    service = TestRunService()
+   361	    result = service.delete_run_comment(
+   362	        test_id=UUID(test_id),
+   363	        run_id=UUID(run_id),
+   364	        comment_id=UUID(comment_id),
+   365	    )
+   366	
+   367	    return {
+   368	        "status": "ok",
+   369	        "response": result
+   370	    }
+   371	
+   372	
+   373	@bp.route("/terminate_stuck_runs", methods=["POST"])
+   374	@api_login_required
+   375	def sct_terminate_stuck_runs():
+   376	    result = TestRunService().terminate_stuck_runs()
+   377	    return {
+   378	        "status": "ok",
+   379	        "response": {
+   380	            "total": result
+   381	        }
+   382	    }
+   383	
+   384	
+   385	@bp.route("/ignore_jobs", methods=["POST"])
+   386	@api_login_required
+   387	def ignore_jobs():
+   388	    payload = get_payload(request)
+   389	    service = TestRunService()
+   390	
+   391	    result = service.ignore_jobs(test_id=UUID(payload["testId"]), reason=payload["reason"])
+   392	
+   393	    return {
+   394	        "status": "ok",
+   395	        "response": {
+   396	            "affectedJobs": result
+   397	        }
+   398	    }
+   399	
+   400	
+   401	@bp.route("/get_runs_by_test_id_run_id", methods=["POST"])
+   402	@api_login_required
+   403	def get_runs_by_test_id_run_id():
+   404	    payload: list[tuple[UUID, UUID]] = get_payload(request)
+   405	    service = TestRunService()
+   406	
+   407	    result = service.resolve_run_build_id_and_number_multiple(payload)
+   408	
+   409	    return {
+   410	        "status": "ok",
+   411	        "response": {
+   412	            "runs": result
+   413	        }
+   414	    }
+   415	
+   416	
+   417	@bp.route("/jenkins/params", methods=["POST"])
+   418	@api_login_required
+   419	def get_jenkins_job_params():
+   420	
+   421	    payload = get_payload(request)
+   422	    service = JenkinsService()
+   423	
+   424	    result = service.retrieve_job_parameters(
+   425	        build_id=payload["buildId"],
+   426	        build_number=payload["buildNumber"],
+   427	        from_defaults=payload.get("fromDefaults", False),
+   428	    )
+   429	
+   430	    return {
+   431	        "status": "ok",
+   432	        "response": {
+   433	            "parameters": result
+   434	        }
+   435	    }
+   436	
+   437	
+   438	@bp.route("/jenkins/build", methods=["POST"])
+   439	@api_login_required
+   440	def build_jenkins_job():
+   441	
+   442	    payload = get_payload(request)
+   443	    service = JenkinsService()
+   444	
+   445	    # scylla-cluster-tests jobs require exactly one Scylla version source to be
+   446	    # set, otherwise the build fails to start. Validate before triggering so the
+   447	    # caller (CLI/UI/API) gets a clear error instead of a broken run. Skipped
+   448	    # when the test/plugin can't be resolved (e.g. a brand-new job).
+   449	    try:
+   450	        test = ArgusTest.get(build_system_id=payload["buildId"])
+   451	    except DocumentNotFound:
+   452	        test = None
+   453	    if test and test.plugin_name == "scylla-cluster-tests":
+   454	        JenkinsService.validate_sct_version_source(payload["parameters"])
+   455	
+   456	    result = service.build_job(build_id=payload["buildId"], params=payload["parameters"])
+   457	
+   458	    response = {
+   459	        "queueItem": result
+   460	    }
+   461	    # The CLI opts in via includeBuildNumber to receive the guessed next build
+   462	    # number, so it can print a stable Argus run link without waiting for the
+   463	    # build to leave the queue. Omitted (not fatal) when it can't be resolved.
+   464	    if payload.get("includeBuildNumber"):
+   465	        next_build_number = service.next_build_number(build_id=payload["buildId"])
+   466	        if next_build_number > 0:
+   467	            response["nextBuildNumber"] = next_build_number
+   468	
+   469	    return {
+   470	        "status": "ok",
+   471	        "response": response
+   472	    }
+   473	
+   474	
+   475	@bp.route("/jenkins/queue_info")
+   476	@api_login_required
+   477	def get_queue_info():
+   478	    queue_item = request.args.get("queueItem")
+   479	    if not queue_item:
+   480	        raise Exception("No queueItem provided")
+   481	    service = JenkinsService()
+   482	    result = service.get_queue_info(int(queue_item))
+   483	
+   484	    return {
+   485	        "status": "ok",
+   486	        "response": {
+   487	            "queueItem": result
+   488	        }
+   489	    }
+   490	
+   491	
+   492	@bp.route("/jenkins/clone/targets")
+   493	@api_login_required
+   494	def get_clone_targets():
+   495	    test_id = request.args.get("testId")
+   496	    if not test_id:
+   497	        raise Exception("No testId provided")
+   498	    service = JenkinsService()
+   499	    result = service.get_releases_for_clone(test_id)
+   500	
+   501	    return {
+   502	        "status": "ok",
+   503	        "response": {
+   504	            "targets": result
+   505	        }
+   506	    }
+   507	
+   508	
+   509	@bp.route("/jenkins/clone/groups")
+   510	@api_login_required
+   511	def get_groups_for_target():
+   512	    target_id = request.args.get("targetId")
+   513	    if not target_id:
+   514	        raise Exception("No targetId provided")
+   515	    service = JenkinsService()
+   516	    result = service.get_groups_for_release(target_id)
+   517	
+   518	    return {
+   519	        "status": "ok",
+   520	        "response": {
+   521	            "groups": result
+   522	        }
+   523	    }
+   524	
+   525	
+   526	@bp.route("/jenkins/clone/create", methods=["POST"])
+   527	@api_login_required
+   528	def clone_jenkins_job():
+   529	
+   530	    payload = get_payload(request)
+   531	    service = JenkinsService()
+   532	
+   533	    result = service.clone_job(
+   534	        current_test_id=payload["currentTestId"],
+   535	        new_name=payload["newName"],
+   536	        target=payload["target"],
+   537	        group=payload["group"],
+   538	        advanced_settings=payload["advancedSettings"],
+   539	    )
+   540	
+   541	    return {
+   542	        "status": "ok",
+   543	        "response": result
+   544	    }
+   545	
+   546	
+   547	@bp.route("/jenkins/clone/build", methods=["POST"])
+   548	@api_login_required
+   549	def clone_build_jenkins_job():
+   550	
+   551	    payload = get_payload(request)
+   552	    service = JenkinsService()
+   553	
+   554	    result = service.clone_build_job(build_id=payload["buildId"], params=payload["parameters"])
+   555	
+   556	    return {
+   557	        "status": "ok",
+   558	        "response": result
+   559	    }
+   560	
+   561	
+   562	@bp.route("/jenkins/clone/settings")
+   563	@api_login_required
+   564	def get_clone_job_advanced_settings():
+   565	    build_id = request.args.get("buildId")
+   566	    if not build_id:
+   567	        raise Exception("No testId provided")
+   568	    service = JenkinsService()
+   569	    result = service.get_advanced_settings(build_id)
+   570	
+   571	    return {
+   572	        "status": "ok",
+   573	        "response": result
+   574	    }
+   575	
+   576	
+   577	@bp.route("/jenkins/clone/settings/change", methods=["POST"])
+   578	@api_login_required
+   579	def set_job_settings():
+   580	    payload = get_payload(request)
+   581	    service = JenkinsService()
+   582	    test = ArgusTest.get(build_system_id=payload["buildId"])
+   583	    result = service.adjust_job_settings(build_id=test.build_system_id,
+   584	                                         plugin_name=test.plugin_name, settings=payload["settings"])
+   585	
+   586	    return {
+   587	        "status": "ok",
+   588	        "response": result
+   589	    }
+   590	
+   591	
+   592	@bp.route("/jenkins/clone/settings/validate", methods=["POST"])
+   593	@api_login_required
+   594	def clone_validate_new_settings():
+   595	
+   596	    payload = get_payload(request)
+   597	    service = JenkinsService()
+   598	
+   599	    result = service.verify_job_settings(build_id=payload["buildId"], new_settings=payload["newSettings"])
+   600	
+   601	    return {
+   602	        "status": "ok",
+   603	        "response": result
+   604	    }
+   605	
+   606	
+   607	@bp.route("/pytest/<string:test_name>/results")
+   608	@api_login_required
+   609	def get_pytest_test_results(test_name: str):
+   610	
+   611	    before = request.args.get("before")
+   612	    after = request.args.get("after")
+   613	
+   614	    result = TestRunService().get_pytest_test_results(test_name=test_name, before=before, after=after)
+   615	
+   616	    return {
+   617	        "status": "ok",
+   618	        "response": result
+   619	    }
+   620	
+   621	
+   622	@bp.route("/pytest/<string:test_name>/stats/<string:field_name>/<string:aggr_function>")
+   623	@api_login_required
+   624	def get_pytest_test_field_stats(test_name: str, field_name: str, aggr_function: str):
+   625	    """
+   626	        Method: GET
+   627	        Params:
+   628	            test_name: name of a pytest unit, for example "sample.py::TestSample::test_sampe"
+   629	            field_name: a field inside PytestResultTable that supports aggregation, e.g. duration
+   630	            aggr_function: Supported: avg, count, min, max - which function to use for the aggregate
+   631	    """
+   632	
+   633	    result = TestRunService().get_pytest_test_field_stats(test_name=test_name, field_name=field_name,
+   634	                                                          aggr_function=aggr_function, query=dict(request.args))
+   635	
+   636	    return {
+   637	        "status": "ok",
+   638	        "response": result
+   639	    }
+   640	from flask import Blueprint, request
+   641	
+   642	from argus.backend.error_handlers import handle_api_exception
+   643	from argus.backend.service.email_service import EmailService
+   644	from argus.backend.service.testrun import TestRunService
+   645	from argus.backend.service.user import api_login_required
+   646	from argus.backend.service.client_service import ClientService
+   647	from argus.backend.util.common import get_payload
+   648	from argus.backend.plugins.loader import AVAILABLE_PLUGINS
+   649	from argus.backend.controller.ssh_api import bp as ssh_bp
+   650	from argus.backend.controller.replay_api import bp as replay_bp
+   651	
+   652	bp = Blueprint("client_api", __name__, url_prefix="/client")
+   653	bp.register_error_handler(Exception, handle_api_exception)
+   654	bp.register_blueprint(ssh_bp)
+   655	bp.register_blueprint(replay_bp)
+   656	for plugin in AVAILABLE_PLUGINS.values():
+   657	    if plugin.controller:
+   658	        bp.register_blueprint(plugin.controller)
+   659	
+   660	
+   661	@bp.route("/testrun/<string:run_id>/info", methods=["GET"])
+   662	@api_login_required
+   663	def get_run_info(run_id: str):
+   664	    result = ClientService().get_run_info(run_id=run_id)
+   665	    return {
+   666	        "status": "ok",
+   667	        "response": result
+   668	    }
+   669	
+   670	
+   671	@bp.route("/testrun/<string:run_type>/submit", methods=["POST"])
+   672	@api_login_required
+   673	def submit_run(run_type: str):
+   674	    payload = get_payload(request)
+   675	    result = ClientService().submit_run(run_type=run_type, request_data=payload)
+   676	    return {
+   677	        "status": "ok",
+   678	        "response": result
+   679	    }
+   680	
+   681	
+   682	@bp.route("/testrun/<string:run_type>/<string:run_id>/get", methods=["GET"])
+   683	@api_login_required
+   684	def get_run(run_type: str, run_id: str):
+   685	    result = ClientService().get_run(run_type=run_type, run_id=run_id)
+   686	    return {
+   687	        "status": "ok",
+   688	        "response": result
+   689	    }
+   690	
+   691	
+   692	@bp.route("/testrun/<string:run_type>/<string:run_id>/heartbeat", methods=["POST"])
+   693	@api_login_required
+   694	def run_heartbeat(run_type: str, run_id: str):
+   695	    result = ClientService().heartbeat(run_type=run_type, run_id=run_id)
+   696	    return {
+   697	        "status": "ok",
+   698	        "response": result
+   699	    }
+   700	
+   701	
+   702	@bp.route("/testrun/<string:run_type>/<string:run_id>/get_status")
+   703	@api_login_required
+   704	def run_get_status(run_type: str, run_id: str):
+   705	    result = ClientService().get_run_status(run_type=run_type, run_id=run_id)
+   706	    return {
+   707	        "status": "ok",
+   708	        "response": result
+   709	    }
+   710	
+   711	
+   712	@bp.route("/testrun/<string:run_type>/<string:run_id>/set_status", methods=["POST"])
+   713	@api_login_required
+   714	def run_set_status(run_type: str, run_id: str):
+   715	    payload = get_payload(request)
+   716	    result = ClientService().update_run_status(run_type=run_type, run_id=run_id, new_status=payload["new_status"])
+   717	    return {
+   718	        "status": "ok",
+   719	        "response": result
+   720	    }
+   721	
+   722	
+   723	@bp.route("/testrun/<string:run_type>/<string:run_id>/update_product_version", methods=["POST"])
+   724	@api_login_required
+   725	def run_update_product_version(run_type: str, run_id: str):
+   726	    payload = get_payload(request)
+   727	    result = ClientService().submit_product_version(
+   728	        run_type=run_type, run_id=run_id, version=payload["product_version"])
+   729	    return {
+   730	        "status": "ok",
+   731	        "response": result
+   732	    }
+   733	
+   734	
+   735	@bp.route("/testrun/<string:run_type>/<string:run_id>/logs/submit", methods=["POST"])
+   736	@api_login_required
+   737	def run_submit_logs(run_type: str, run_id: str):
+   738	    payload = get_payload(request)
+   739	    result = ClientService().submit_logs(run_type=run_type, run_id=run_id, logs=payload["logs"])
+   740	    return {
+   741	        "status": "ok",
+   742	        "response": result
+   743	    }
+   744	
+   745	
+   746	
+   747	@bp.route("/<string:run_id>/config/submit", methods=["POST"])
+   748	@api_login_required
+   749	def submit_run_config(run_id: str):
+   750	    payload = get_payload(request)
+   751	    result = ClientService().submit_config(run_id, config_name=payload["name"], config_content=payload["content"])
+   752	    return {
+   753	        "status": "ok",
+   754	        "response": result
+   755	    }
+   756	
+   757	
+   758	@bp.route("/<string:run_id>/config/all", methods=["GET"])
+   759	@api_login_required
+   760	def get_all_run_configs(run_id: str):
+   761	    result = ClientService().get_all_configs(run_id)
+   762	    return {
+   763	        "status": "ok",
+   764	        "response": result
+   765	    }
+   766	
+   767	
+   768	
+   769	
+   770	@bp.route("/testrun/<string:run_type>/<string:run_id>/finalize", methods=["POST"])
+   771	@api_login_required
+   772	def run_finalize(run_type: str, run_id: str):
+   773	    try:
+   774	        payload = get_payload(request)
+   775	    except Exception:
+   776	        payload = None
+   777	    result = ClientService().finish_run(run_type=run_type, run_id=run_id, payload=payload)
+   778	    return {
+   779	        "status": "ok",
+   780	        "response": result
+   781	    }
+   782	
+   783	
+   784	@bp.route("/testrun/<string:run_type>/<string:run_id>/submit_results", methods=["POST"])
+   785	@api_login_required
+   786	def submit_results(run_type: str, run_id: str):
+   787	    payload = get_payload(request)
+   788	    return ClientService().submit_results(run_type=run_type, run_id=run_id, results=payload)
+   789	
+   790	
+   791	@bp.route("/testrun/pytest/result/submit", methods=["POST"])
+   792	@api_login_required
+   793	def submit_pytest_result():
+   794	    payload = get_payload(request)
+   795	    result = ClientService().submit_pytest_result(request_data=payload)
+   796	    return {
+   797	        "status": "ok",
+   798	        "response": result
+   799	    }
+   800	
+   801	
+   802	@bp.route("/testrun/pytest/<string:test_name>/stats/<string:field_name>/<string:aggr_function>")
+   803	@api_login_required
+   804	def get_pytest_test_field_stats(test_name: str, field_name: str, aggr_function: str):
+   805	    """
+   806	        Method: GET
+   807	        Params:
+   808	            test_name: name of a pytest unit, for example "sample.py::TestSample::test_sampe"
+   809	            field_name: a field inside PytestResultTable that supports aggregation, e.g. duration
+   810	            aggr_function: Supported: avg, count, min, max - which function to use for the aggregate
+   811	    """
+   812	    result = TestRunService().get_pytest_test_field_stats(test_name=test_name, field_name=field_name,
+   813	                                                          aggr_function=aggr_function, query=dict(request.args))
+   814	
+   815	    return {
+   816	        "status": "ok",
+   817	        "response": result
+   818	    }
+   819	
+   820	
+   821	@bp.route("/testrun/report/email", methods=["POST"])
+   822	@api_login_required
+   823	def send_email_report():
+   824	    payload = get_payload(request)
+   825	    result = EmailService().send_report(request_data=payload)
+   826	    return {
+   827	        "status": "ok",
+   828	        "response": result
+   829	    }
+   830	
+   831	
+   832	@bp.route("/testrun/report", methods=["POST"])
+   833	@api_login_required
+   834	def render_email_report():
+   835	    payload = get_payload(request)
+   836	    result = EmailService().display_report(request_data=payload)
+   837	    return result

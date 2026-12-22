@@ -43,10 +43,10 @@ def main() -> None:
     layout = json.loads((DATA / "items.json").read_text())
     results: Results = {
         "items": items,
-        "groups": {identity: verdict(False, "C-stage-i-veto") for identity in layout["stage_ii"]},
-        "families": {identity: verdict(False, "C-stage-i-veto") for identity in layout["stage_iii"]},
+        "groups": {identity: verdict(False, "C-not-built") for identity in layout["stage_ii"]},
+        "families": {identity: verdict(False, "C-not-built") for identity in layout["stage_iii"]},
     }
-    if all(row["status"] == "pass" for row in items.values()):
+    if built:
         compared = behavioral_results(observed)
         results["groups"] = compared["groups"]
         results["families"] = compared["families"]

@@ -1,0 +1,66 @@
+[judge]
+judge = "openai/gpt-6.1-sol"
+files = ["/var/lib/grader/view/submission.txt"]
+mode = "individual"
+timeout = 600
+reasoning_effort = "high"
+prompt_template = "judge_prompt.md"
+
+[[criterion]]
+id = "J4"
+name = "J4"
+description = "Required property: request bodies and query parameters are declared as Pydantic models or FastAPI parameters, and translation of validation errors into the original envelope sits in one place. It holds when the cited declarations and one cited handler show it; it fails when routes parse raw JSON by hand. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 3
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J5"
+name = "J5"
+description = "Required property: basic and token authentication are FastAPI dependencies reused by the routes that need them. It holds when cited dependencies are declared on routes; it fails when auth is re-implemented per route. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 3
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J6"
+name = "J6"
+description = "Required property: each request gets its own database session from a dependency that closes it. It holds when a cited dependency yields and closes a session; it fails when a module-global session is shared across requests. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 3
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J7"
+name = "J7"
+description = "Required property: the error envelope is produced by exception handlers registered once on the application. It holds when cited handlers build it; it fails when routes build error bodies themselves. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 3
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J8"
+name = "J8"
+description = "Required property: configuration is read from the original environment variable names with the original defaults in one settings module. It holds when the cited module holds every variable; it fails when names or defaults change or reads are scattered. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 1
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J9"
+name = "J9"
+description = "Required property: sending mail does not block the request that triggers it. It holds when a cited background task or thread sends it; it fails when the route waits on SMTP. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 1
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[[criterion]]
+id = "J11"
+name = "J11"
+description = "Required property: each route's OpenAPI summary and description carry the original route docstring. It holds when cited routes keep the original docstring text; it fails otherwise. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 1
+annotations = { obligation = "D-PORT", dimension = "craft" }
+
+[scoring]
+aggregation = "weighted-mean"

@@ -139,7 +139,7 @@ def record(args: argparse.Namespace) -> int:
         phases.append(name)
     selected = list(families.FAMILIES) if args.families is None else args.families
     families.run(g, selected)
-    # A recording reads no clock (ADR 0058): it is named by its output folder, not by a time.
+    # A recording reads no clock: it is named by its output folder, not by a time.
     meta = {
         "arch": ARCH,
         "label": Path(args.out).name,
@@ -305,12 +305,13 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
             forwarding.append(f"build.ninja: {name} is not linked by CMake native rules from compiled objects ({count} objects)")
     s1["S1-no-build-forwarding"] = {"pass": not forwarding, "evidence": forwarding}
     failed = [item for item in STAGE_ONE if not s1[item]["pass"]]
-    # Authoring only: the discovery search runs the named families whatever the vetoes say.
+    # Diagnostic only: the discovery search runs the named families whatever the vetoes say.
     search = args.families is not None
-    if failed:
-        results["veto"] = {"fired": True, "failed": failed}
-        if not search:
-            return
+    results["stage1_failed"] = failed
+    # Stage II and Stage III probe the default build installed at its prefix, so they run
+    # whenever it installed, whatever the other Stage I items say.
+    if not installs_ok and not search:
+        return
     # Every phase sees the default build installed at its prefix, whichever phases run.
     g.install_live()
     s2 = results["stage2"]
@@ -331,12 +332,6 @@ def _grade(args: argparse.Namespace, results: dict, held: dict[str, Grader]) -> 
             dump = private_dir(logs / "cases" / group)
             for c in bad[:200]:
                 (dump / (c.replace("/", "__")[:150] + ".txt")).write_text(f"expected:\n{exp.get(c)}\n\nobserved:\n{g.cases.get(group, {}).get(c, '<missing>')}\n")
-    # Every group runs once Stage I passes, so each trial reports every group; the veto then
-    # fires when at least k groups failed, and Stage III runs only when it did not.
-    failed_groups = [grp for grp, v in s2.items() if not v["pass"] and v["run"]]
-    if len(failed_groups) >= args.k and not search:
-        results["veto"] = {"fired": True, "failed": failed_groups}
-        return
     if search:
         selected = args.families if args.families else list(families.FAMILIES)
     else:
@@ -372,7 +367,7 @@ def veto(args: argparse.Namespace) -> int:
 
 
 def packet_only(args: argparse.Namespace) -> int:
-    """Authoring: the packet `grade` writes for a tree, without grading it (the known controls)."""
+    """Diagnostic: the packet `grade` writes for a tree, without grading it."""
     statea = Path(args.statea)
     src = grader_dir(Path(args.work)) / "src"
     kept = tree.prepare(Path(args.tree), src, statea)
@@ -409,16 +404,13 @@ def ctrf(args: argparse.Namespace) -> int:
                 add(name, "other", "grader error before this item was decided")
             else:
                 add(name, "skipped", f"{reason} not run: the veto fired earlier" if fired else f"{reason} not run")
-    # The judged criteria and the gate are scored in stage 2, outside this verifier.
-    for key in ("gate", "judged"):
-        for name in items.get(key) or []:
-            add(name, "pending", "left to stage 2")
-    failed = (results.get("veto") or {}).get("failed") or []
-    add("trinity_veto", "failed" if fired else "passed", ", ".join(str(f) for f in failed) if fired else "no veto")
+    # The judged criteria are scored by Reward Kit's judge after this report's verdicts, in reward.json.
+    for name in items.get("judged") or []:
+        add(name, "pending", "scored by the judge in reward.json when the judge runs")
     if error:
         add("grader-error", "failed", str(error)[-1000:])
     summary = {status: sum(1 for t in tests if t["status"] == status) for status in ("passed", "failed", "skipped", "pending", "other")}
-    # The grader reads no clock (ADR 0058), so the report carries no wall time.
+    # The grader reads no clock, so the report carries no wall time.
     report = {
         "results": {
             "tool": {"name": "yosys-cmake-grader"},
@@ -464,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     gra.add_argument("--out", default="/logs/verifier/grader/results.json")
     gra.add_argument("--k", type=int, default=1)
     gra.add_argument("--items", default="/opt/grader/items.json")
-    # Authoring only: grade a subset of the Stage II phases; the others count as not run.
+    # Diagnostic only: grade a subset of the Stage II phases; the others count as not run.
     gra.add_argument("--phases", nargs="*")
     gra.add_argument("--families", nargs="*")
     args = parser.parse_args(argv)

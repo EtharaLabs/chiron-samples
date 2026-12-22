@@ -6,7 +6,9 @@ def fingerprint(window: tuple[str, ...]) -> str:
 
 
 def corpus_windows() -> set[str]:
-    windows = set((DATA / "retired-source-fingerprints.txt").read_text().splitlines())
+    windows: set[str] = set()
+    for part in sorted(DATA.glob("retired-source-fingerprints-*.txt")):
+        windows.update(part.read_text().splitlines())
     if not windows:
         raise FileNotFoundError("C-retired-corpus")
     return windows

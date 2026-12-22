@@ -1,0 +1,74 @@
+schema_version = "1.4"
+# The reward is continuous in [0, 1].
+reward_type = "bounded_continuous"
+
+# The grader copies /app without git metadata, build trees, caches, object files or bytecode.
+[[artifacts]]
+source = "/app"
+exclude = [".git", ".venv", "venv", "__pycache__", "*.pyc", "*.pyo", "*.o", "*.so", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".cache", "node_modules", "build", "dist", "*.egg-info"]
+
+[task]
+name = "ethara/flask-to-fastapi-microblog-api"
+version = "1.0.0"
+description = "Port the microblog-api blogging service from Flask to FastAPI in place, with every client-visible behaviour, the database schema, the fake-data command and the test suite kept."
+authors = [{ name = "elhaan.daud", email = "elhaan.daud@ethara.ai" }]
+keywords = ["python", "flask", "fastapi", "framework-migration", "http-api", "sqlalchemy", "alembic", "pydantic"]
+
+[metadata]
+harbor_release = "0.24.0"
+null_floor = 0.0
+discrimination_weight = 1.0
+platforms = ["linux/amd64", "linux/arm64"]
+
+[agent]
+timeout_sec = 7200
+user = 1000
+network_mode = "no-network"
+
+# Public network serves the image build only; the agent phase above has none.
+[environment]
+docker_image = "public.ecr.aws/d4u1d3p6/chiron@sha256:5bcf58cd7632f519947c054eae19dc0dcf1166a2b95d4e4a3c43864713d7f5e7"
+network_mode = "public"
+build_timeout_sec = 3600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+
+[verifier]
+timeout_sec = 7200
+user = "2002"
+environment_mode = "separate"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
+
+# The judge key is not declared here: a runner passes it at run time with
+# `harbor run --ve 'OPENAI_API_KEY=${OPENAI_API_KEY}'`. Without it the reward is the compiled score alone.
+[verifier.env]
+LITELLM_LOCAL_MODEL_COST_MAP = "True"
+
+[verifier.environment]
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
+build_timeout_sec = 3600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+
+[upstream_provenance]
+origin = "derived"
+provenance_date = "2024-07-07"
+source_kind = "public_repository"
+upstream_benchmark = "none: the source is an application repository, not a benchmark"
+license = "MIT"
+modifications = [
+    "the upstream git history is dropped; /app holds the pinned tree as one fresh commit",
+    "the original is kept runnable read-only under /opt/oracle with oracle-serve and oracle-seed",
+]
+
+[upstream_provenance.source]
+canonical_repo = "github.com/miguelgrinberg/microblog-api"
+fork_ancestry_digest = "sha256:5896d8d57abb9a2dcfb8b0ca44171dbcf37d04039875fb891fe62de02d02288b"
+base_commit = "e250d7115b47010ff0e7051d5868485fff4e32fb"
+event_timestamp = "2024-07-07T12:46:39+01:00"

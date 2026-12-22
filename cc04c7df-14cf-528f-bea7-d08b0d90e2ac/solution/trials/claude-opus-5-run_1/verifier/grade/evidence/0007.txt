@@ -1,0 +1,57 @@
+=== submission file: folding-stats-rest/src/main/java/me/zodac/folding/rest/controller/UserController.java (added against State A) ===
+@@ lines 73-97 of 416
+73 +| 
+74 +| /**
+75 +|  * REST endpoints for <code>Team Competition</code> {@link User}s.
+76 +|  *
+77 +|  * @see me.zodac.folding.client.java.request.UserRequestSender
+78 +|  * @see me.zodac.folding.client.java.response.UserResponseParser
+79 +|  */
+80 +| @RestController
+81 +| @RequestMapping("/users")
+82 +| public class UserController {
+83 +| 
+84 +|     private static final Logger LOGGER = LogManager.getLogger();
+85 +| 
+86 +|     private final FoldingStatsCore foldingStatsCore;
+87 +| 
+88 +|     /**
+89 +|      * {@link Autowired} constructor.
+90 +|      *
+91 +|      * @param foldingStatsCore the {@link FoldingStatsCore}
+92 +|      */
+93 +|     @Autowired
+94 +|     public UserController(final FoldingStatsCore foldingStatsCore) {
+95 +|         this.foldingStatsCore = foldingStatsCore;
+96 +|     }
+97 +| 
+@@ lines 106-114 of 416
+106 +|     @WriteRequired
+107 +|     @RolesAllowed("admin")
+108 +|     public ResponseEntity<String> create(@RequestBody(required = false) final UserRequest userRequest,
+109 +|                                          final HttpServletRequest request) {
+110 +|         LOGGER.debug("POST request received to create user at '{}' with request: {}", request::getRequestURL, () -> userRequest);
+111 +| 
+112 +|         final ValidationResult<User> validationResult = validateCreate(userRequest);
+113 +|         if (validationResult.isFailure()) {
+114 +|             return ValidationFailureResponseMapper.map(validationResult);
+@@ lines 142-150 of 416
+142 +|     @WriteRequired
+143 +|     @RolesAllowed("admin")
+144 +|     public ResponseEntity<String> createBatchOf(@RequestBody(required = false) final Collection<UserRequest> userRequests,
+145 +|                                                 final HttpServletRequest request) {
+146 +|         LOGGER.debug("POST request received to create {} users at '{}' with request: {}", userRequests::size, request::getRequestURL,
+147 +|             () -> userRequests);
+148 +| 
+149 +|         final Collection<User> validUsers = new ArrayList<>(userRequests.size() / 2);
+150 +|         final Collection<ValidationFailure> failedValidationResponses = new ArrayList<>(userRequests.size() / 2);
+@@ lines 204-212 of 416
+204 +|     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+205 +|     @ReadRequired
+206 +|     @PermitAll
+207 +|     public ResponseEntity<String> getAll(final HttpServletRequest request) {
+208 +|         LOGGER.debug("GET request received for all users at '{}'", request::getRequestURL);
+209 +| 
+210 +|         try {
+211 +|             final Collection<User> elements = foldingStatsCore.getAllUsersWithoutPasskeys();
+212 +|             return cachedOk(elements, request, untilNextMonthUtc(ChronoUnit.SECONDS));

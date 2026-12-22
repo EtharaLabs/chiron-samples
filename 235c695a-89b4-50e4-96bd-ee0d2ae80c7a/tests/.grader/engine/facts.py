@@ -1,4 +1,4 @@
-"""Deterministic facts for the two-stage judge packet.
+"""Deterministic facts for the judge packet.
 
 Every function here reads only the migrated tree and the original tree and returns exact findings
 with a path and a line number. Nothing is sampled, truncated or ordered by chance, so the same two

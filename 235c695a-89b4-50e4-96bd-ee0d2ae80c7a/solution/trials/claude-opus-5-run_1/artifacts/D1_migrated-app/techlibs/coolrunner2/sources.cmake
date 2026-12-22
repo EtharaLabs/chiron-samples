@@ -1,0 +1,8 @@
+target_sources(yosys_objs PRIVATE techlibs/coolrunner2/synth_coolrunner2.cc)
+target_sources(yosys_objs PRIVATE techlibs/coolrunner2/coolrunner2_sop.cc)
+target_sources(yosys_objs PRIVATE techlibs/coolrunner2/coolrunner2_fixup.cc)
+yosys_share_file(share/coolrunner2 techlibs/coolrunner2/cells_latch.v)
+yosys_share_file(share/coolrunner2 techlibs/coolrunner2/cells_sim.v)
+yosys_share_file(share/coolrunner2 techlibs/coolrunner2/cells_counter_map.v)
+yosys_share_file(share/coolrunner2 techlibs/coolrunner2/tff_extract.v)
+yosys_share_file(share/coolrunner2 techlibs/coolrunner2/xc2_dff.lib)

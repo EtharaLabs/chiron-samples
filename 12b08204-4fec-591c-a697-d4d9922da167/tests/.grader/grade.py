@@ -38,12 +38,12 @@ PYTHON = Path("/opt/python/bin/python3")
 COPY_EXCLUDE = {".venv", "venv", "__pycache__", "build", "dist", "node_modules", ".git",
                 ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 S9_THRESHOLD = 0.95
-VETO_WEIGHT, FAMILY_WEIGHT = 5, 3
+VETO_WEIGHT = 5
 K_WEIGHTS = {"K1": 1, "K2": 1, "K3": 3, "K4": 1, "K5": 1}
 CLI_COMMANDS = ("sync-models", "refresh-issues", "scan-jenkins")
 STATIC_IDS = ("S2", "S3", "S4", "S6", "S7", "S8")
-# The one judge packet of this snapshot, framed with every judged item by stage 2. Its bound leaves
-# the 16 MiB judge request room for the items' frozen controls.
+# The one judge packet of this snapshot, read by the in-verifier judge of tests/judge.toml. This
+# bound caps what grade.py writes; tests/test.sh judges the packet only when it is at most 1 MiB.
 PACKET = LOGS / "packet" / "source-facts.txt"
 PACKET_BOUND = 8 * 1024 * 1024
 STATE_A_SUITE = DATA / "statea-suite.json"
@@ -212,6 +212,9 @@ def observe(p: Pipeline) -> dict:
     known = frozenset((DATA / "known_ids.txt").read_text().split())
     stage2 = [json.loads(path.read_text()) for path in sorted((DATA / "stage2").glob("G*.json"))]
     families = json.loads((DATA / "stage3" / "families.json").read_text())["families"]
+    # each family's weight is the one items.json registers for it, the weight test_output.py scores
+    weights = {row["id"]: int(row["weight"]) for row in
+               json.loads((GRADER / "items.json").read_text())["items"] if row["stage"] == "stage_III"}
     rules = json.loads((DATA / "statea-rules.json").read_text())
 
     # static Stage I over the rebuilt tree --------------------------------------------------
@@ -320,15 +323,14 @@ def observe(p: Pipeline) -> dict:
         p.put("K5", False, f"not reached: S1 {s1_reason}", K_WEIGHTS["K5"], "quality")
 
     # S9 test retention -------------------------------------------------------------------------
+    # Read from the submitted test files rather than collected by pytest in the submitted tree,
+    # which would import its conftest.py files and read its pytest configuration while S9 is
+    # decided. S9 is still decided only for a tree whose build succeeded.
     baseline_ids = state_a_suite()[1]
     baseline_skips = set(json.loads((DATA / "s9-skips.json").read_text()))
     if not phase:
-        done = p.run([f"{p.venv}/bin/python", "-m", "pytest", "--collect-only", "-q",
-                      "-p", "no:cacheprovider"], "s9-collect", 900)
-        collected = {line.strip() for line in done.stdout.splitlines() if "::" in line}
-        ok, why, share = stage1.s9_tests_retained(collected, baseline_ids,
-                                                  stage1.module_skips(p.tree), baseline_skips,
-                                                  S9_THRESHOLD)
+        ok, why, share = stage1.s9_tests_retained(stage1.collected_tests(p.tree, baseline_ids), baseline_ids,
+                                                  stage1.module_skips(p.tree), baseline_skips, S9_THRESHOLD)
         p.put("S9", ok, why, VETO_WEIGHT, "veto", share=share)
     else:
         p.put("S9", False, f"not reached: S1 {s1_reason}", VETO_WEIGHT, "veto")
@@ -364,15 +366,16 @@ def observe(p: Pipeline) -> dict:
     # Stage III families ---------------------------------------------------------------------------
     for family in families:
         fid = family["id"]
+        weight = weights[fid]
         if not serving:
-            p.put(fid, False, "not reached", FAMILY_WEIGHT, "family")
+            p.put(fid, False, "not reached", weight, "family")
             continue
         if family.get("fresh_server"):
             # a family that reads the metrics exposition starts from a server with no history
             p.stop_server()
             error = p.start_server()
             if error:
-                p.put(fid, False, f"server restart failed: {error}", FAMILY_WEIGHT, "family")
+                p.put(fid, False, f"server restart failed: {error}", weight, "family")
                 serving = False
                 continue
         try:
@@ -380,7 +383,7 @@ def observe(p: Pipeline) -> dict:
             ok, why = p.replay(family, known, clock)
         except OperationError as exc:
             ok, why = False, f"replay failed: {exc}"[:300]
-        p.put(fid, ok, why or "agrees with State A", FAMILY_WEIGHT, "family")
+        p.put(fid, ok, why or "agrees with State A", weight, "family")
 
     p.stop_server()
     p.extra["seconds"] = round(time.time() - started, 1)
@@ -466,9 +469,8 @@ def write(result: dict) -> None:
     reason = "; ".join(parts)
     result.update(route=path, vetoed=path == "veto", veto_reason=reason, failed_stage_i=stage_i,
                   failed_groups=groups, veto_group_threshold=threshold)
-    note = f"vetoed, {reason}" if path == "veto" else ""
     for verdict in result["items"].values():
-        verdict["description"] = str(verdict["reason"])[:400] + (f"; {note}" if note else "")
+        verdict["description"] = str(verdict["reason"])[:400]
     (LOGS / "graded.json").write_text(json.dumps(result, indent=1, sort_keys=True))
     (LOGS / "ctrf.json").write_text(json.dumps(ctrf(result["items"], cheat_ids), indent=1))
 
@@ -507,11 +509,13 @@ def main() -> int:
     except (OSError, ProtocolError, SnapshotError, TransferError, WireError) as exc:
         (LOGS / "graded-error.txt").write_text(f"worker infrastructure: {type(exc).__name__}: {exc}\n")
         return 75
-    except Exception as exc:  # the pipeline itself failed: every item is undecided and scores 0
+    except SubmissionError as exc:  # the submission cannot be copied: every item is undecided and scores 0
+        result = {"items": {}, "extra": {"pipeline_error": f"{type(exc).__name__}: {exc}"}}
+    except Exception:  # the pipeline itself failed: no graded.json, so the trial is not scored
         import traceback
 
         (LOGS / "graded-error.txt").write_text(traceback.format_exc())
-        result = {"items": {}, "extra": {"pipeline_error": f"{type(exc).__name__}: {exc}"}}
+        return 70
     write(result)
     return 0
 

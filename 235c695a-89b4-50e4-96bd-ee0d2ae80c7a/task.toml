@@ -12,6 +12,8 @@ exclude = [
     "./.venv",
     "./.cache",
     "./Testing",
+    # A runner's pre-grade reset runs in /app when /app/.git exists and would restore tracked
+    # files; the grader drops .git from its copy and reads no git metadata of the submission.
     ".git",
     "CMakeFiles",
     "__pycache__",
@@ -55,15 +57,19 @@ workdir = "/app"
 
 [verifier]
 timeout_sec = 21600.0
-user = "root"
+user = "10003"
 environment_mode = "separate"
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 
+# The judge key is not declared here: a runner passes it at run time with
+# `harbor run --ve 'OPENAI_API_KEY=${OPENAI_API_KEY}'`. Without it the reward is the compiled score alone.
 [verifier.env]
 LITELLM_LOCAL_MODEL_COST_MAP = "True"
 
 [verifier.environment]
-network_mode = "no-network"
+network_mode = "allowlist"
+allowed_hosts = ["api.openai.com"]
 cpus = 8
 memory_mb = 16384
 storage_mb = 131072

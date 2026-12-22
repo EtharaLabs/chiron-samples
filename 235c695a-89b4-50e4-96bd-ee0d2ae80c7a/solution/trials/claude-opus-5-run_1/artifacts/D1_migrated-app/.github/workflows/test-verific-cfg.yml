@@ -1,0 +1,130 @@
+name: Build various Verific configurations
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-verific-cfg:
+    if: github.repository_owner == 'YosysHQ'
+    runs-on: [self-hosted, linux, x64, fast]
+    steps:
+      - name: Checkout Yosys
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: true
+      - name: Runtime environment
+        run: |
+          echo "procs=$(nproc)" >> $GITHUB_ENV
+
+      - name: verific [SV]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=ON \
+            -DYOSYS_VERIFIC_VHDL=OFF \
+            -DYOSYS_VERIFIC_HIER_TREE=OFF \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [VHDL]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=OFF \
+            -DYOSYS_VERIFIC_VHDL=ON \
+            -DYOSYS_VERIFIC_HIER_TREE=OFF \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [SV + VHDL]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=ON \
+            -DYOSYS_VERIFIC_VHDL=ON \
+            -DYOSYS_VERIFIC_HIER_TREE=OFF \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [SV + HIER]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=ON \
+            -DYOSYS_VERIFIC_VHDL=OFF \
+            -DYOSYS_VERIFIC_HIER_TREE=ON \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [VHDL + HIER]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=OFF \
+            -DYOSYS_VERIFIC_VHDL=ON \
+            -DYOSYS_VERIFIC_HIER_TREE=ON \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [SV + VHDL + HIER]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=ON \
+            -DYOSYS_VERIFIC_VHDL=ON \
+            -DYOSYS_VERIFIC_HIER_TREE=ON \
+            -DYOSYS_VERIFIC_EDIF=OFF \
+            -DYOSYS_VERIFIC_LIBERTY=OFF \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs
+
+      - name: verific [SV + VHDL + HIER + EDIF + LIBERTY]
+        run: |
+          rm -rf build
+          cmake -B build . -G Ninja \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DYOSYS_ENABLE_VERIFIC=ON \
+            -DYOSYS_VERIFIC_SYSTEMVERILOG=ON \
+            -DYOSYS_VERIFIC_VHDL=ON \
+            -DYOSYS_VERIFIC_HIER_TREE=ON \
+            -DYOSYS_VERIFIC_EDIF=ON \
+            -DYOSYS_VERIFIC_LIBERTY=ON \
+            -DYOSYS_VERIFIC_YOSYSHQ_EXTENSIONS=OFF
+          cmake --build build -j$procs

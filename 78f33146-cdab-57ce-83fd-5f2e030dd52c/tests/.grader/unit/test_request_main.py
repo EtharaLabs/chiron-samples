@@ -1,72 +1,45 @@
-"""Running request.py as a script grades the verifier-owned results stage_one wrote."""
-import json
+"""Running request.py writes the judged packet and nothing else."""
 from pathlib import Path
 import sys
-from typing import Final
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import request
-from grading import Results, verdict
 
-IDENTIFIERS: Final = json.loads(
-    (Path(__file__).resolve().parents[2] / "grader/data/request-identifiers.json").read_text())
+HOOKED = '''\
+class Name(str):
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return handler(str)
+'''
 
 
-def _passing(results: Path, output: Path, data: Path, tests: Path, state_a: Path, monkeypatch) -> None:
-    monkeypatch.setattr(request, "OUTPUT", output)
-    monkeypatch.setattr(request, "DATA", data)
-    monkeypatch.setattr(request, "TESTS", tests)
-    monkeypatch.setattr(request, "STATE_A", state_a)
+def _trees(tmp_path: Path, monkeypatch) -> Path:
+    output, source, state_a = tmp_path / "output", tmp_path / "source", tmp_path / "state-a"
+    (source / "src/app").mkdir(parents=True)
     state_a.mkdir()
-    (data / "weights.json").write_text(json.dumps({IDENTIFIERS["unit_item"]: 1}))
-    (data / "judge-controls.json").write_text(json.dumps({"c1": ["control"]}))
-    (tests / "judge").mkdir(parents=True)
-    (tests / ".gate").mkdir()
-    (tests / "judge/prompt.md").write_text("prompt")
-    (tests / "judge/stages.json").write_text(json.dumps({"provider": "anthropic", "model": "claude-sonnet-5-5",
-                                                         "temperature": 0, "seed": "s", "trials": 20, "passLabel": "yes"}))
-    (tests / "judge.toml").write_text('[[criterion]]\nid = "c1"\ndescription = "d"\n')
-    (tests / ".gate/judge.toml").write_text("criterion = []\n")
-    passed: Results = {"items": {IDENTIFIERS["unit_item"]: verdict(True, "ok")}, "groups": {}, "families": {}}
-    results.write_text(json.dumps(passed))
-
-
-def test_script_writes_request_for_a_passing_result(tmp_path, monkeypatch):
-    # Given
-    output = tmp_path / "output"
-    data = tmp_path / "data"
     output.mkdir()
-    data.mkdir()
-    _passing(output / "results.json", output, data, tmp_path / "tests", tmp_path / "state-a", monkeypatch)
+    (source / "src/app/types.py").write_text(HOOKED)
+    monkeypatch.setattr(request, "OUTPUT", output)
+    monkeypatch.setattr(request, "SOURCE", source)
+    monkeypatch.setattr(request, "STATE_A", state_a)
+    return output
+
+
+def test_script_writes_the_packet_for_the_submitted_tree(tmp_path, monkeypatch):
+    # Given a submitted tree with one schema hook and no results.json
+    output = _trees(tmp_path, monkeypatch)
     # When
     request.main()
-    # Then
-    request_path = output / "judge-request.json"
-    assert request_path.exists()
-    assert json.loads(request_path.read_text())["model"] == "claude-sonnet-5-5"
+    # Then the packet cites the hook by path and line, in a private directory
+    facts = (output / "packet/source-facts.txt").read_text()
+    assert "SUBMISSION src/app/types.py:3 Name.__get_pydantic_core_schema__" in facts
+    assert (output / "packet").stat().st_mode & 0o777 == 0o700
 
 
-def test_script_records_zero_codes_and_request_for_a_failing_result(tmp_path, monkeypatch):
+def test_script_writes_no_request_for_an_external_judge(tmp_path, monkeypatch):
     # Given
-    monkeypatch.setattr(request, "OUTPUT", tmp_path)
-    data = tmp_path / "data"
-    data.mkdir()
-    _passing(tmp_path / "results.json", tmp_path, data, tmp_path / "tests", tmp_path / "state-a", monkeypatch)
-    (tmp_path / "reward.json").mkdir()
-    failed: Results = {"items": {IDENTIFIERS["unit_item"]: verdict(False, "C-manifest")}, "groups": {}, "families": {}}
-    (tmp_path / "results.json").write_text(json.dumps(failed))
+    output = _trees(tmp_path, monkeypatch)
     # When
     request.main()
-    # Then
-    assert json.loads((tmp_path / "zero-codes.json").read_text()) == [IDENTIFIERS["unit_item"]]
-    assert json.loads((tmp_path / "judge-request.json").read_text())["compiled"][IDENTIFIERS["unit_item"]] == 0.0
-
-
-def test_script_refuses_when_results_are_absent(tmp_path, monkeypatch):
-    # Given
-    monkeypatch.setattr(request, "OUTPUT", tmp_path)
-    # When / Then
-    with pytest.raises(FileNotFoundError):
-        request.main()
+    # Then the packet is the only output
+    assert sorted(path.name for path in output.rglob("*")) == ["packet", "source-facts.txt"]

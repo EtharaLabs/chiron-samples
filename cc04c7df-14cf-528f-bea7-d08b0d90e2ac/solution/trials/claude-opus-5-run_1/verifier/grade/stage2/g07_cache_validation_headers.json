@@ -1,0 +1,1375 @@
+{
+ "id": "g07_cache_validation_headers",
+ "cases": [
+  {
+   "case": "setup_create_hardware",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "DummyHardware1",
+     "displayName": "DummyHardware1",
+     "hardwareMake": "NVIDIA",
+     "hardwareType": "GPU",
+     "multiplier": 1.0,
+     "averagePpd": 1
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/1",
+     "content-type": "application/json",
+     "content-length": "177",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"DummyHardware1\",\n  \"displayName\": \"DummyHardware1\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_create_team",
+   "request": {
+    "method": "POST",
+    "path": "/teams",
+    "auth": "admin",
+    "json": {
+     "teamName": "DummyTeam1",
+     "teamDescription": "Cache test team",
+     "forumLink": "http://google.com"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/teams/1",
+     "content-type": "application/json",
+     "content-length": "117",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"DummyTeam1\",\n  \"teamDescription\": \"Cache test team\",\n  \"forumLink\": \"http://google.com\"\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "setup_create_user",
+   "request": {
+    "method": "POST",
+    "path": "/users",
+    "auth": "admin",
+    "json": {
+     "foldingUserName": "DummyUser1",
+     "displayName": "DummyUser1",
+     "passkey": "DummyPasskey12345678901234567890",
+     "category": "NVIDIA_GPU",
+     "hardwareId": 1,
+     "teamId": 1
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/users/1",
+     "content-type": "application/json",
+     "content-length": "530",
+     "date": "Sun, 15 Mar 2026 11:00:12 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"foldingUserName\": \"DummyUser1\",\n  \"displayName\": \"DummyUser1\",\n  \"passkey\": \"DummyPasskey12345678901234567890\",\n  \"category\": \"NVIDIA_GPU\",\n  \"hardware\": {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  \"team\": {\n    \"id\": 1,\n    \"teamName\": \"DummyTeam1\",\n    \"teamDescription\": \"Cache test team\",\n    \"forumLink\": \"http://google.com\"\n  },\n  \"userIsCaptain\": false\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_read",
+   "request": {
+    "method": "GET",
+    "path": "/hardware"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "199",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  }\n]"
+   },
+   "clock_window": [
+    1773572414.614931,
+    1773572414.639049
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/hardware",
+    "headers": {
+     "If-None-Match": "\"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.649113,
+    1773572414.66647
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_conditional_non_matching",
+   "request": {
+    "method": "GET",
+    "path": "/hardware",
+    "headers": {
+     "If-None-Match": "\"deadbeef\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "199",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  }\n]"
+   },
+   "clock_window": [
+    1773572414.674292,
+    1773572414.699369
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_conditional_wildcard",
+   "request": {
+    "method": "GET",
+    "path": "/hardware",
+    "headers": {
+     "If-None-Match": "*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.707875,
+    1773572414.721363
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_conditional_multiple_tags",
+   "request": {
+    "method": "GET",
+    "path": "/hardware",
+    "headers": {
+     "If-None-Match": "\"deadbeef\", \"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.72784,
+    1773572414.744698
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_by_id_read",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "177",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"DummyHardware1\",\n  \"displayName\": \"DummyHardware1\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}"
+   },
+   "clock_window": [
+    1773572414.751064,
+    1773572414.782116
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_by_id_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/1",
+    "headers": {
+     "If-None-Match": "\"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.788499,
+    1773572414.801031
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_by_id_conditional_non_matching",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/1",
+    "headers": {
+     "If-None-Match": "\"deadbeef\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "177",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"DummyHardware1\",\n  \"displayName\": \"DummyHardware1\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}"
+   },
+   "clock_window": [
+    1773572414.808142,
+    1773572414.820298
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_fields_read",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=DummyHardware1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "177",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"hardwareName\": \"DummyHardware1\",\n  \"displayName\": \"DummyHardware1\",\n  \"hardwareMake\": \"NVIDIA\",\n  \"hardwareType\": \"GPU\",\n  \"multiplier\": 1.0,\n  \"averagePpd\": 1\n}"
+   },
+   "clock_window": [
+    1773572414.826801,
+    1773572414.844539
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_fields_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/fields?hardwareName=DummyHardware1",
+    "headers": {
+     "If-None-Match": "\"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.851089,
+    1773572414.86603
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "create_second_hardware",
+   "request": {
+    "method": "POST",
+    "path": "/hardware",
+    "auth": "admin",
+    "json": {
+     "hardwareName": "DummyHardware2",
+     "displayName": "DummyHardware2",
+     "hardwareMake": "AMD",
+     "hardwareType": "CPU",
+     "multiplier": 2.0,
+     "averagePpd": 10
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 201,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "location": "http://127.0.0.1:8080/folding/hardware/2",
+     "content-type": "application/json",
+     "content-length": "175",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 2,\n  \"hardwareName\": \"DummyHardware2\",\n  \"displayName\": \"DummyHardware2\",\n  \"hardwareMake\": \"AMD\",\n  \"hardwareType\": \"CPU\",\n  \"multiplier\": 2.0,\n  \"averagePpd\": 10\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_list_conditional_after_change",
+   "request": {
+    "method": "GET",
+    "path": "/hardware",
+    "headers": {
+     "If-None-Match": "\"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"1389330950\"",
+     "x-total-count": "2",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "394",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  {\n    \"id\": 2,\n    \"hardwareName\": \"DummyHardware2\",\n    \"displayName\": \"DummyHardware2\",\n    \"hardwareMake\": \"AMD\",\n    \"hardwareType\": \"CPU\",\n    \"multiplier\": 2.0,\n    \"averagePpd\": 10\n  }\n]"
+   },
+   "clock_window": [
+    1773572414.920596,
+    1773572414.934419
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "hardware_by_id_conditional_after_unrelated_change",
+   "request": {
+    "method": "GET",
+    "path": "/hardware/1",
+    "headers": {
+     "If-None-Match": "\"-866579948\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-866579948\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.942646,
+    1773572414.95625
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_list_read",
+   "request": {
+    "method": "GET",
+    "path": "/teams"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429185",
+     "content-type": "application/json",
+     "content-length": "133",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"DummyTeam1\",\n    \"teamDescription\": \"Cache test team\",\n    \"forumLink\": \"http://google.com\"\n  }\n]"
+   },
+   "clock_window": [
+    1773572414.963478,
+    1773572414.978346
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_list_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/teams",
+    "headers": {
+     "If-None-Match": "\"-1809786851\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "cache-control": "no-transform, max-age=1429185",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572414.985654,
+    1773572414.997694
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_list_conditional_non_matching",
+   "request": {
+    "method": "GET",
+    "path": "/teams",
+    "headers": {
+     "If-None-Match": "\"deadbeef\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "133",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"teamName\": \"DummyTeam1\",\n    \"teamDescription\": \"Cache test team\",\n    \"forumLink\": \"http://google.com\"\n  }\n]"
+   },
+   "clock_window": [
+    1773572415.004856,
+    1773572415.017653
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_by_id_read",
+   "request": {
+    "method": "GET",
+    "path": "/teams/1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "117",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"DummyTeam1\",\n  \"teamDescription\": \"Cache test team\",\n  \"forumLink\": \"http://google.com\"\n}"
+   },
+   "clock_window": [
+    1773572415.024433,
+    1773572415.039338
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_by_id_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/teams/1",
+    "headers": {
+     "If-None-Match": "\"-1809786851\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572415.04697,
+    1773572415.060235
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_fields_read",
+   "request": {
+    "method": "GET",
+    "path": "/teams/fields?teamName=DummyTeam1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "117",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"teamName\": \"DummyTeam1\",\n  \"teamDescription\": \"Cache test team\",\n  \"forumLink\": \"http://google.com\"\n}"
+   },
+   "clock_window": [
+    1773572415.06607,
+    1773572415.077819
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "team_fields_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/teams/fields?teamName=DummyTeam1",
+    "headers": {
+     "If-None-Match": "\"-1809786851\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"-1809786851\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572415.084152,
+    1773572415.094976
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_list_read",
+   "request": {
+    "method": "GET",
+    "path": "/users"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"870003670\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "580",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"foldingUserName\": \"DummyUser1\",\n    \"displayName\": \"DummyUser1\",\n    \"passkey\": \"DummyPas************************\",\n    \"category\": \"NVIDIA_GPU\",\n    \"hardware\": {\n      \"id\": 1,\n      \"hardwareName\": \"DummyHardware1\",\n      \"displayName\": \"DummyHardware1\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 1\n    },\n    \"team\": {\n      \"id\": 1,\n      \"teamName\": \"DummyTeam1\",\n      \"teamDescription\": \"Cache test team\",\n      \"forumLink\": \"http://google.com\"\n    },\n    \"userIsCaptain\": false\n  }\n]"
+   },
+   "clock_window": [
+    1773572415.100873,
+    1773572415.11223
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_list_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/users",
+    "headers": {
+     "If-None-Match": "\"870003670\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"870003670\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572415.118126,
+    1773572415.128833
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_list_conditional_non_matching",
+   "request": {
+    "method": "GET",
+    "path": "/users",
+    "headers": {
+     "If-None-Match": "\"deadbeef\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"870003670\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "580",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"id\": 1,\n    \"foldingUserName\": \"DummyUser1\",\n    \"displayName\": \"DummyUser1\",\n    \"passkey\": \"DummyPas************************\",\n    \"category\": \"NVIDIA_GPU\",\n    \"hardware\": {\n      \"id\": 1,\n      \"hardwareName\": \"DummyHardware1\",\n      \"displayName\": \"DummyHardware1\",\n      \"hardwareMake\": \"NVIDIA\",\n      \"hardwareType\": \"GPU\",\n      \"multiplier\": 1.0,\n      \"averagePpd\": 1\n    },\n    \"team\": {\n      \"id\": 1,\n      \"teamName\": \"DummyTeam1\",\n      \"teamDescription\": \"Cache test team\",\n      \"forumLink\": \"http://google.com\"\n    },\n    \"userIsCaptain\": false\n  }\n]"
+   },
+   "clock_window": [
+    1773572415.134615,
+    1773572415.145315
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_by_id_read",
+   "request": {
+    "method": "GET",
+    "path": "/users/1"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"870003670\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "530",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"foldingUserName\": \"DummyUser1\",\n  \"displayName\": \"DummyUser1\",\n  \"passkey\": \"DummyPas************************\",\n  \"category\": \"NVIDIA_GPU\",\n  \"hardware\": {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  \"team\": {\n    \"id\": 1,\n    \"teamName\": \"DummyTeam1\",\n    \"teamDescription\": \"Cache test team\",\n    \"forumLink\": \"http://google.com\"\n  },\n  \"userIsCaptain\": false\n}"
+   },
+   "clock_window": [
+    1773572415.15195,
+    1773572415.16354
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_by_id_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/users/1",
+    "headers": {
+     "If-None-Match": "\"870003670\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"870003670\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572415.169276,
+    1773572415.179532
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_passkey_read",
+   "request": {
+    "method": "GET",
+    "path": "/users/1/passkey",
+    "auth": "admin"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"734380140\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "content-type": "application/json",
+     "content-length": "530",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"id\": 1,\n  \"foldingUserName\": \"DummyUser1\",\n  \"displayName\": \"DummyUser1\",\n  \"passkey\": \"DummyPasskey12345678901234567890\",\n  \"category\": \"NVIDIA_GPU\",\n  \"hardware\": {\n    \"id\": 1,\n    \"hardwareName\": \"DummyHardware1\",\n    \"displayName\": \"DummyHardware1\",\n    \"hardwareMake\": \"NVIDIA\",\n    \"hardwareType\": \"GPU\",\n    \"multiplier\": 1.0,\n    \"averagePpd\": 1\n  },\n  \"team\": {\n    \"id\": 1,\n    \"teamName\": \"DummyTeam1\",\n    \"teamDescription\": \"Cache test team\",\n    \"forumLink\": \"http://google.com\"\n  },\n  \"userIsCaptain\": false\n}"
+   },
+   "clock_window": [
+    1773572415.186384,
+    1773572415.206842
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_passkey_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/users/1/passkey",
+    "auth": "admin",
+    "headers": {
+     "If-None-Match": "\"734380140\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"734380140\"",
+     "cache-control": "no-transform, max-age=1429184",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": [
+    1773572415.213249,
+    1773572415.232566
+   ],
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "user_passkey_conditional_without_auth",
+   "request": {
+    "method": "GET",
+    "path": "/users/1/passkey",
+    "headers": {
+     "If-None-Match": "\"734380140\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 401,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-length": "0",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_daily_read",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=3600",
+     "content-type": "application/json",
+     "content-length": "283",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"dateTime\": {\n      \"date\": {\n        \"year\": 2026,\n        \"month\": 3,\n        \"day\": 15\n      },\n      \"time\": {\n        \"hour\": 0,\n        \"minute\": 0,\n        \"second\": 0,\n        \"nano\": 0\n      }\n    },\n    \"points\": 0,\n    \"multipliedPoints\": 0,\n    \"units\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_daily_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3",
+    "headers": {
+     "If-None-Match": "\"16266816\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "cache-control": "no-transform, max-age=3600",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_daily_conditional_non_matching",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3",
+    "headers": {
+     "If-None-Match": "\"deadbeef\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=3600",
+     "content-type": "application/json",
+     "content-length": "283",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"dateTime\": {\n      \"date\": {\n        \"year\": 2026,\n        \"month\": 3,\n        \"day\": 15\n      },\n      \"time\": {\n        \"hour\": 0,\n        \"minute\": 0,\n        \"second\": 0,\n        \"nano\": 0\n      }\n    },\n    \"points\": 0,\n    \"multipliedPoints\": 0,\n    \"units\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_daily_conditional_wildcard",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3",
+    "headers": {
+     "If-None-Match": "*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "cache-control": "no-transform, max-age=3600",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_monthly_read",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"411728444\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=3600",
+     "content-type": "application/json",
+     "content-length": "284",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"dateTime\": {\n      \"date\": {\n        \"year\": 2026,\n        \"month\": 3,\n        \"day\": 15\n      },\n      \"time\": {\n        \"hour\": 11,\n        \"minute\": 0,\n        \"second\": 0,\n        \"nano\": 0\n      }\n    },\n    \"points\": 0,\n    \"multipliedPoints\": 0,\n    \"units\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_monthly_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026",
+    "headers": {
+     "If-None-Match": "\"411728444\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"411728444\"",
+     "cache-control": "no-transform, max-age=3600",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_hourly_read",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3/15"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"411728444\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=3600",
+     "content-type": "application/json",
+     "content-length": "284",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"dateTime\": {\n      \"date\": {\n        \"year\": 2026,\n        \"month\": 3,\n        \"day\": 15\n      },\n      \"time\": {\n        \"hour\": 11,\n        \"minute\": 0,\n        \"second\": 0,\n        \"nano\": 0\n      }\n    },\n    \"points\": 0,\n    \"multipliedPoints\": 0,\n    \"units\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_user_hourly_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/historic/users/1/2026/3/15",
+    "headers": {
+     "If-None-Match": "\"411728444\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"411728444\"",
+     "cache-control": "no-transform, max-age=3600",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_team_daily_read",
+   "request": {
+    "method": "GET",
+    "path": "/historic/teams/1/2026/3"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "x-total-count": "1",
+     "cache-control": "no-transform, max-age=3600",
+     "content-type": "application/json",
+     "content-length": "283",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"dateTime\": {\n      \"date\": {\n        \"year\": 2026,\n        \"month\": 3,\n        \"day\": 15\n      },\n      \"time\": {\n        \"hour\": 0,\n        \"minute\": 0,\n        \"second\": 0,\n        \"nano\": 0\n      }\n    },\n    \"points\": 0,\n    \"multipliedPoints\": 0,\n    \"units\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "historic_team_daily_conditional_matching",
+   "request": {
+    "method": "GET",
+    "path": "/historic/teams/1/2026/3",
+    "headers": {
+     "If-None-Match": "\"16266816\""
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 304,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "etag": "\"16266816\"",
+     "cache-control": "no-transform, max-age=3600",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": ""
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "stats_summary_has_no_validators",
+   "request": {
+    "method": "GET",
+    "path": "/stats"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "1310",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"totalPoints\": 0,\n  \"totalMultipliedPoints\": 0,\n  \"totalUnits\": 0,\n  \"teams\": [\n    {\n      \"team\": {\n        \"id\": 1,\n        \"teamName\": \"DummyTeam1\",\n        \"teamDescription\": \"Cache test team\",\n        \"forumLink\": \"http://google.com\"\n      },\n      \"teamPoints\": 0,\n      \"teamMultipliedPoints\": 0,\n      \"teamUnits\": 0,\n      \"rank\": 1,\n      \"activeUsers\": [\n        {\n          \"user\": {\n            \"id\": 1,\n            \"foldingUserName\": \"DummyUser1\",\n            \"displayName\": \"DummyUser1\",\n            \"passkey\": \"DummyPas************************\",\n            \"category\": \"NVIDIA_GPU\",\n            \"hardware\": {\n              \"id\": 1,\n              \"hardwareName\": \"DummyHardware1\",\n              \"displayName\": \"DummyHardware1\",\n              \"hardwareMake\": \"NVIDIA\",\n              \"hardwareType\": \"GPU\",\n              \"multiplier\": 1.0,\n              \"averagePpd\": 1\n            },\n            \"team\": {\n              \"id\": 1,\n              \"teamName\": \"DummyTeam1\",\n              \"teamDescription\": \"Cache test team\",\n              \"forumLink\": \"http://google.com\"\n            },\n            \"userIsCaptain\": false\n          },\n          \"points\": 0,\n          \"multipliedPoints\": 0,\n          \"units\": 0,\n          \"rankInTeam\": 1\n        }\n      ],\n      \"retiredUsers\": []\n    }\n  ]\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "leaderboard_has_no_validators",
+   "request": {
+    "method": "GET",
+    "path": "/stats/leaderboard"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "292",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"team\": {\n      \"id\": 1,\n      \"teamName\": \"DummyTeam1\",\n      \"teamDescription\": \"Cache test team\",\n      \"forumLink\": \"http://google.com\"\n    },\n    \"teamPoints\": 0,\n    \"teamMultipliedPoints\": 0,\n    \"teamUnits\": 0,\n    \"rank\": 1,\n    \"diffToLeader\": 0,\n    \"diffToNext\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "leaderboard_ignores_if_none_match",
+   "request": {
+    "method": "GET",
+    "path": "/stats/leaderboard",
+    "headers": {
+     "If-None-Match": "*"
+    }
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "x-total-count": "1",
+     "content-type": "application/json",
+     "content-length": "292",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "[\n  {\n    \"team\": {\n      \"id\": 1,\n      \"teamName\": \"DummyTeam1\",\n      \"teamDescription\": \"Cache test team\",\n      \"forumLink\": \"http://google.com\"\n    },\n    \"teamPoints\": 0,\n    \"teamMultipliedPoints\": 0,\n    \"teamUnits\": 0,\n    \"rank\": 1,\n    \"diffToLeader\": 0,\n    \"diffToNext\": 0\n  }\n]"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  },
+  {
+   "case": "category_leaderboard_has_no_validators",
+   "request": {
+    "method": "GET",
+    "path": "/stats/category"
+   },
+   "compare": "full",
+   "response": {
+    "status": 200,
+    "headers": {
+     "access-control-allow-origin": "*",
+     "access-control-allow-credentials": "true",
+     "access-control-allow-headers": "origin, content-type, accept, Authorization",
+     "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+     "content-type": "application/json",
+     "content-length": "880",
+     "date": "Sun, 15 Mar 2026 11:00:14 GMT",
+     "connection": "close"
+    },
+    "body": "{\n  \"AMD_GPU\": [],\n  \"NVIDIA_GPU\": [\n    {\n      \"user\": {\n        \"id\": 1,\n        \"foldingUserName\": \"DummyUser1\",\n        \"displayName\": \"DummyUser1\",\n        \"passkey\": \"DummyPas************************\",\n        \"category\": \"NVIDIA_GPU\",\n        \"hardware\": {\n          \"id\": 1,\n          \"hardwareName\": \"DummyHardware1\",\n          \"displayName\": \"DummyHardware1\",\n          \"hardwareMake\": \"NVIDIA\",\n          \"hardwareType\": \"GPU\",\n          \"multiplier\": 1.0,\n          \"averagePpd\": 1\n        },\n        \"team\": {\n          \"id\": 1,\n          \"teamName\": \"DummyTeam1\",\n          \"teamDescription\": \"Cache test team\",\n          \"forumLink\": \"http://google.com\"\n        },\n        \"userIsCaptain\": false\n      },\n      \"points\": 0,\n      \"multipliedPoints\": 0,\n      \"units\": 0,\n      \"rank\": 1,\n      \"diffToLeader\": 0,\n      \"diffToNext\": 0\n    }\n  ],\n  \"WILDCARD\": []\n}"
+   },
+   "clock_window": null,
+   "problems": [],
+   "agrees": true
+  }
+ ],
+ "parse_catch_up": [],
+ "agrees": true
+}

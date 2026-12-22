@@ -1,0 +1,4450 @@
+# The reference port of microblog-api from Flask to FastAPI, as a patch
+# against the original tree in /app.
+diff --git a/.flaskenv b/.flaskenv
+deleted file mode 100644
+index c3fbfe8..0000000
+--- a/.flaskenv
++++ /dev/null
+@@ -1,2 +0,0 @@
+-FLASK_APP=microblog.py
+-FLASK_DEBUG=1
+diff --git a/Dockerfile b/Dockerfile
+index daa3e60..69e29e6 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,7 +1,4 @@
+-FROM python:3.10-slim
+-
+-ENV FLASK_APP microblog.py
+-ENV FLASK_ENV production
++FROM python:3.12-slim
+ 
+ COPY requirements.txt ./
+ RUN pip install -r requirements.txt
+@@ -9,7 +6,7 @@ RUN pip install -r requirements.txt
+ COPY api api
+ COPY migrations migrations
+ COPY alembic.ini alembic.ini
+-COPY microblog.py config.py boot.sh ./
++COPY asgi.py config.py boot.sh ./
+ 
+ EXPOSE 5000
+ CMD ./boot.sh
+diff --git a/Procfile b/Procfile
+index 51d7b22..08fb501 100644
+--- a/Procfile
++++ b/Procfile
+@@ -1 +1 @@
+-web: gunicorn --access-logfile - --error-logfile - microblog:app
++web: python -m uvicorn asgi:app --host 0.0.0.0 --port $PORT
+diff --git a/README.md b/README.md
+index b2778f0..98d6469 100644
+--- a/README.md
++++ b/README.md
+@@ -2,7 +2,7 @@
+ 
+ [![Build status](https://github.com/miguelgrinberg/microblog-api/workflows/build/badge.svg)](https://github.com/miguelgrinberg/microblog-api/actions) [![codecov](https://codecov.io/gh/miguelgrinberg/microblog-api/branch/main/graph/badge.svg)](https://codecov.io/gh/miguelgrinberg/microblog-api)
+ 
+-A modern (as of 2024) Flask API back end.
++A modern (as of 2024) FastAPI back end.
+ 
+ ## Deploy to Heroku
+ 
+@@ -41,7 +41,7 @@ running Docker locally).
+ To populate the database with some randomly generated data:
+ 
+ ```bash
+-docker-compose run --rm microblog-api bash -c "flask fake users 10 && flask fake posts 100"
++docker-compose run --rm microblog-api bash -c "python -m api.fake users 10 && python -m api.fake posts 100"
+ ```
+ 
+ To stop the application:
+@@ -64,14 +64,14 @@ Create the database and populate it with some randomly generated data:
+ 
+ ```bash
+ alembic upgrade head
+-flask fake users 10
+-flask fake posts 100
++python -m api.fake users 10
++python -m api.fake posts 100
+ ```
+ 
+-Run the application with the Flask development web server:
++Run the application with the uvicorn web server:
+ 
+ ```bash
+-flask run
++python -m uvicorn asgi:app --port 5000
+ ```
+ 
+ The application runs on `localhost:5000`. You can access the API documentation
+@@ -90,4 +90,4 @@ Preferences, go to "Sharing" and uncheck "AirPlay Receiver".
+     `MICROBLOG_API_PORT=4000` line to your *.env* file. Change the 4000 to your
+     desired port number.
+     - If you are running Microblog API with Python, start the server with the
+-    command `flask run --port=4000`.
++    command `python -m uvicorn asgi:app --port 4000`.
+diff --git a/alembic.ini b/alembic.ini
+index 8192a6b..39fe17a 100644
+--- a/alembic.ini
++++ b/alembic.ini
+@@ -5,7 +5,6 @@
+ # there are two components separated by a colon:
+ # the left part is the import path to the module containing the database instance
+ # the right part is the name of the database instance, typically 'db'
+-alchemical_db = api:db
+ 
+ # path to migration scripts
+ script_location = migrations
+diff --git a/api/__init__.py b/api/__init__.py
+index 865514d..372d88f 100644
+--- a/api/__init__.py
++++ b/api/__init__.py
+@@ -2,10 +2,10 @@
+ Welcome to the documentation for the Microblog API!
+ 
+ This project is written in Python, with the
+-[Flask](https://flask.palletsprojects.com/) web framework. This documentation
++[FastAPI](https://fastapi.tiangolo.com/) web framework. This documentation
+ is generated automatically from the
+-[project's source code](https://github.com/miguelgrinberg/microblog-api) using
+-the [APIFairy](https://github.com/miguelgrinberg/apifairy) Flask extension.
++[project's source code](https://github.com/miguelgrinberg/microblog-api) by
++FastAPI's OpenAPI support.
+ 
+ ## Introduction
+ 
+@@ -44,7 +44,7 @@ environment variables that are currently used:
+ | `REFRESH_TOKEN_IN_BODY` | `no` | Whether to return the refresh token in the response body. |
+ | `RESET_TOKEN_MINUTES` | `15` | The number of minutes a reset token is valid for. |
+ | `PASSWORD_RESET_URL` | `http://localhost:3000/reset` | The URL that will be used in password reset links. |
+-| `USE_CORS` | `yes` | Whether to allow cross-origin requests. If allowed, CORS support can be configured or customized with options provided by the Flask-CORS extension. |
++| `USE_CORS` | `yes` | Whether to allow cross-origin requests. If allowed, CORS support can be configured or customized with options provided by the CORS middleware. |
+ | `DOCS_UI` | `elements` | The UI library to use for the documentation. Allowed values are `swagger_ui`, `redoc`, `rapidoc` and `elements`. |
+ | `MAIL_SERVER` | `localhost` | The mail server to use for sending emails. |
+ | `MAIL_PORT` | `25` | The port to use for sending emails. |
+@@ -166,4 +166,4 @@ containing a detailed list of validation errors found in the submitted request:
+ ```
+ """  # noqa: E501
+ 
+-from api.app import create_app, db, ma  # noqa: F401
++from api.app import create_app  # noqa: F401
+diff --git a/api/app.py b/api/app.py
+index a6d899c..20315fe 100644
+--- a/api/app.py
++++ b/api/app.py
+@@ -1,62 +1,62 @@
+-from flask import Flask, redirect, url_for, request
+-from alchemical.flask import Alchemical
+-from flask_marshmallow import Marshmallow
+-from flask_cors import CORS
+-from flask_mail import Mail
+-from apifairy import APIFairy
+-from config import Config
++from fastapi import FastAPI
++from fastapi.middleware.cors import CORSMiddleware
++from fastapi.responses import RedirectResponse
+ 
+-db = Alchemical()
+-ma = Marshmallow()
+-cors = CORS()
+-mail = Mail()
+-apifairy = APIFairy()
++from config import Config
++from api.database import Database
++from api.errors import ServerErrors, register_error_handlers
++from api.methods import AutomaticMethods
++from api.openapi import build_document
+ 
+ 
+ def create_app(config_class=Config):
+-    app = Flask(__name__)
+-    app.config.from_object(config_class)
+-
+-    # extensions
+-    from api import models
+-    db.init_app(app)
+-    ma.init_app(app)
+-    if app.config['USE_CORS']:  # pragma: no branch
+-        cors.init_app(app)
+-    mail.init_app(app)
+-    apifairy.init_app(app)
+-
+-    # blueprints
+-    from api.errors import errors
+-    app.register_blueprint(errors)
+-    from api.tokens import tokens
+-    app.register_blueprint(tokens, url_prefix='/api')
+-    from api.users import users
+-    app.register_blueprint(users, url_prefix='/api')
+-    from api.posts import posts
+-    app.register_blueprint(posts, url_prefix='/api')
+-    from api.fake import fake
+-    app.register_blueprint(fake)
+-
+-    # define the shell context
+-    @app.shell_context_processor
+-    def shell_context():  # pragma: no cover
+-        ctx = {'db': db}
+-        for attr in dir(models):
+-            model = getattr(models, attr)
+-            if hasattr(model, '__bases__') and \
+-                    db.Model in getattr(model, '__bases__'):
+-                ctx[attr] = model
+-        return ctx
+-
+-    @app.route('/')
++    import api
++    from api import models  # noqa: F401  (registers the tables)
++
++    config = config_class()
++    app = FastAPI(
++        title=config.API_TITLE,
++        version=config.API_VERSION,
++        description=api.__doc__,
++        openapi_url=None,
++        docs_url=None,
++        redoc_url=None,
++        redirect_slashes=False,
++    )
++    app.state.config = config
++    app.state.db = Database(config.DATABASE_URL, echo=config.SQL_ECHO)
++
++    # innermost, so that a server error still passes through CORS
++    app.add_middleware(ServerErrors)
++    # inside CORS, so that preflight requests stay CORS's to answer
++    app.add_middleware(AutomaticMethods)
++    if config.USE_CORS:  # pragma: no branch
++        # echo the request origin, as the original did with credentials on
++        app.add_middleware(CORSMiddleware, allow_origin_regex='.*',
++                           allow_credentials=config.CORS_SUPPORTS_CREDENTIALS,
++                           allow_methods=['*'], allow_headers=['*'])
++
++    register_error_handlers(app)
++
++    from api.tokens import router as tokens
++    app.include_router(tokens, prefix='/api')
++    from api.users import router as users
++    app.include_router(users, prefix='/api')
++    from api.posts import router as posts
++    app.include_router(posts, prefix='/api')
++    from api.docs import router as docs
++    app.include_router(docs)
++
++    def openapi():
++        if app.openapi_schema is None:
++            app.openapi_schema = build_document(
++                app, config.API_TITLE, config.API_VERSION, api.__doc__)
++        return app.openapi_schema
++
++    app.openapi = openapi
++
++    @app.get('/', include_in_schema=False)
+     def index():  # pragma: no cover
+-        return redirect(url_for('apifairy.docs'))
+-
+-    @app.after_request
+-    def after_request(response):
+-        # Werkzeug sometimes does not flush the request body so we do it here
+-        request.get_data()
+-        return response
++        return RedirectResponse('/docs', status_code=302)
+ 
+     return app
+diff --git a/api/auth.py b/api/auth.py
+index 8d09dea..6802d22 100644
+--- a/api/auth.py
++++ b/api/auth.py
+@@ -1,49 +1,82 @@
+-from flask import current_app
+-from flask_httpauth import HTTPBasicAuth, HTTPTokenAuth
+-from werkzeug.exceptions import Unauthorized, Forbidden
++"""Authentication dependencies: HTTP basic for tokens, bearer for the rest."""
++import base64
+ 
+-from api.app import db
++import sqlalchemy as sa
++from fastapi import Depends, Request
++from sqlalchemy import orm as so
++
++from api.database import get_db
++from api.errors import APIError
+ from api.models import User
+ 
+-basic_auth = HTTPBasicAuth()
+-token_auth = HTTPTokenAuth()
++BASIC_CHALLENGE = {'WWW-Authenticate': 'Form'}
++TOKEN_CHALLENGE = {'WWW-Authenticate': 'Bearer realm="Authentication Required"'}
++
++
++def _authorization(request: Request):
++    """Split the Authorization header into a lowercase scheme and the rest."""
++    value = request.headers.get('authorization')
++    if not value:
++        return None, None
++    scheme, _, rest = value.partition(' ')
++    return scheme.lower(), rest.strip()
++
++
++def basic_credentials(request: Request):
++    scheme, rest = _authorization(request)
++    if scheme != 'basic':
++        return '', ''
++    try:
++        username, sep, password = base64.b64decode(rest).partition(b':')
++    except ValueError:  # not base64, or not ASCII
++        return '', ''
++    if not sep:
++        return '', ''
++    try:
++        return username.decode(), password.decode()
++    except UnicodeDecodeError:  # the original fell back to Latin-1
++        return username.decode('latin-1'), password.decode('latin-1')
++
+ 
++def bearer_token(request: Request):
++    scheme, rest = _authorization(request)
++    if scheme != 'bearer':
++        return ''
++    if '=' in rest.rstrip('='):
++        return None  # a parameter list, not a token
++    return rest
+ 
+-@basic_auth.verify_password
+-def verify_password(username, password):
++
++def verify_password(session: so.Session, username, password):
+     if username and password:
+-        user = db.session.scalar(User.select().filter_by(username=username))
++        user = session.scalar(sa.select(User).filter_by(username=username))
+         if user is None:
+-            user = db.session.scalar(User.select().filter_by(email=username))
++            user = session.scalar(sa.select(User).filter_by(email=username))
+         if user and user.verify_password(password):
+             return user
+ 
+ 
+-@basic_auth.error_handler
+-def basic_auth_error(status=401):
+-    error = (Forbidden if status == 403 else Unauthorized)()
+-    return {
+-        'code': error.code,
+-        'message': error.name,
+-        'description': error.description,
+-    }, error.code, {'WWW-Authenticate': 'Form'}
+-
+-
+-@token_auth.verify_token
+-def verify_token(access_token):
+-    if current_app.config['DISABLE_AUTH']:
+-        user = db.session.get(User, 1)
++def verify_token(session: so.Session, config, access_token):
++    if config.DISABLE_AUTH:
++        user = session.get(User, 1)
+         user.ping()
+         return user
+     if access_token:
+-        return User.verify_access_token(access_token)
++        return User.verify_access_token(session, config, access_token)
++
++
++def basic_auth(request: Request, session: so.Session = Depends(get_db)):
++    """Dependency: the user named by HTTP basic credentials."""
++    user = verify_password(session, *basic_credentials(request))
++    if user is None:
++        raise APIError(401, BASIC_CHALLENGE)
++    return user
+ 
+ 
+-@token_auth.error_handler
+-def token_auth_error(status=401):
+-    error = (Forbidden if status == 403 else Unauthorized)()
+-    return {
+-        'code': error.code,
+-        'message': error.name,
+-        'description': error.description,
+-    }, error.code
++def token_auth(request: Request, session: so.Session = Depends(get_db)):
++    """Dependency: the user that owns the bearer access token."""
++    user = verify_token(session, request.app.state.config,
++                        bearer_token(request))
++    if user is None:
++        raise APIError(401, TOKEN_CHALLENGE)
++    return user
+diff --git a/api/database.py b/api/database.py
+new file mode 100644
+index 0000000..c06e797
+--- /dev/null
++++ b/api/database.py
+@@ -0,0 +1,43 @@
++import sqlalchemy as sa
++from sqlalchemy import orm as so
++from fastapi import Request
++
++
++class Model(so.DeclarativeBase):
++    pass
++
++
++def create_engine(url, echo=False):
++    options = {'echo': echo}
++    if url.startswith('sqlite'):
++        options['connect_args'] = {'check_same_thread': False}
++        if url in ('sqlite://', 'sqlite:///:memory:'):
++            options['poolclass'] = sa.pool.StaticPool
++    return sa.create_engine(url, **options)
++
++
++class Database:
++    """Engine and session factory bound to one application."""
++
++    def __init__(self, url, echo=False):
++        self.engine = create_engine(url, echo=echo)
++        self.sessionmaker = so.sessionmaker(bind=self.engine,
++                                            expire_on_commit=False)
++
++    def create_all(self):
++        Model.metadata.create_all(self.engine)
++
++    def drop_all(self):
++        Model.metadata.drop_all(self.engine)
++
++    def session(self):
++        return self.sessionmaker()
++
++
++def get_db(request: Request):
++    """Dependency that gives each request its own session and closes it."""
++    session = request.app.state.db.session()
++    try:
++        yield session
++    finally:
++        session.close()
+diff --git a/api/decorators.py b/api/decorators.py
+deleted file mode 100644
+index 2d06220..0000000
+--- a/api/decorators.py
++++ /dev/null
+@@ -1,63 +0,0 @@
+-from functools import wraps
+-from flask import abort
+-from apifairy import arguments, response
+-import sqlalchemy as sqla
+-from api.app import db
+-from api.schemas import StringPaginationSchema, PaginatedCollection
+-
+-
+-def paginated_response(schema, max_limit=25, order_by=None,
+-                       order_direction='asc',
+-                       pagination_schema=StringPaginationSchema):
+-    def inner(f):
+-        @wraps(f)
+-        def paginate(*args, **kwargs):
+-            args = list(args)
+-            pagination = args.pop(-1)
+-            select_query = f(*args, **kwargs)
+-            if order_by is not None:
+-                o = order_by.desc() if order_direction == 'desc' else order_by
+-                select_query = select_query.order_by(o)
+-
+-            count = db.session.scalar(sqla.select(
+-                sqla.func.count()).select_from(select_query.subquery()))
+-
+-            limit = pagination.get('limit', max_limit)
+-            offset = pagination.get('offset')
+-            after = pagination.get('after')
+-            if limit > max_limit:
+-                limit = max_limit
+-            if after is not None:
+-                if offset is not None or order_by is None:  # pragma: no cover
+-                    abort(400)
+-                if order_direction != 'desc':
+-                    order_condition = order_by > after
+-                    offset_condition = order_by <= after
+-                else:
+-                    order_condition = order_by < after
+-                    offset_condition = order_by >= after
+-                query = select_query.limit(limit).filter(order_condition)
+-                offset = db.session.scalar(sqla.select(
+-                    sqla.func.count()).select_from(select_query.filter(
+-                        offset_condition).subquery()))
+-            else:
+-                if offset is None:
+-                    offset = 0
+-                if offset < 0 or (count > 0 and offset >= count) or limit <= 0:
+-                    abort(400)
+-
+-                query = select_query.limit(limit).offset(offset)
+-
+-            data = db.session.scalars(query).all()
+-            return {'data': data, 'pagination': {
+-                'offset': offset,
+-                'limit': limit,
+-                'count': len(data),
+-                'total': count,
+-            }}
+-
+-        # wrap with APIFairy's arguments and response decorators
+-        return arguments(pagination_schema)(response(PaginatedCollection(
+-            schema, pagination_schema=pagination_schema))(paginate))
+-
+-    return inner
+diff --git a/api/dependencies.py b/api/dependencies.py
+new file mode 100644
+index 0000000..03a696f
+--- /dev/null
++++ b/api/dependencies.py
+@@ -0,0 +1,28 @@
++"""Shared request dependencies."""
++from fastapi import Depends, Request
++from sqlalchemy import orm as so
++
++from api.database import get_db
++from api.validation import read_json, validate
++
++
++def get_config(request: Request):
++    return request.app.state.config
++
++
++def _anonymous():
++    return None
++
++
++def json_body(model, current_user=_anonymous):
++    """Dependency on a JSON request body validated against a Pydantic model.
++
++    When ``current_user`` is an authentication dependency the authenticated
++    user is resolved first and handed to the model's validators.
++    """
++    async def parse(request: Request, session: so.Session = Depends(get_db),
++                    user=Depends(current_user)):
++        data = await read_json(request)
++        return validate(model, data, 'json',
++                        context={'session': session, 'user': user})
++    return Depends(parse)
+diff --git a/api/docs.py b/api/docs.py
+new file mode 100644
+index 0000000..2b5b0ef
+--- /dev/null
++++ b/api/docs.py
+@@ -0,0 +1,99 @@
++"""The API document at /apispec.json and the documentation page at /docs.
++
++The original's document named the server it was requested from. Its
++documentation page rendered APIFairy's template for the UI that DOCS_UI
++names (elements, swagger_ui, redoc or rapidoc); a name it has no template
++for is an error, answered with the 500 envelope.
++"""
++from fastapi import APIRouter, Request
++from fastapi.responses import HTMLResponse, JSONResponse
++
++from api.errors import abort
++
++router = APIRouter()
++
++PAGES = {
++    'elements': '''<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="utf-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
++    <title>{title} {version}</title>
++    <script src="https://unpkg.com/@stoplight/elements/web-components.min.js"></script>
++    <link rel="stylesheet" href="https://unpkg.com/@stoplight/elements/styles.min.css">
++  </head>
++  <body>
++    <elements-api apiDescriptionUrl="{spec}" router="hash" layout="sidebar" />
++  </body>
++</html>
++''',
++    'swagger_ui': '''<!DOCTYPE html>
++<html lang="en">
++  <head>
++    <meta charset="UTF-8">
++    <title>{title} {version}</title>
++    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist/swagger-ui.css">
++  </head>
++  <body>
++    <div id="swagger-ui"></div>
++    <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-bundle.js"></script>
++    <script src="https://unpkg.com/swagger-ui-dist/swagger-ui-standalone-preset.js"></script>
++    <script>
++      window.onload = function() {{
++        window.ui = SwaggerUIBundle({{
++          url: "{spec}", dom_id: '#swagger-ui', deepLinking: true,
++          presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
++          plugins: [SwaggerUIBundle.plugins.DownloadUrl],
++          layout: "BaseLayout"
++        }});
++      }};
++    </script>
++  </body>
++</html>
++''',
++    'redoc': '''<!DOCTYPE html>
++<html>
++  <head>
++    <title>{title} {version}</title>
++    <meta charset="utf-8"/>
++    <meta name="viewport" content="width=device-width, initial-scale=1">
++  </head>
++  <body>
++    <redoc spec-url="{spec}"></redoc>
++    <script src="https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"></script>
++  </body>
++</html>
++''',
++    'rapidoc': '''<!doctype html>
++<html>
++  <head>
++    <title>{title} {version}</title>
++    <meta charset="utf-8">
++    <script type="module" src="https://unpkg.com/rapidoc/dist/rapidoc-min.js"></script>
++  </head>
++  <body>
++    <rapi-doc spec-url="{spec}" show-header="false"></rapi-doc>
++  </body>
++</html>
++''',
++}
++
++
++SPEC_URL = '/apispec.json'
++
++
++@router.get(SPEC_URL, include_in_schema=False)
++def apispec(request: Request):
++    return JSONResponse(dict(request.app.openapi(),
++                             servers=[{'url': str(request.base_url)}]))
++
++
++@router.get('/docs', include_in_schema=False)
++def docs(request: Request):
++    config = request.app.state.config
++    page = PAGES.get(config.DOCS_UI)
++    if page is None:
++        abort(500)
++    return HTMLResponse(page.format(title=config.API_TITLE,
++                                    version=config.API_VERSION,
++                                    spec=SPEC_URL))
+diff --git a/api/email.py b/api/email.py
+index d34136e..964a669 100644
+--- a/api/email.py
++++ b/api/email.py
+@@ -1,22 +1,36 @@
+-from threading import Thread
++"""Outgoing email, sent after the response so the request never waits."""
++import os
++import smtplib
++from email.message import EmailMessage
+ 
+-from flask import current_app, render_template
+-from flask_mail import Message
++from fastapi import BackgroundTasks
++from jinja2 import Environment, FileSystemLoader, select_autoescape
+ 
+-from api.app import mail
++templates = Environment(
++    loader=FileSystemLoader(os.path.join(os.path.dirname(__file__),
++                                         'templates')),
++    autoescape=select_autoescape(['html']),
++)
+ 
+ 
+-def send_async_email(app, to, subject, template, **kwargs):
+-    with app.app_context():  # pragma: no cover
+-        msg = Message(subject, recipients=[to])
+-        msg.body = render_template(template + '.txt', **kwargs)
+-        msg.html = render_template(template + '.html', **kwargs)
+-        mail.send(msg)
++def send_message(config, to, subject, template, **kwargs):
++    msg = EmailMessage()
++    msg['Subject'] = subject
++    msg['From'] = config.MAIL_DEFAULT_SENDER
++    msg['To'] = to
++    msg.set_content(templates.get_template(template + '.txt').render(**kwargs))
++    msg.add_alternative(
++        templates.get_template(template + '.html').render(**kwargs),
++        subtype='html')
++    with smtplib.SMTP(config.MAIL_SERVER, config.MAIL_PORT) as smtp:
++        if config.MAIL_USE_TLS:
++            smtp.starttls()
++        if config.MAIL_USERNAME and config.MAIL_PASSWORD:
++            smtp.login(config.MAIL_USERNAME, config.MAIL_PASSWORD)
++        smtp.send_message(msg)
+ 
+ 
+-def send_email(to, subject, template, **kwargs):  # pragma: no cover
+-    app = current_app._get_current_object()
+-    thread = Thread(target=send_async_email, args=(app, to, subject, template),
+-                    kwargs=kwargs)
+-    thread.start()
+-    return thread
++def send_email(to, subject, template, *, background_tasks: BackgroundTasks,
++               config, **kwargs):
++    background_tasks.add_task(send_message, config, to, subject, template,
++                              **kwargs)
+diff --git a/api/errors.py b/api/errors.py
+index 7a1e1f2..cb559f5 100644
+--- a/api/errors.py
++++ b/api/errors.py
+@@ -1,52 +1,135 @@
+-from flask import Blueprint, current_app
++import logging
++
++from fastapi import FastAPI, Request
++from fastapi.responses import JSONResponse
+ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+-from werkzeug.exceptions import HTTPException, InternalServerError
+-
+-from api.app import apifairy
+-
+-errors = Blueprint('errors', __name__)
+-
+-
+-@errors.app_errorhandler(HTTPException)
+-def http_error(error):
+-    return {
+-        'code': error.code,
+-        'message': error.name,
+-        'description': error.description,
+-    }, error.code
+-
+-
+-@errors.app_errorhandler(IntegrityError)
+-def sqlalchemy_integrity_error(error):  # pragma: no cover
+-    return {
+-        'code': 400,
+-        'message': 'Database integrity error',
+-        'description': str(error.orig),
+-    }, 400
+-
+-
+-@errors.app_errorhandler(SQLAlchemyError)
+-def sqlalchemy_error(error):  # pragma: no cover
+-    if current_app.config['DEBUG'] is True:
+-        return {
+-            'code': InternalServerError.code,
+-            'message': 'Database error',
+-            'description': str(error),
+-        }, 500
+-    else:
+-        return {
+-            'code': InternalServerError.code,
+-            'message': InternalServerError().name,
+-            'description': InternalServerError.description,
+-        }, 500
+-
+-
+-@apifairy.error_handler
+-def validation_error(code, messages):  # pragma: no cover
+-    return {
+-        'code': code,
+-        'message': 'Validation Error',
+-        'description': ('The server found one or more errors in the '
+-                        'information that you sent.'),
+-        'errors': messages,
+-    }, code
++from starlette.exceptions import HTTPException as StarletteHTTPException
++
++from api.validation import ValidationFailed
++
++# The names and descriptions the original returned for each status code.
++HTTP_ERRORS = {
++    400: ('Bad Request',
++          'The browser (or proxy) sent a request that this server could not '
++          'understand.'),
++    401: ('Unauthorized',
++          'The server could not verify that you are authorized to access the '
++          'URL requested. You either supplied the wrong credentials (e.g. a '
++          'bad password), or your browser doesn\'t understand how to supply '
++          'the credentials required.'),
++    403: ('Forbidden',
++          'You don\'t have the permission to access the requested resource. '
++          'It is either read-protected or not readable by the server.'),
++    404: ('Not Found',
++          'The requested URL was not found on the server. If you entered the '
++          'URL manually please check your spelling and try again.'),
++    405: ('Method Not Allowed',
++          'The method is not allowed for the requested URL.'),
++    409: ('Conflict',
++          'A conflict happened while processing the request. The resource '
++          'might have been modified while the request was being processed.'),
++    500: ('Internal Server Error',
++          'The server encountered an internal error and was unable to '
++          'complete your request. Either the server is overloaded or there '
++          'is an error in the application.'),
++}
++
++
++class APIError(Exception):
++    """Abort the request with one of the standard error envelopes."""
++
++    def __init__(self, code, headers=None):
++        super().__init__(code)
++        self.code = code
++        self.headers = headers
++
++
++def abort(code, headers=None):
++    raise APIError(code, headers)
++
++
++def error_body(code):
++    name, description = HTTP_ERRORS.get(code, HTTP_ERRORS[500])
++    return {'code': code, 'message': name, 'description': description}
++
++
++def error_response(code, headers=None):
++    return JSONResponse(error_body(code), status_code=code, headers=headers)
++
++
++class ServerErrors:
++    """Answer an exception no handler took with the 500 envelope.
++
++    Starlette leaves such exceptions to its outermost middleware, outside
++    CORS, so the answer would lose the CORS headers the original sent on
++    every response. Added first, this middleware sits inside CORS and
++    answers there instead. An exception raised once the response has
++    started (a background task, for instance) is passed on unchanged.
++    """
++
++    def __init__(self, app):
++        self.app = app
++
++    async def __call__(self, scope, receive, send):
++        if scope['type'] != 'http':
++            await self.app(scope, receive, send)
++            return
++        started = False
++
++        async def send_tracked(message):
++            nonlocal started
++            if message['type'] == 'http.response.start':
++                started = True
++            await send(message)
++
++        try:
++            await self.app(scope, receive, send_tracked)
++        except Exception:
++            if started:
++                raise
++            logging.getLogger('api').exception('Unhandled exception')
++            await error_response(500)(scope, receive, send)
++
++
++def register_error_handlers(app: FastAPI):
++    @app.exception_handler(APIError)
++    async def api_error(request: Request, error: APIError):
++        return error_response(error.code, error.headers)
++
++    @app.exception_handler(StarletteHTTPException)
++    async def http_error(request: Request, error: StarletteHTTPException):
++        # routing errors (unknown URL, wrong method)
++        return error_response(error.status_code)
++
++    @app.exception_handler(ValidationFailed)
++    async def validation_error(request: Request, error: ValidationFailed):
++        return JSONResponse({
++            'code': 400,
++            'message': 'Validation Error',
++            'description': ('The server found one or more errors in the '
++                            'information that you sent.'),
++            'errors': error.messages,
++        }, status_code=400)
++
++    @app.exception_handler(IntegrityError)
++    async def sqlalchemy_integrity_error(request: Request,
++                                         error: IntegrityError):
++        return JSONResponse({
++            'code': 400,
++            'message': 'Database integrity error',
++            'description': str(error.orig),
++        }, status_code=400)
++
++    @app.exception_handler(SQLAlchemyError)
++    async def sqlalchemy_error(request: Request, error: SQLAlchemyError):
++        if request.app.state.config.DEBUG is True:
++            return JSONResponse({
++                'code': 500,
++                'message': 'Database error',
++                'description': str(error),
++            }, status_code=500)
++        return error_response(500)
++
++    @app.exception_handler(Exception)
++    async def internal_error(request: Request, error: Exception):
++        return error_response(500)
+diff --git a/api/fake.py b/api/fake.py
+index 153fe48..9bac48d 100644
+--- a/api/fake.py
++++ b/api/fake.py
+@@ -1,24 +1,28 @@
++"""Fake data generator.
++
++Usage: python -m api.fake users NUM
++       python -m api.fake posts NUM
++"""
++import argparse
+ import random
+-import click
+-from flask import Blueprint
++
++import sqlalchemy as sa
+ from faker import Faker
+-from api.app import db
++
+ from api.models import User, Post
+ 
+-fake = Blueprint('fake', __name__)
+ faker = Faker()
+ 
+ 
+-@fake.cli.command()
+-@click.argument('num', type=int)
+-def users(num):  # pragma: no cover
++def users(session, num):
+     """Create the given number of fake users."""
+     users = []
+     for i in range(num):
+         user = User(username=faker.user_name(), email=faker.email(),
+                     about_me=faker.sentence())
+-        db.session.add(user)
++        session.add(user)
+         users.append(user)
++    session.flush()
+ 
+     # create some followers as well
+     for user in users:
+@@ -26,21 +30,43 @@ def users(num):  # pragma: no cover
+         for i in range(num_followers):
+             following = random.choice(users)
+             if user != following:
+-                user.follow(following)
++                user.follow(session, following)
+ 
+-    db.session.commit()
++    session.commit()
+     print(num, 'users added.')
+ 
+ 
+-@fake.cli.command()
+-@click.argument('num', type=int)
+-def posts(num):  # pragma: no cover
++def posts(session, num):
+     """Create the given number of fake posts, assigned to random users."""
+-    users = db.session.scalars(User.select()).all()
++    users = session.scalars(sa.select(User)).all()
+     for i in range(num):
+         user = random.choice(users)
+         post = Post(text=faker.paragraph(), author=user,
+                     timestamp=faker.date_time_this_year())
+-        db.session.add(post)
+-    db.session.commit()
++        session.add(post)
++    session.commit()
+     print(num, 'posts added.')
++
++
++def main(argv=None):
++    from config import Config
++    from api.database import Database
++
++    parser = argparse.ArgumentParser(prog='python -m api.fake',
++                                     description='Fake data commands.')
++    commands = parser.add_subparsers(dest='command', required=True)
++    for name, function in (('users', users), ('posts', posts)):
++        command = commands.add_parser(name, help=function.__doc__)
++        command.add_argument('num', type=int)
++    args = parser.parse_args(argv)
++
++    config = Config()
++    session = Database(config.DATABASE_URL, echo=config.SQL_ECHO).session()
++    try:
++        {'users': users, 'posts': posts}[args.command](session, args.num)
++    finally:
++        session.close()
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/api/methods.py b/api/methods.py
+new file mode 100644
+index 0000000..20094de
+--- /dev/null
++++ b/api/methods.py
+@@ -0,0 +1,50 @@
++"""Automatic HEAD and OPTIONS answers, as the original's routing gave them.
++
++The original answered HEAD on every GET route with the GET response minus its
++body, and OPTIONS on every route with an empty 200 response whose Allow header
++lists the methods the path accepts. FastAPI routes answer neither, so this
++middleware supplies both.
++"""
++from starlette.routing import Match
++
++
++def allowed_methods(scope):
++    """The methods the routes matching this path accept, as the original
++    listed them in Allow."""
++    routes = scope['app'].router.routes
++    methods = {method for method in ('GET', 'POST', 'PUT', 'DELETE', 'PATCH')
++               if any(route.matches(dict(scope, method=method))[0] == Match.FULL
++                      for route in routes)}
++    if methods:
++        if 'GET' in methods:
++            methods.add('HEAD')
++        methods.add('OPTIONS')
++    return sorted(methods)
++
++
++class AutomaticMethods:
++    def __init__(self, app):
++        self.app = app
++
++    async def __call__(self, scope, receive, send):
++        if scope['type'] != 'http' or scope['method'] not in ('HEAD',
++                                                              'OPTIONS'):
++            return await self.app(scope, receive, send)
++        if scope['method'] == 'OPTIONS':
++            methods = allowed_methods(scope)
++            if not methods:
++                return await self.app(scope, receive, send)
++            await send({'type': 'http.response.start', 'status': 200,
++                        'headers': [
++                            (b'allow', ', '.join(methods).encode()),
++                            (b'content-type', b'text/html; charset=utf-8'),
++                            (b'content-length', b'0')]})
++            await send({'type': 'http.response.body', 'body': b''})
++            return
++
++        async def without_body(message):
++            if message['type'] == 'http.response.body':
++                message = dict(message, body=b'')
++            await send(message)
++
++        await self.app(dict(scope, method='GET'), receive, without_body)
+diff --git a/api/models.py b/api/models.py
+index a337803..4303e43 100644
+--- a/api/models.py
++++ b/api/models.py
+@@ -4,15 +4,13 @@ import secrets
+ from time import time
+ from typing import Optional
+ 
+-from flask import current_app, url_for
+ import jwt
+-from alchemical import Model
+ import sqlalchemy as sa
+ from sqlalchemy import orm as so
+-from werkzeug.security import generate_password_hash, check_password_hash
+ 
+-from api.app import db
+ from api.dates import naive_utcnow
++from api.database import Model
++from api.security import generate_password_hash, check_password_hash
+ 
+ 
+ class Updateable:
+@@ -42,45 +40,41 @@ class Token(Model):
+ 
+     user: so.Mapped['User'] = so.relationship(back_populates='tokens')
+ 
+-    @property
+-    def access_token_jwt(self):
+-        return jwt.encode({'token': self.access_token},
+-                          current_app.config['SECRET_KEY'],
++    def access_token_jwt(self, config):
++        return jwt.encode({'token': self.access_token}, config.SECRET_KEY,
+                           algorithm='HS256')
+ 
+-    def generate(self):
++    def generate(self, config):
+         self.access_token = secrets.token_urlsafe()
+         self.access_expiration = naive_utcnow() + \
+-            timedelta(minutes=current_app.config['ACCESS_TOKEN_MINUTES'])
++            timedelta(minutes=config.ACCESS_TOKEN_MINUTES)
+         self.refresh_token = secrets.token_urlsafe()
+         self.refresh_expiration = naive_utcnow() + \
+-            timedelta(days=current_app.config['REFRESH_TOKEN_DAYS'])
++            timedelta(days=config.REFRESH_TOKEN_DAYS)
+ 
+-    def expire(self, delay=None):
++    def expire(self, config, delay=None):
+         if delay is None:  # pragma: no branch
+             # 5 second delay to allow simultaneous requests
+-            delay = 5 if not current_app.testing else 0
++            delay = 5 if not config.TESTING else 0
+         self.access_expiration = naive_utcnow() + timedelta(seconds=delay)
+         self.refresh_expiration = naive_utcnow() + timedelta(seconds=delay)
+ 
+     @staticmethod
+-    def clean():
++    def clean(session):
+         """Remove any tokens that have been expired for more than a day."""
+         yesterday = naive_utcnow() - timedelta(days=1)
+-        db.session.execute(Token.delete().where(
++        session.execute(sa.delete(Token).where(
+             Token.refresh_expiration < yesterday))
+ 
+     @staticmethod
+-    def from_jwt(access_token_jwt):
+-        access_token = None
++    def from_jwt(session, config, access_token_jwt):
+         try:
+-            access_token = jwt.decode(access_token_jwt,
+-                                      current_app.config['SECRET_KEY'],
++            access_token = jwt.decode(access_token_jwt, config.SECRET_KEY,
+                                       algorithms=['HS256'])['token']
+-            return db.session.scalar(Token.select().filter_by(
+-                access_token=access_token))
+-        except jwt.PyJWTError:
+-            pass
++        except (jwt.PyJWTError, KeyError, TypeError):
++            return None
++        return session.scalar(sa.select(Token).filter_by(
++            access_token=access_token))
+ 
+ 
+ class User(Updateable, Model):
+@@ -113,7 +107,7 @@ class User(Updateable, Model):
+ 
+     def followed_posts_select(self):
+         Author = so.aliased(User)
+-        return Post.select().join(Post.author.of_type(Author)).join(
++        return sa.select(Post).join(Post.author.of_type(Author)).join(
+             Author.followers, isouter=True).group_by(Post).where(
+                 sa.or_(Post.author == self, User.id == self.id))
+ 
+@@ -122,7 +116,11 @@ class User(Updateable, Model):
+ 
+     @property
+     def url(self):
+-        return url_for('users.get', id=self.id)
++        return f'/api/users/{self.id}'
++
++    @property
++    def posts_url(self):
++        return f'/api/users/{self.id}/posts'
+ 
+     @property
+     def has_password(self):
+@@ -148,68 +146,69 @@ class User(Updateable, Model):
+     def ping(self):
+         self.last_seen = naive_utcnow()
+ 
+-    def generate_auth_token(self):
++    def generate_auth_token(self, config):
+         token = Token(user=self)
+-        token.generate()
++        token.generate(config)
+         return token
+ 
+     @staticmethod
+-    def verify_access_token(access_token_jwt, refresh_token=None):
+-        token = Token.from_jwt(access_token_jwt)
++    def verify_access_token(session, config, access_token_jwt):
++        token = Token.from_jwt(session, config, access_token_jwt)
+         if token:
+             if token.access_expiration > naive_utcnow():
+                 token.user.ping()
+-                db.session.commit()
++                session.commit()
+                 return token.user
+ 
+     @staticmethod
+-    def verify_refresh_token(refresh_token, access_token_jwt):
+-        token = Token.from_jwt(access_token_jwt)
++    def verify_refresh_token(session, config, refresh_token,
++                             access_token_jwt):
++        token = Token.from_jwt(session, config, access_token_jwt)
+         if token and token.refresh_token == refresh_token:
+             if token.refresh_expiration > naive_utcnow():
+                 return token
+ 
+             # someone tried to refresh with an expired token
+             # revoke all tokens from this user as a precaution
+-            token.user.revoke_all()
+-            db.session.commit()
++            token.user.revoke_all(session)
++            session.commit()
+ 
+-    def revoke_all(self):
+-        db.session.execute(Token.delete().where(Token.user == self))
++    def revoke_all(self, session):
++        session.execute(sa.delete(Token).where(Token.user_id == self.id))
+ 
+-    def generate_reset_token(self):
++    def generate_reset_token(self, config):
+         return jwt.encode(
+             {
+-                'exp': time() + current_app.config['RESET_TOKEN_MINUTES'] * 60,
++                'exp': time() + config.RESET_TOKEN_MINUTES * 60,
+                 'reset_email': self.email,
+             },
+-            current_app.config['SECRET_KEY'],
++            config.SECRET_KEY,
+             algorithm='HS256'
+         )
+ 
+     @staticmethod
+-    def verify_reset_token(reset_token):
++    def verify_reset_token(session, config, reset_token):
+         try:
+-            data = jwt.decode(reset_token, current_app.config['SECRET_KEY'],
++            data = jwt.decode(reset_token, config.SECRET_KEY,
+                               algorithms=['HS256'])
+         except jwt.PyJWTError:
+             return
+-        return db.session.scalar(User.select().filter_by(
+-            email=data['reset_email']))
++        return session.scalar(sa.select(User).filter_by(
++            email=data.get('reset_email')))
+ 
+-    def follow(self, user):
+-        if not self.is_following(user):
+-            db.session.execute(followers.insert().values(
++    def follow(self, session, user):
++        if not self.is_following(session, user):
++            session.execute(followers.insert().values(
+                 follower_id=self.id, followed_id=user.id))
+ 
+-    def unfollow(self, user):
+-        if self.is_following(user):
+-            db.session.execute(followers.delete().where(
++    def unfollow(self, session, user):
++        if self.is_following(session, user):
++            session.execute(followers.delete().where(
+                 followers.c.follower_id == self.id,
+                 followers.c.followed_id == user.id))
+ 
+-    def is_following(self, user):
+-        return db.session.scalars(User.select().where(
++    def is_following(self, session, user):
++        return session.scalars(sa.select(User).where(
+             User.id == self.id, User.following.contains(
+                 user))).one_or_none() is not None
+ 
+@@ -231,4 +230,4 @@ class Post(Updateable, Model):
+ 
+     @property
+     def url(self):
+-        return url_for('posts.get', id=self.id)
++        return f'/api/posts/{self.id}'
+diff --git a/api/openapi.py b/api/openapi.py
+new file mode 100644
+index 0000000..108d31f
+--- /dev/null
++++ b/api/openapi.py
+@@ -0,0 +1,184 @@
++"""The API contract published at /apispec.json.
++
++The original generated its OpenAPI document with APIFairy, from the route
++decorators (@body, @arguments, @response, @other_responses, @authenticate)
++and the marshmallow schemas. Each FastAPI route here declares the same
++things: its error responses and success description in the route decorator,
++and its request body, query arguments, response body and security scheme
++with ``contract()``. The document takes each operation's summary and
++description from the view function's docstring, first line and rest, and
++its operation id from the blueprint and the function name, as APIFairy did.
++"""
++import http
++import inspect
++from datetime import datetime
++from typing import Optional
++
++from fastapi.routing import iter_route_contexts
++from pydantic import BaseModel, Field
++from starlette.convertors import IntegerConvertor
++
++TAGS = ['Tokens', 'Users', 'Posts']
++SECURITY_SCHEMES = {
++    'basic_auth': {'type': 'http', 'scheme': 'basic'},
++    'token_auth': {'type': 'http', 'scheme': 'bearer'},
++}
++
++
++def read_only(**kwargs):
++    return Field(json_schema_extra={'readOnly': True}, **kwargs)
++
++
++def write_only(**kwargs):
++    return Field(json_schema_extra={'writeOnly': True}, **kwargs)
++
++
++class User(BaseModel):
++    id: int = read_only()
++    url: str = read_only()
++    username: str = Field(min_length=3, max_length=64)
++    email: str = Field(max_length=120)
++    password: str = write_only(min_length=3)
++    has_password: bool = read_only()
++    avatar_url: str = read_only()
++    about_me: Optional[str] = Field(None, max_length=140)
++    first_seen: datetime = read_only()
++    last_seen: datetime = read_only()
++    posts_url: str = Field(json_schema_extra={'readOnly': True,
++                                              'format': 'url'})
++
++
++class UpdateUser(BaseModel):
++    username: str = Field(None, min_length=3, max_length=64)
++    email: str = Field(None, max_length=120)
++    password: str = Field(None, min_length=3)
++    old_password: str = Field(None, min_length=3)
++    about_me: Optional[str] = Field(None, max_length=140)
++
++
++class Post(BaseModel):
++    id: int = read_only()
++    url: str = read_only()
++    text: str = Field(min_length=1, max_length=280)
++    timestamp: datetime = read_only()
++    author: User = read_only()
++
++
++class UpdatePost(BaseModel):
++    text: str = Field(None, min_length=1, max_length=280)
++
++
++class Token(BaseModel):
++    access_token: str
++    refresh_token: str = None
++
++
++class PasswordResetRequest(BaseModel):
++    email: str = Field(max_length=120)
++
++
++class PasswordReset(BaseModel):
++    token: str
++    new_password: str = Field(min_length=3)
++
++
++class OAuth2(BaseModel):
++    code: str
++    state: str
++
++
++class StringPagination(BaseModel):
++    limit: int = None
++    offset: int = None
++    after: str = write_only(default=None)
++    count: int = read_only(default=None)
++    total: int = read_only(default=None)
++
++
++class DateTimePagination(StringPagination):
++    after: datetime = write_only(default=None)
++
++
++class PaginatedUser(BaseModel):
++    data: list[User]
++    pagination: StringPagination
++
++
++class PaginatedPost(BaseModel):
++    data: list[Post]
++    pagination: DateTimePagination
++
++
++def contract(body=None, query=None, response=None, auth=None):
++    """Declare what a route takes and returns, for the API document."""
++    def decorator(f):
++        f.__contract__ = {'body': body, 'query': query, 'response': response,
++                          'auth': auth}
++        return f
++    return decorator
++
++
++def build_document(app, title, version, description):
++    schemas = {}
++
++    def ref(model):
++        schema = model.model_json_schema(
++            ref_template='#/components/schemas/{model}')
++        schemas.update(schema.pop('$defs', {}))
++        schemas[model.__name__] = schema
++        return {'$ref': f'#/components/schemas/{model.__name__}'}
++
++    paths = {}
++    for route in iter_route_contexts(app.routes):
++        endpoint = getattr(route, 'endpoint', None)
++        if endpoint is None or not getattr(route, 'include_in_schema', False) \
++                or not getattr(route, 'tags', None):
++            continue
++        declared = getattr(endpoint, '__contract__', {})
++        summary, _, rest = inspect.cleandoc(endpoint.__doc__ or '') \
++            .partition('\n')
++        for method in sorted(route.methods):
++            op = {'operationId': f'{route.tags[0].lower()}_'
++                                 f'{endpoint.__name__}',
++                  'tags': list(route.tags), 'summary': summary.strip()}
++            if rest.strip():
++                op['description'] = rest.strip()
++            params = []
++            for name, convertor in route.param_convertors.items():
++                kind = 'integer' if isinstance(convertor, IntegerConvertor) \
++                    else 'string'
++                params.append({'in': 'path', 'name': name, 'required': True,
++                               'schema': {'type': kind}})
++            if declared.get('query'):
++                fields = declared['query'].model_json_schema()['properties']
++                for name in ('limit', 'offset', 'after'):
++                    params.append({'in': 'query', 'name': name,
++                                   'required': False,
++                                   'schema': fields[name]})
++            op['parameters'] = params
++            if declared.get('body'):
++                op['requestBody'] = {'required': True, 'content': {
++                    'application/json': {'schema': ref(declared['body'])}}}
++            code = route.status_code or 200
++            success = route.response_description
++            if success == 'Successful Response':
++                success = http.HTTPStatus(code).phrase
++            responses = {str(code): {'description': success}}
++            if declared.get('response'):
++                responses[str(code)]['content'] = {
++                    'application/json': {'schema': ref(declared['response'])}}
++            for other, value in (route.responses or {}).items():
++                responses[str(other)] = {'description': value['description']}
++            op['responses'] = responses
++            if declared.get('auth'):
++                op['security'] = [{declared['auth']: []}]
++            paths.setdefault(route.path_format, {})[method.lower()] = op
++    return {
++        'openapi': '3.1.0',
++        'info': {'title': title, 'version': version,
++                 'description': description},
++        'tags': [{'name': tag} for tag in TAGS],
++        'paths': paths,
++        'components': {'schemas': schemas,
++                       'securitySchemes': SECURITY_SCHEMES},
++    }
+diff --git a/api/pagination.py b/api/pagination.py
+new file mode 100644
+index 0000000..832a77b
+--- /dev/null
++++ b/api/pagination.py
+@@ -0,0 +1,62 @@
++"""Paginated collection responses."""
++import sqlalchemy as sa
++from fastapi import Request
++
++from api.errors import abort
++from api.schemas import DateTimePaginationQuery, PaginationQuery
++from api.validation import read_query, validate
++
++
++def pagination_args(request: Request):
++    """Dependency: limit, offset and after for collections ordered by name."""
++    return validate(PaginationQuery, read_query(request), 'query')
++
++
++def datetime_pagination_args(request: Request):
++    """Dependency: limit, offset and after for collections ordered by time."""
++    return validate(DateTimePaginationQuery, read_query(request), 'query')
++
++
++def paginate(session, select_query, pagination, serializer, max_limit=25,
++             order_by=None, order_direction='asc'):
++    if order_by is not None:
++        o = order_by.desc() if order_direction == 'desc' else order_by
++        select_query = select_query.order_by(o)
++
++    count = session.scalar(sa.select(sa.func.count()).select_from(
++        select_query.subquery()))
++
++    limit = pagination.limit if pagination.limit is not None else max_limit
++    offset = pagination.offset
++    after = pagination.after
++    if limit > max_limit:
++        limit = max_limit
++    if after is not None:
++        if offset is not None or order_by is None:
++            abort(400)
++        if order_direction != 'desc':
++            order_condition = order_by > after
++            offset_condition = order_by <= after
++        else:
++            order_condition = order_by < after
++            offset_condition = order_by >= after
++        query = select_query.limit(limit).filter(order_condition)
++        offset = session.scalar(sa.select(sa.func.count()).select_from(
++            select_query.filter(offset_condition).subquery()))
++    else:
++        if offset is None:
++            offset = 0
++        if offset < 0 or (count > 0 and offset >= count) or limit <= 0:
++            abort(400)
++        query = select_query.limit(limit).offset(offset)
++
++    data = session.scalars(query).all()
++    return {
++        'data': [serializer(item) for item in data],
++        'pagination': {
++            'offset': offset,
++            'limit': limit,
++            'count': len(data),
++            'total': count,
++        },
++    }
+diff --git a/api/posts.py b/api/posts.py
+index 29645c6..f7dcca7 100644
+--- a/api/posts.py
++++ b/api/posts.py
+@@ -1,98 +1,105 @@
+-from flask import Blueprint, abort
+-from apifairy import authenticate, body, response, other_responses
++import sqlalchemy as sa
++from fastapi import APIRouter, Depends
++from fastapi.responses import JSONResponse, Response
++from sqlalchemy import orm as so
+ 
+-from api import db
+-from api.models import User, Post
+-from api.schemas import PostSchema
+ from api.auth import token_auth
+-from api.decorators import paginated_response
+-from api.schemas import DateTimePaginationSchema
++from api.database import get_db
++from api.dependencies import json_body
++from api.errors import abort
++from api import openapi as doc
++from api.openapi import contract
++from api.models import User, Post
++from api.pagination import paginate, datetime_pagination_args
++from api.schemas import PostIn, UpdatePostIn, DateTimePaginationQuery, \
++    post_dict
++
++router = APIRouter(tags=['Posts'])
+ 
+-posts = Blueprint('posts', __name__)
+-post_schema = PostSchema()
+-posts_schema = PostSchema(many=True)
+-update_post_schema = PostSchema(partial=True)
+ 
++def paginate_posts(session, select_query, pagination):
++    return paginate(session, select_query, pagination, post_dict,
++                    order_by=Post.timestamp, order_direction='desc')
+ 
+-@posts.route('/posts', methods=['POST'])
+-@authenticate(token_auth)
+-@body(post_schema)
+-@response(post_schema, 201)
+-def new(args):
++
++@router.post('/posts', status_code=201, summary='Create a new post')
++@contract(body=doc.Post, response=doc.Post, auth='token_auth')
++def new(user: User = Depends(token_auth), args: PostIn = json_body(PostIn),
++        session: so.Session = Depends(get_db)):
+     """Create a new post"""
+-    user = token_auth.current_user()
+-    post = Post(author=user, **args)
+-    db.session.add(post)
+-    db.session.commit()
+-    return post
+-
+-
+-@posts.route('/posts/<int:id>', methods=['GET'])
+-@authenticate(token_auth)
+-@response(post_schema)
+-@other_responses({404: 'Post not found'})
+-def get(id):
++    post = Post(author=user, **args.model_dump(exclude_unset=True))
++    session.add(post)
++    session.commit()
++    return JSONResponse(post_dict(post), status_code=201)
++
++
++@router.get('/posts/{id:int}', summary='Retrieve a post by id',
++            responses={404: {'description': 'Post not found'}})
++@contract(response=doc.Post, auth='token_auth')
++def get(id: int, user: User = Depends(token_auth),
++        session: so.Session = Depends(get_db)):
+     """Retrieve a post by id"""
+-    return db.session.get(Post, id) or abort(404)
++    return post_dict(session.get(Post, id) or abort(404))
+ 
+ 
+-@posts.route('/posts', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(posts_schema, order_by=Post.timestamp,
+-                    order_direction='desc',
+-                    pagination_schema=DateTimePaginationSchema)
+-def all():
++@router.get('/posts', summary='Retrieve all posts')
++@contract(query=doc.DateTimePagination, response=doc.PaginatedPost, auth='token_auth')
++def all(user: User = Depends(token_auth),
++        pagination: DateTimePaginationQuery = Depends(
++            datetime_pagination_args),
++        session: so.Session = Depends(get_db)):
+     """Retrieve all posts"""
+-    return Post.select()
++    return paginate_posts(session, sa.select(Post), pagination)
+ 
+ 
+-@posts.route('/users/<int:id>/posts', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(posts_schema, order_by=Post.timestamp,
+-                    order_direction='desc',
+-                    pagination_schema=DateTimePaginationSchema)
+-@other_responses({404: 'User not found'})
+-def user_all(id):
++@router.get('/users/{id:int}/posts', summary='Retrieve all posts from a user',
++            responses={404: {'description': 'User not found'}})
++@contract(query=doc.DateTimePagination, response=doc.PaginatedPost, auth='token_auth')
++def user_all(id: int, user: User = Depends(token_auth),
++             pagination: DateTimePaginationQuery = Depends(
++                 datetime_pagination_args),
++             session: so.Session = Depends(get_db)):
+     """Retrieve all posts from a user"""
+-    user = db.session.get(User, id) or abort(404)
+-    return user.posts.select()
++    author = session.get(User, id) or abort(404)
++    return paginate_posts(session, author.posts.select(), pagination)
+ 
+ 
+-@posts.route('/posts/<int:id>', methods=['PUT'])
+-@authenticate(token_auth)
+-@body(update_post_schema)
+-@response(post_schema)
+-@other_responses({403: 'Not allowed to edit this post',
+-                  404: 'Post not found'})
+-def put(data, id):
++@router.put('/posts/{id:int}', summary='Edit a post',
++            responses={403: {'description': 'Not allowed to edit this post'},
++                       404: {'description': 'Post not found'}})
++@contract(body=doc.UpdatePost, response=doc.Post, auth='token_auth')
++def put(id: int, user: User = Depends(token_auth),
++        args: UpdatePostIn = json_body(UpdatePostIn),
++        session: so.Session = Depends(get_db)):
+     """Edit a post"""
+-    post = db.session.get(Post, id) or abort(404)
+-    if post.author != token_auth.current_user():
++    post = session.get(Post, id) or abort(404)
++    if post.author != user:
+         abort(403)
+-    post.update(data)
+-    db.session.commit()
+-    return post
++    post.update(args.model_dump(exclude_unset=True))
++    session.commit()
++    return post_dict(post)
+ 
+ 
+-@posts.route('/posts/<int:id>', methods=['DELETE'])
+-@authenticate(token_auth)
+-@other_responses({403: 'Not allowed to delete the post'})
+-def delete(id):
++@router.delete('/posts/{id:int}', status_code=204, summary='Delete a post',
++               responses={403: {'description': 'Not allowed to delete the '
++                                               'post'}})
++@contract(auth='token_auth')
++def delete(id: int, user: User = Depends(token_auth),
++           session: so.Session = Depends(get_db)):
+     """Delete a post"""
+-    post = db.session.get(Post, id) or abort(404)
+-    if post.author != token_auth.current_user():
++    post = session.get(Post, id) or abort(404)
++    if post.author != user:
+         abort(403)
+-    db.session.delete(post)
+-    db.session.commit()
+-    return '', 204
++    session.delete(post)
++    session.commit()
++    return Response(status_code=204)
+ 
+ 
+-@posts.route('/feed', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(posts_schema, order_by=Post.timestamp,
+-                    order_direction='desc',
+-                    pagination_schema=DateTimePaginationSchema)
+-def feed():
++@router.get('/feed', summary="Retrieve the user's post feed")
++@contract(query=doc.DateTimePagination, response=doc.PaginatedPost, auth='token_auth')
++def feed(user: User = Depends(token_auth),
++         pagination: DateTimePaginationQuery = Depends(
++             datetime_pagination_args),
++         session: so.Session = Depends(get_db)):
+     """Retrieve the user's post feed"""
+-    user = token_auth.current_user()
+-    return user.followed_posts_select()
++    return paginate_posts(session, user.followed_posts_select(), pagination)
+diff --git a/api/schemas.py b/api/schemas.py
+index ca1bf3c..8a51f0d 100644
+--- a/api/schemas.py
++++ b/api/schemas.py
+@@ -1,162 +1,152 @@
+-from marshmallow import validate, validates, validates_schema, \
+-    ValidationError, post_dump
+-from api import ma, db
+-from api.auth import token_auth
+-from api.models import User, Post
+-
+-paginated_schema_cache = {}
+-
+-
+-class EmptySchema(ma.Schema):
+-    pass
+-
+-
+-class DateTimePaginationSchema(ma.Schema):
+-    class Meta:
+-        ordered = True
+-
+-    limit = ma.Integer()
+-    offset = ma.Integer()
+-    after = ma.DateTime(load_only=True)
+-    count = ma.Integer(dump_only=True)
+-    total = ma.Integer(dump_only=True)
+-
+-    @validates_schema
+-    def validate_schema(self, data, **kwargs):
+-        if data.get('offset') is not None and data.get('after') is not None:
+-            raise ValidationError('Cannot specify both offset and after')
+-
+-
+-class StringPaginationSchema(ma.Schema):
+-    class Meta:
+-        ordered = True
+-
+-    limit = ma.Integer()
+-    offset = ma.Integer()
+-    after = ma.String(load_only=True)
+-    count = ma.Integer(dump_only=True)
+-    total = ma.Integer(dump_only=True)
+-
+-    @validates_schema
+-    def validate_schema(self, data, **kwargs):
+-        if data.get('offset') is not None and data.get('after') is not None:
+-            raise ValidationError('Cannot specify both offset and after')
+-
+-
+-def PaginatedCollection(schema, pagination_schema=StringPaginationSchema):
+-    if schema in paginated_schema_cache:
+-        return paginated_schema_cache[schema]
+-
+-    class PaginatedSchema(ma.Schema):
+-        class Meta:
+-            ordered = True
+-
+-        pagination = ma.Nested(pagination_schema)
+-        data = ma.Nested(schema, many=True)
+-
+-    PaginatedSchema.__name__ = 'Paginated{}'.format(schema.__class__.__name__)
+-    paginated_schema_cache[schema] = PaginatedSchema
+-    return PaginatedSchema
+-
+-
+-class UserSchema(ma.SQLAlchemySchema):
+-    class Meta:
+-        model = User
+-        ordered = True
+-
+-    id = ma.auto_field(dump_only=True)
+-    url = ma.String(dump_only=True)
+-    username = ma.auto_field(required=True,
+-                             validate=validate.Length(min=3, max=64))
+-    email = ma.auto_field(required=True, validate=[validate.Length(max=120),
+-                                                   validate.Email()])
+-    password = ma.String(required=True, load_only=True,
+-                         validate=validate.Length(min=3))
+-    has_password = ma.Boolean(dump_only=True)
+-    avatar_url = ma.String(dump_only=True)
+-    about_me = ma.auto_field()
+-    first_seen = ma.auto_field(dump_only=True)
+-    last_seen = ma.auto_field(dump_only=True)
+-    posts_url = ma.URLFor('posts.user_all', values={'id': '<id>'},
+-                          dump_only=True)
+-
+-    @validates('username')
+-    def validate_username(self, value):
++"""Request models and response serializers."""
++from typing import Annotated
++
++import sqlalchemy as sa
++from pydantic import ValidationInfo, field_validator, model_validator
++
++from api.models import User
++from api.validation import DateTime, Integer, NullableString, QuerySchema, \
++    Schema, String, email, fail, length, rules
++
++Username = Annotated[String, rules(length(min=3, max=64))]
++Email = Annotated[String, rules(length(max=120), email)]
++Password = Annotated[String, rules(length(min=3))]
++AboutMe = Annotated[NullableString, rules(length(max=140))]
++PostText = Annotated[String, rules(length(min=1, max=280))]
++
++
++def _current_user(info: ValidationInfo):
++    return (info.context or {}).get('user')
++
++
++def _session(info: ValidationInfo):
++    return info.context['session']
++
++
++class UserFieldChecks:
++    @field_validator('username', check_fields=False)
++    @classmethod
++    def validate_username(cls, value, info: ValidationInfo):
++        if value is None:
++            return value
+         if not value[0].isalpha():
+-            raise ValidationError('Username must start with a letter')
+-        user = token_auth.current_user()
++            raise fail('Username must start with a letter')
++        user = _current_user(info)
+         old_username = user.username if user else None
+-        if value != old_username and \
+-                db.session.scalar(User.select().filter_by(username=value)):
+-            raise ValidationError('Use a different username.')
+-
+-    @validates('email')
+-    def validate_email(self, value):
+-        user = token_auth.current_user()
++        if value != old_username and _session(info).scalar(
++                sa.select(User).filter_by(username=value)):
++            raise fail('Use a different username.')
++        return value
++
++    @field_validator('email', check_fields=False)
++    @classmethod
++    def validate_email(cls, value, info: ValidationInfo):
++        if value is None:
++            return value
++        user = _current_user(info)
+         old_email = user.email if user else None
+-        if value != old_email and \
+-                db.session.scalar(User.select().filter_by(email=value)):
+-            raise ValidationError('Use a different email.')
++        if value != old_email and _session(info).scalar(
++                sa.select(User).filter_by(email=value)):
++            raise fail('Use a different email.')
++        return value
++
++
++class UserIn(UserFieldChecks, Schema):
++    username: Username
++    email: Email
++    password: Password
++    about_me: AboutMe = None
++
++
++class UpdateUserIn(UserFieldChecks, Schema):
++    username: Username = None
++    email: Email = None
++    password: Password = None
++    about_me: AboutMe = None
++    old_password: Password = None
++
++    @field_validator('old_password')
++    @classmethod
++    def validate_old_password(cls, value, info: ValidationInfo):
++        if value is not None and not _current_user(info).verify_password(
++                value):
++            raise fail('Password is incorrect')
++        return value
++
++
++class PostIn(Schema):
++    text: PostText
++
++
++class UpdatePostIn(Schema):
++    text: PostText = None
++
++
++class TokenIn(Schema):
++    access_token: String
++    refresh_token: String = None
++
+ 
+-    @post_dump
+-    def fix_datetimes(self, data, **kwargs):
+-        data['first_seen'] += 'Z'
+-        data['last_seen'] += 'Z'
+-        return data
++class PasswordResetRequestIn(Schema):
++    email: Email
+ 
+ 
+-class UpdateUserSchema(UserSchema):
+-    old_password = ma.String(load_only=True, validate=validate.Length(min=3))
++class PasswordResetIn(Schema):
++    token: String
++    new_password: Password
+ 
+-    @validates('old_password')
+-    def validate_old_password(self, value):
+-        if not token_auth.current_user().verify_password(value):
+-            raise ValidationError('Password is incorrect')
+ 
++class OAuth2In(Schema):
++    code: String
++    state: String
+ 
+-class PostSchema(ma.SQLAlchemySchema):
+-    class Meta:
+-        model = Post
+-        include_fk = True
+-        ordered = True
+ 
+-    id = ma.auto_field(dump_only=True)
+-    url = ma.String(dump_only=True)
+-    text = ma.auto_field(required=True, validate=validate.Length(
+-        min=1, max=280))
+-    timestamp = ma.auto_field(dump_only=True)
+-    author = ma.Nested(UserSchema, dump_only=True)
++class PaginationQuery(QuerySchema):
++    limit: Integer = None
++    offset: Integer = None
++    after: String = None
+ 
+-    @post_dump
+-    def fix_datetimes(self, data, **kwargs):
+-        data['timestamp'] += 'Z'
+-        return data
++    @model_validator(mode='after')
++    def offset_or_after(self):
++        if self.offset is not None and self.after is not None:
++            raise fail('Cannot specify both offset and after')
++        return self
+ 
+ 
+-class TokenSchema(ma.Schema):
+-    class Meta:
+-        ordered = True
++class DateTimePaginationQuery(PaginationQuery):
++    after: DateTime = None
+ 
+-    access_token = ma.String(required=True)
+-    refresh_token = ma.String()
+ 
++# --- responses ---------------------------------------------------------------
+ 
+-class PasswordResetRequestSchema(ma.Schema):
+-    class Meta:
+-        ordered = True
++def _timestamp(value):
++    return value.isoformat() + 'Z'
+ 
+-    email = ma.String(required=True, validate=[validate.Length(max=120),
+-                                               validate.Email()])
+ 
++def user_dict(user):
++    return {
++        'id': user.id,
++        'url': user.url,
++        'username': user.username,
++        'email': user.email,
++        'has_password': user.has_password,
++        'avatar_url': user.avatar_url,
++        'about_me': user.about_me,
++        'first_seen': _timestamp(user.first_seen),
++        'last_seen': _timestamp(user.last_seen),
++        'posts_url': user.posts_url,
++    }
+ 
+-class PasswordResetSchema(ma.Schema):
+-    class Meta:
+-        ordered = True
+ 
+-    token = ma.String(required=True)
+-    new_password = ma.String(required=True, validate=validate.Length(min=3))
++def post_dict(post):
++    return {
++        'id': post.id,
++        'url': post.url,
++        'text': post.text,
++        'timestamp': _timestamp(post.timestamp),
++        'author': user_dict(post.author),
++    }
+ 
+ 
+-class OAuth2Schema(ma.Schema):
+-    code = ma.String(required=True)
+-    state = ma.String(required=True)
++def token_dict(access_token, refresh_token):
++    return {'access_token': access_token, 'refresh_token': refresh_token}
+diff --git a/api/security.py b/api/security.py
+new file mode 100644
+index 0000000..3484fef
+--- /dev/null
++++ b/api/security.py
+@@ -0,0 +1,28 @@
++"""Password hashing in the scrypt format the original application stored."""
++import hashlib
++import hmac
++import secrets
++
++SALT_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
++
++
++def _scrypt(password, salt, n, r, p):
++    return hashlib.scrypt(password.encode(), salt=salt.encode(), n=n, r=r,
++                          p=p, maxmem=132 * n * r * p).hex()
++
++
++def generate_password_hash(password, n=32768, r=8, p=1, salt_length=16):
++    salt = ''.join(secrets.choice(SALT_CHARS) for _ in range(salt_length))
++    return f'scrypt:{n}:{r}:{p}${salt}${_scrypt(password, salt, n, r, p)}'
++
++
++def check_password_hash(pwhash, password):
++    try:
++        method, salt, hashval = pwhash.split('$', 2)
++        name, n, r, p = method.split(':')
++    except ValueError:
++        return False
++    if name != 'scrypt':
++        return False
++    return hmac.compare_digest(_scrypt(password, salt, int(n), int(r), int(p)),
++                               hashval)
+diff --git a/api/tokens.py b/api/tokens.py
+index 363d527..b3ab045 100644
+--- a/api/tokens.py
++++ b/api/tokens.py
+@@ -1,45 +1,48 @@
+ import secrets
+ from urllib.parse import urlencode
+ 
+-from flask import Blueprint, request, abort, current_app, url_for, session
+-from werkzeug.http import dump_cookie
+-from apifairy import authenticate, body, response, other_responses
++import jwt
+ import requests
+-
+-from api.app import db
+-from api.auth import basic_auth, token_auth
++import sqlalchemy as sa
++from fastapi import APIRouter, BackgroundTasks, Depends, Request
++from fastapi.responses import JSONResponse, Response
++from sqlalchemy import orm as so
++
++from api.auth import basic_auth, token_auth, bearer_token
++from api.database import get_db
++from api.dependencies import get_config, json_body
+ from api.email import send_email
++from api.errors import abort
++from api import openapi as doc
++from api.openapi import contract
+ from api.models import User, Token
+-from api.schemas import TokenSchema, PasswordResetRequestSchema, \
+-    PasswordResetSchema, OAuth2Schema, EmptySchema
++from api.schemas import TokenIn, PasswordResetRequestIn, PasswordResetIn, \
++    OAuth2In, token_dict
++
++router = APIRouter(tags=['Tokens'])
+ 
+-tokens = Blueprint('tokens', __name__)
+-token_schema = TokenSchema()
+-oauth2_schema = OAuth2Schema()
++OAUTH2_STATE_COOKIE = 'session'
+ 
+ 
+-def token_response(token):
+-    headers = {}
+-    if current_app.config['REFRESH_TOKEN_IN_COOKIE']:
++def token_response(config, token):
++    response = JSONResponse(token_dict(
++        token.access_token_jwt(config),
++        token.refresh_token if config.REFRESH_TOKEN_IN_BODY else None))
++    if config.REFRESH_TOKEN_IN_COOKIE:
+         samesite = 'strict'
+-        if current_app.config['USE_CORS']:  # pragma: no branch
+-            samesite = 'none' if not current_app.debug else 'lax'
+-        headers['Set-Cookie'] = dump_cookie(
+-            'refresh_token', token.refresh_token,
+-            path=url_for('tokens.new'), secure=not current_app.debug,
+-            httponly=True, samesite=samesite)
+-    return {
+-        'access_token': token.access_token_jwt,
+-        'refresh_token': token.refresh_token
+-        if current_app.config['REFRESH_TOKEN_IN_BODY'] else None,
+-    }, 200, headers
+-
+-
+-@tokens.route('/tokens', methods=['POST'])
+-@authenticate(basic_auth)
+-@response(token_schema)
+-@other_responses({401: 'Invalid username or password'})
+-def new():
++        if config.USE_CORS:  # pragma: no branch
++            samesite = 'none' if not config.DEBUG else 'lax'
++        response.set_cookie('refresh_token', token.refresh_token,
++                            path='/api/tokens', secure=not config.DEBUG,
++                            httponly=True, samesite=samesite)
++    return response
++
++
++@router.post('/tokens', summary='Create new access and refresh tokens',
++             responses={401: {'description': 'Invalid username or password'}})
++@contract(response=doc.Token, auth='basic_auth')
++def new(user: User = Depends(basic_auth),
++        session: so.Session = Depends(get_db), config=Depends(get_config)):
+     """Create new access and refresh tokens
+ 
+     The refresh token is returned in the body of the request or as a hardened
+@@ -47,113 +50,143 @@ def new():
+     client is running in an insecure environment such as a web browser, and
+     cannot adequately protect the refresh token against unauthorized access.
+     """
+-    user = basic_auth.current_user()
+-    token = user.generate_auth_token()
+-    db.session.add(token)
+-    Token.clean()  # keep token table clean of old tokens
+-    db.session.commit()
+-    return token_response(token)
+-
+-
+-@tokens.route('/tokens', methods=['PUT'])
+-@body(token_schema)
+-@response(token_schema, description='Newly issued access and refresh tokens')
+-@other_responses({401: 'Invalid access or refresh token'})
+-def refresh(args):
++    token = user.generate_auth_token(config)
++    session.add(token)
++    Token.clean(session)  # keep token table clean of old tokens
++    session.commit()
++    return token_response(config, token)
++
++
++@router.put('/tokens', summary='Refresh an access token',
++            response_description='Newly issued access and refresh tokens',
++            responses={401: {'description': 'Invalid access or refresh token'}})
++@contract(body=doc.Token, response=doc.Token)
++def refresh(request: Request, args: TokenIn = json_body(TokenIn),
++            session: so.Session = Depends(get_db),
++            config=Depends(get_config)):
+     """Refresh an access token
+ 
+     The client has the option to pass the refresh token in the body of the
+     request or in a `refresh_token` cookie. The access token must be passed in
+     the body of the request.
+     """
+-    access_token_jwt = args['access_token']
+-    refresh_token = args.get('refresh_token', request.cookies.get(
+-        'refresh_token'))
++    access_token_jwt = args.access_token
++    refresh_token = args.refresh_token if 'refresh_token' in \
++        args.model_fields_set else request.cookies.get('refresh_token')
+     if not access_token_jwt or not refresh_token:
+         abort(401)
+-    token = User.verify_refresh_token(refresh_token, access_token_jwt)
++    token = User.verify_refresh_token(session, config, refresh_token,
++                                      access_token_jwt)
+     if not token:
+         abort(401)
+-    token.expire()
+-    new_token = token.user.generate_auth_token()
+-    db.session.add_all([token, new_token])
+-    db.session.commit()
+-    return token_response(new_token)
+-
+-
+-@tokens.route('/tokens', methods=['DELETE'])
+-@authenticate(token_auth)
+-@response(EmptySchema, status_code=204, description='Token revoked')
+-@other_responses({401: 'Invalid access token'})
+-def revoke():
++    token.expire(config)
++    new_token = token.user.generate_auth_token(config)
++    session.add_all([token, new_token])
++    session.commit()
++    return token_response(config, new_token)
++
++
++@router.delete('/tokens', status_code=204, summary='Revoke an access token',
++               response_description='Token revoked',
++               responses={401: {'description': 'Invalid access token'}})
++@contract(auth='token_auth')
++def revoke(request: Request, user: User = Depends(token_auth),
++           session: so.Session = Depends(get_db), config=Depends(get_config)):
+     """Revoke an access token"""
+-    access_token_jwt = request.headers['Authorization'].split()[1]
+-    token = Token.from_jwt(access_token_jwt)
++    token = Token.from_jwt(session, config, bearer_token(request))
+     if not token:  # pragma: no cover
+         abort(401)
+-    token.expire()
+-    db.session.commit()
+-    return {}
+-
+-
+-@tokens.route('/tokens/reset', methods=['POST'])
+-@body(PasswordResetRequestSchema)
+-@response(EmptySchema, status_code=204,
+-          description='Password reset email sent')
+-def reset(args):
++    token.expire(config)
++    session.commit()
++    return Response(status_code=204)
++
++
++@router.post('/tokens/reset', status_code=204,
++             summary='Request a password reset token',
++             response_description='Password reset email sent')
++@contract(body=doc.PasswordResetRequest)
++def reset(background_tasks: BackgroundTasks,
++          args: PasswordResetRequestIn = json_body(PasswordResetRequestIn),
++          session: so.Session = Depends(get_db), config=Depends(get_config)):
+     """Request a password reset token"""
+-    user = db.session.scalar(User.select().filter_by(email=args['email']))
++    user = session.scalar(sa.select(User).filter_by(email=args.email))
+     if user is not None:
+-        reset_token = user.generate_reset_token()
+-        reset_url = current_app.config['PASSWORD_RESET_URL'] + \
+-            '?token=' + reset_token
+-        send_email(args['email'], 'Reset Your Password', 'reset',
++        reset_token = user.generate_reset_token(config)
++        reset_url = config.PASSWORD_RESET_URL + '?token=' + reset_token
++        send_email(args.email, 'Reset Your Password', 'reset',
++                   background_tasks=background_tasks, config=config,
+                    username=user.username, token=reset_token, url=reset_url)
+-    return {}
++    return Response(status_code=204, background=background_tasks)
+ 
+ 
+-@tokens.route('/tokens/reset', methods=['PUT'])
+-@body(PasswordResetSchema)
+-@response(EmptySchema, status_code=204,
+-          description='Password reset successful')
+-@other_responses({400: 'Invalid reset token'})
+-def password_reset(args):
++@router.put('/tokens/reset', status_code=204,
++            summary='Reset a user password',
++            response_description='Password reset successful',
++            responses={400: {'description': 'Invalid reset token'}})
++@contract(body=doc.PasswordReset)
++def password_reset(args: PasswordResetIn = json_body(PasswordResetIn),
++                   session: so.Session = Depends(get_db),
++                   config=Depends(get_config)):
+     """Reset a user password"""
+-    user = User.verify_reset_token(args['token'])
++    user = User.verify_reset_token(session, config, args.token)
+     if user is None:
+         abort(400)
+-    user.password = args['new_password']
+-    db.session.commit()
+-    return {}
++    user.password = args.new_password
++    session.commit()
++    return Response(status_code=204)
++
+ 
++def _state_cookie(config, state):
++    return jwt.encode({'oauth2_state': state}, config.SECRET_KEY,
++                      algorithm='HS256')
+ 
+-@tokens.route('/tokens/oauth2/<provider>', methods=['GET'])
+-@response(EmptySchema, status_code=302,
+-          description="Redirect to OAuth2 provider's authentication page")
+-@other_responses({404: 'Unknown OAuth2 provider'})
+-def oauth2_authorize(provider):
++
++def _saved_state(request: Request, config):
++    try:
++        return jwt.decode(request.cookies.get(OAUTH2_STATE_COOKIE, ''),
++                          config.SECRET_KEY,
++                          algorithms=['HS256']).get('oauth2_state')
++    except jwt.PyJWTError:
++        return None
++
++
++@router.get('/tokens/oauth2/{provider}', status_code=302,
++            summary='Initiate OAuth2 authentication with a third-party '
++                    'provider',
++            response_description="Redirect to OAuth2 provider's "
++                                 'authentication page',
++            responses={404: {'description': 'Unknown OAuth2 provider'}})
++@contract()
++def oauth2_authorize(provider: str, config=Depends(get_config)):
+     """Initiate OAuth2 authentication with a third-party provider"""
+-    provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
++    provider_data = config.OAUTH2_PROVIDERS.get(provider)
+     if provider_data is None:
+         abort(404)
+-    session['oauth2_state'] = secrets.token_urlsafe(16)
++    state = secrets.token_urlsafe(16)
+     qs = urlencode({
+         'client_id': provider_data['client_id'],
+-        'redirect_uri': current_app.config['OAUTH2_REDIRECT_URI'].format(
+-            provider=provider),
++        'redirect_uri': config.OAUTH2_REDIRECT_URI.format(provider=provider),
+         'response_type': 'code',
+         'scope': ' '.join(provider_data['scopes']),
+-        'state': session['oauth2_state'],
++        'state': state,
+     })
+-    return {}, 302, {'Location': provider_data['authorize_url'] + '?' + qs}
+-
+-
+-@tokens.route('/tokens/oauth2/<provider>', methods=['POST'])
+-@body(oauth2_schema)
+-@response(token_schema)
+-@other_responses({401: 'Invalid code or state',
+-                  404: 'Unknown OAuth2 provider'})
+-def oauth2_new(args, provider):
++    response = JSONResponse({}, status_code=302, headers={
++        'Location': provider_data['authorize_url'] + '?' + qs})
++    response.set_cookie(OAUTH2_STATE_COOKIE, _state_cookie(config, state),
++                        httponly=True)
++    return response
++
++
++@router.post('/tokens/oauth2/{provider}',
++             summary='Create new access and refresh tokens with OAuth2 '
++                     'authentication',
++             responses={401: {'description': 'Invalid code or state'},
++                        404: {'description': 'Unknown OAuth2 provider'}})
++@contract(body=doc.OAuth2, response=doc.Token)
++def oauth2_new(provider: str, request: Request,
++               args: OAuth2In = json_body(OAuth2In),
++               session: so.Session = Depends(get_db),
++               config=Depends(get_config)):
+     """Create new access and refresh tokens with OAuth2 authentication
+ 
+     The refresh token is returned in the body of the request or as a hardened
+@@ -161,18 +194,18 @@ def oauth2_new(args, provider):
+     client is running in an insecure environment such as a web browser, and
+     cannot adequately protect the refresh token against unauthorized access.
+     """
+-    provider_data = current_app.config['OAUTH2_PROVIDERS'].get(provider)
++    provider_data = config.OAUTH2_PROVIDERS.get(provider)
+     if provider_data is None:
+         abort(404)
+-    if args['state'] != session.get('oauth2_state'):
++    if args.state != _saved_state(request, config):
+         abort(401)
++    redirect_uri = config.OAUTH2_REDIRECT_URI.format(provider=provider)
+     response = requests.post(provider_data['access_token_url'], data={
+         'client_id': provider_data['client_id'],
+         'client_secret': provider_data['client_secret'],
+-        'code': args['code'],
++        'code': args.code,
+         'grant_type': 'authorization_code',
+-        'redirect_uri': current_app.config['OAUTH2_REDIRECT_URI'].format(
+-            provider=provider),
++        'redirect_uri': redirect_uri,
+     }, headers={'Accept': 'application/json'})
+     if response.status_code != 200:
+         abort(401)
+@@ -186,12 +219,12 @@ def oauth2_new(args, provider):
+     if response.status_code != 200:
+         abort(401)
+     email = provider_data['get_user']['email'](response.json())
+-    user = db.session.scalar(User.select().where(User.email == email))
++    user = session.scalar(sa.select(User).where(User.email == email))
+     if user is None:
+         user = User(email=email, username=email.split('@')[0])
+-        db.session.add(user)
+-    token = user.generate_auth_token()
+-    db.session.add(token)
+-    Token.clean()  # keep token table clean of old tokens
+-    db.session.commit()
+-    return token_response(token)
++        session.add(user)
++    token = user.generate_auth_token(config)
++    session.add(token)
++    Token.clean(session)  # keep token table clean of old tokens
++    session.commit()
++    return token_response(config, token)
+diff --git a/api/users.py b/api/users.py
+index 9936252..7a86b78 100644
+--- a/api/users.py
++++ b/api/users.py
+@@ -1,159 +1,180 @@
+-from apifairy.decorators import other_responses
+-from flask import Blueprint, abort
+-from apifairy import authenticate, body, response
++import re
++
++import sqlalchemy as sa
++from fastapi import APIRouter, Depends
++from fastapi.responses import JSONResponse, Response
++from sqlalchemy import orm as so
+ 
+-from api import db
+-from api.models import User
+-from api.schemas import UserSchema, UpdateUserSchema, EmptySchema
+ from api.auth import token_auth
+-from api.decorators import paginated_response
++from api.database import get_db
++from api.dependencies import json_body
++from api.errors import abort
++from api import openapi as doc
++from api.openapi import contract
++from api.models import User
++from api.pagination import paginate, pagination_args
++from api.schemas import UserIn, UpdateUserIn, PaginationQuery, user_dict
+ 
+-users = Blueprint('users', __name__)
+-user_schema = UserSchema()
+-users_schema = UserSchema(many=True)
+-update_user_schema = UpdateUserSchema(partial=True)
++router = APIRouter(tags=['Users'])
+ 
++INTEGER = re.compile(r'\d+')
+ 
+-@users.route('/users', methods=['POST'])
+-@body(user_schema)
+-@response(user_schema, 201)
+-def new(args):
++
++@router.post('/users', status_code=201, summary='Register a new user')
++@contract(body=doc.User, response=doc.User)
++def new(args: UserIn = json_body(UserIn),
++        session: so.Session = Depends(get_db)):
+     """Register a new user"""
+-    user = User(**args)
+-    db.session.add(user)
+-    db.session.commit()
+-    return user
++    user = User(**args.model_dump(exclude_unset=True))
++    session.add(user)
++    session.commit()
++    return JSONResponse(user_dict(user), status_code=201)
+ 
+ 
+-@users.route('/users', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(users_schema)
+-def all():
++@router.get('/users', summary='Retrieve all users')
++@contract(query=doc.StringPagination, response=doc.PaginatedUser, auth='token_auth')
++def all(user: User = Depends(token_auth),
++        pagination: PaginationQuery = Depends(pagination_args),
++        session: so.Session = Depends(get_db)):
+     """Retrieve all users"""
+-    return User.select()
++    return paginate(session, sa.select(User), pagination, user_dict)
+ 
+ 
+-@users.route('/users/<int:id>', methods=['GET'])
+-@authenticate(token_auth)
+-@response(user_schema)
+-@other_responses({404: 'User not found'})
+-def get(id):
++@router.get('/users/{id:int}', summary='Retrieve a user by id',
++            responses={404: {'description': 'User not found'}})
++@contract(response=doc.User, auth='token_auth')
++def get(id: int, user: User = Depends(token_auth),
++        session: so.Session = Depends(get_db)):
+     """Retrieve a user by id"""
+-    return db.session.get(User, id) or abort(404)
++    return user_dict(session.get(User, id) or abort(404))
+ 
+ 
+-@users.route('/users/<username>', methods=['GET'])
+-@authenticate(token_auth)
+-@response(user_schema)
+-@other_responses({404: 'User not found'})
+-def get_by_username(username):
++@router.get('/users/{username}', summary='Retrieve a user by username',
++            responses={404: {'description': 'User not found'}})
++@contract(response=doc.User, auth='token_auth')
++def get_by_username(username: str, user: User = Depends(token_auth),
++                    session: so.Session = Depends(get_db)):
+     """Retrieve a user by username"""
+-    return db.session.scalar(User.select().filter_by(username=username)) or \
+-        abort(404)
++    if INTEGER.fullmatch(username):
++        return user_dict(session.get(User, int(username)) or abort(404))
++    return user_dict(session.scalar(
++        sa.select(User).filter_by(username=username)) or abort(404))
+ 
+ 
+-@users.route('/me', methods=['GET'])
+-@authenticate(token_auth)
+-@response(user_schema)
+-def me():
++@router.get('/me', summary='Retrieve the authenticated user')
++@contract(response=doc.User, auth='token_auth')
++def me(user: User = Depends(token_auth)):
+     """Retrieve the authenticated user"""
+-    return token_auth.current_user()
++    return user_dict(user)
+ 
+ 
+-@users.route('/me', methods=['PUT'])
+-@authenticate(token_auth)
+-@body(update_user_schema)
+-@response(user_schema)
+-def put(data):
++@router.put('/me', summary='Edit user information')
++@contract(body=doc.UpdateUser, response=doc.User, auth='token_auth')
++def put(user: User = Depends(token_auth),
++        args: UpdateUserIn = json_body(UpdateUserIn, token_auth),
++        session: so.Session = Depends(get_db)):
+     """Edit user information"""
+-    user = token_auth.current_user()
++    data = args.model_dump(exclude_unset=True)
+     if 'password' in data and ('old_password' not in data or
+                                not user.verify_password(data['old_password'])):
+         abort(400)
++    data.pop('old_password', None)
+     user.update(data)
+-    db.session.commit()
+-    return user
++    session.commit()
++    return user_dict(user)
+ 
+ 
+-@users.route('/me/following', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(users_schema, order_by=User.username)
+-def my_following():
++@router.get('/me/following',
++            summary='Retrieve the users the logged in user is following')
++@contract(query=doc.StringPagination, response=doc.PaginatedUser, auth='token_auth')
++def my_following(user: User = Depends(token_auth),
++                 pagination: PaginationQuery = Depends(pagination_args),
++                 session: so.Session = Depends(get_db)):
+     """Retrieve the users the logged in user is following"""
+-    user = token_auth.current_user()
+-    return user.following.select()
++    return paginate(session, user.following.select(), pagination, user_dict,
++                    order_by=User.username)
+ 
+ 
+-@users.route('/me/followers', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(users_schema, order_by=User.username)
+-def my_followers():
++@router.get('/me/followers',
++            summary='Retrieve the followers of the logged in user')
++@contract(query=doc.StringPagination, response=doc.PaginatedUser, auth='token_auth')
++def my_followers(user: User = Depends(token_auth),
++                 pagination: PaginationQuery = Depends(pagination_args),
++                 session: so.Session = Depends(get_db)):
+     """Retrieve the followers of the logged in user"""
+-    user = token_auth.current_user()
+-    return user.followers.select()
++    return paginate(session, user.followers.select(), pagination, user_dict,
++                    order_by=User.username)
+ 
+ 
+-@users.route('/me/following/<int:id>', methods=['GET'])
+-@authenticate(token_auth)
+-@response(EmptySchema, status_code=204,
+-          description='User is followed.')
+-@other_responses({404: 'User is not followed'})
+-def is_followed(id):
++@router.get('/me/following/{id:int}', status_code=204,
++            summary='Check if a user is followed',
++            response_description='User is followed.',
++            responses={404: {'description': 'User is not followed'}})
++@contract(auth='token_auth')
++def is_followed(id: int, user: User = Depends(token_auth),
++                session: so.Session = Depends(get_db)):
+     """Check if a user is followed"""
+-    user = token_auth.current_user()
+-    followed_user = db.session.get(User, id) or abort(404)
+-    if not user.is_following(followed_user):
++    followed_user = session.get(User, id) or abort(404)
++    if not user.is_following(session, followed_user):
+         abort(404)
+-    return {}
++    return Response(status_code=204)
+ 
+ 
+-@users.route('/me/following/<int:id>', methods=['POST'])
+-@authenticate(token_auth)
+-@response(EmptySchema, status_code=204,
+-          description='User followed successfully.')
+-@other_responses({404: 'User not found', 409: 'User already followed.'})
+-def follow(id):
++@router.post('/me/following/{id:int}', status_code=204,
++             summary='Follow a user',
++             response_description='User followed successfully.',
++             responses={404: {'description': 'User not found'},
++                        409: {'description': 'User already followed.'}})
++@contract(auth='token_auth')
++def follow(id: int, user: User = Depends(token_auth),
++           session: so.Session = Depends(get_db)):
+     """Follow a user"""
+-    user = token_auth.current_user()
+-    followed_user = db.session.get(User, id) or abort(404)
+-    if user.is_following(followed_user):
++    followed_user = session.get(User, id) or abort(404)
++    if user.is_following(session, followed_user):
+         abort(409)
+-    user.follow(followed_user)
+-    db.session.commit()
+-    return {}
+-
+-
+-@users.route('/me/following/<int:id>', methods=['DELETE'])
+-@authenticate(token_auth)
+-@response(EmptySchema, status_code=204,
+-          description='User unfollowed successfully.')
+-@other_responses({404: 'User not found', 409: 'User is not followed.'})
+-def unfollow(id):
++    user.follow(session, followed_user)
++    session.commit()
++    return Response(status_code=204)
++
++
++@router.delete('/me/following/{id:int}', status_code=204,
++               summary='Unfollow a user',
++               response_description='User unfollowed successfully.',
++               responses={404: {'description': 'User not found'},
++                          409: {'description': 'User is not followed.'}})
++@contract(auth='token_auth')
++def unfollow(id: int, user: User = Depends(token_auth),
++             session: so.Session = Depends(get_db)):
+     """Unfollow a user"""
+-    user = token_auth.current_user()
+-    unfollowed_user = db.session.get(User, id) or abort(404)
+-    if not user.is_following(unfollowed_user):
++    unfollowed_user = session.get(User, id) or abort(404)
++    if not user.is_following(session, unfollowed_user):
+         abort(409)
+-    user.unfollow(unfollowed_user)
+-    db.session.commit()
+-    return {}
+-
+-
+-@users.route('/users/<int:id>/following', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(users_schema, order_by=User.username)
+-@other_responses({404: 'User not found'})
+-def following(id):
++    user.unfollow(session, unfollowed_user)
++    session.commit()
++    return Response(status_code=204)
++
++
++@router.get('/users/{id:int}/following',
++            summary='Retrieve the users this user is following',
++            responses={404: {'description': 'User not found'}})
++@contract(query=doc.StringPagination, response=doc.PaginatedUser, auth='token_auth')
++def following(id: int, user: User = Depends(token_auth),
++              pagination: PaginationQuery = Depends(pagination_args),
++              session: so.Session = Depends(get_db)):
+     """Retrieve the users this user is following"""
+-    user = db.session.get(User, id) or abort(404)
+-    return user.following.select()
+-
+-
+-@users.route('/users/<int:id>/followers', methods=['GET'])
+-@authenticate(token_auth)
+-@paginated_response(users_schema, order_by=User.username)
+-@other_responses({404: 'User not found'})
+-def followers(id):
++    target = session.get(User, id) or abort(404)
++    return paginate(session, target.following.select(), pagination,
++                    user_dict, order_by=User.username)
++
++
++@router.get('/users/{id:int}/followers',
++            summary='Retrieve the followers of the user',
++            responses={404: {'description': 'User not found'}})
++@contract(query=doc.StringPagination, response=doc.PaginatedUser, auth='token_auth')
++def followers(id: int, user: User = Depends(token_auth),
++              pagination: PaginationQuery = Depends(pagination_args),
++              session: so.Session = Depends(get_db)):
+     """Retrieve the followers of the user"""
+-    user = db.session.get(User, id) or abort(404)
+-    return user.followers.select()
++    target = session.get(User, id) or abort(404)
++    return paginate(session, target.followers.select(), pagination,
++                    user_dict, order_by=User.username)
+diff --git a/api/validation.py b/api/validation.py
+new file mode 100644
+index 0000000..c020dc3
+--- /dev/null
++++ b/api/validation.py
+@@ -0,0 +1,246 @@
++"""Request parsing and the translation of validation errors.
++
++Request bodies and query strings are declared as Pydantic models. This module
++parses the raw request, validates it against a model and, when validation
++fails, translates every Pydantic error into the message the original
++marshmallow schemas produced, keyed by location ("json" or "query") and then
++by field name, with "_schema" for errors that concern the whole input.
++"""
++import datetime as dt
++import json
++import re
++from typing import Annotated, Any
++
++from fastapi import Depends, Request
++from pydantic import AfterValidator, BaseModel, BeforeValidator, \
++    ConfigDict, ValidationError
++from pydantic_core import PydanticCustomError
++
++MISSING = 'Missing data for required field.'
++UNKNOWN = 'Unknown field.'
++NULL = 'Field may not be null.'
++INVALID_INPUT = 'Invalid input type.'
++NOT_STRING = 'Not a valid string.'
++NOT_INTEGER = 'Not a valid integer.'
++NOT_DATETIME = 'Not a valid datetime.'
++NOT_EMAIL = 'Not a valid email address.'
++
++
++class ValidationFailed(Exception):
++    """Raised with the per-location error messages of a rejected request."""
++
++    def __init__(self, messages):
++        super().__init__(messages)
++        self.messages = messages
++
++
++def fail(*messages):
++    """Fail a field validator with one or more messages."""
++    return PydanticCustomError('rejected', '{messages}',
++                               {'messages': list(messages)})
++
++
++# --- field rules, run in order with every failing message kept -------------
++
++def length(min=None, max=None):
++    def check(value):
++        if min is not None and max is not None:
++            if not min <= len(value) <= max:
++                return f'Length must be between {min} and {max}.'
++        elif min is not None and len(value) < min:
++            return f'Shorter than minimum length {min}.'
++        elif max is not None and len(value) > max:
++            return f'Longer than maximum length {max}.'
++    return check
++
++
++_EMAIL_USER = re.compile(
++    r"(^[-!#$%&'*+/=?^`{}|~\w]+(\.[-!#$%&'*+/=?^`{}|~\w]+)*\Z"
++    r'|^"([\001-\010\013\014\016-\037!#-\[\]-\177]'
++    r'|\\[\001-\011\013\014\016-\177])*"\Z)',
++    re.IGNORECASE | re.UNICODE,
++)
++_EMAIL_DOMAIN = re.compile(
++    r"(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+"
++    r"(?:[A-Z]{2,6}|[A-Z0-9-]{2,})\Z"
++    r"|^\[(25[0-5]|2[0-4]\d|[0-1]?\d?\d)"
++    r"(\.(25[0-5]|2[0-4]\d|[0-1]?\d?\d)){3}\]\Z",
++    re.IGNORECASE | re.UNICODE,
++)
++
++
++def email(value):
++    if not value or '@' not in value:
++        return NOT_EMAIL
++    user_part, domain_part = value.rsplit('@', 1)
++    if not _EMAIL_USER.match(user_part):
++        return NOT_EMAIL
++    if domain_part != 'localhost' and not _EMAIL_DOMAIN.match(domain_part):
++        try:
++            domain_part = domain_part.encode('idna').decode('ascii')
++        except UnicodeError:
++            return NOT_EMAIL
++        if not _EMAIL_DOMAIN.match(domain_part):
++            return NOT_EMAIL
++
++
++def rules(*checks):
++    """A validator that runs every check and reports all failures."""
++    def validate(value):
++        if value is None:  # an accepted null skips the rules
++            return value
++        messages = [m for m in (check(value) for check in checks) if m]
++        if messages:
++            raise fail(*messages)
++        return value
++    return AfterValidator(validate)
++
++
++def _string(value):
++    if value is None:
++        raise fail(NULL)
++    if not isinstance(value, str):
++        raise fail(NOT_STRING)
++    return value
++
++
++def _nullable_string(value):
++    if value is None:
++        return None
++    return _string(value)
++
++
++# A marshmallow String field: rejects null and anything but a string.
++String = Annotated[Any, BeforeValidator(_string)]
++NullableString = Annotated[Any, BeforeValidator(_nullable_string)]
++
++
++def _integer(value):
++    if value is None:
++        raise fail(NULL)
++    if isinstance(value, bool):
++        raise fail(NOT_INTEGER)
++    try:
++        number = int(value) if isinstance(value, str) else value
++        if isinstance(number, float):
++            if not number.is_integer():
++                raise ValueError
++            number = int(number)
++        if not isinstance(number, int):
++            raise ValueError
++    except (TypeError, ValueError):
++        raise fail(NOT_INTEGER)
++    return number
++
++
++_ISO_DATETIME = re.compile(
++    r"(?P<year>\d{4})-(?P<month>\d{1,2})-(?P<day>\d{1,2})"
++    r"[T ](?P<hour>\d{1,2}):(?P<minute>\d{1,2})"
++    r"(?::(?P<second>\d{1,2})(?:\.(?P<microsecond>\d{1,6})\d{0,6})?)?"
++    r"(?P<tzinfo>Z|[+-]\d{2}(?::?\d{2})?)?$"
++)
++
++
++def _datetime(value):
++    if value is None:
++        raise fail(NULL)
++    if isinstance(value, dt.datetime):
++        return value
++    match = _ISO_DATETIME.match(value) if isinstance(value, str) else None
++    if not match:
++        raise fail(NOT_DATETIME)
++    parts = match.groupdict()
++    parts['microsecond'] = parts['microsecond'] and \
++        parts['microsecond'].ljust(6, '0')
++    zone = parts.pop('tzinfo')
++    if zone == 'Z':
++        tzinfo = dt.timezone.utc
++    elif zone is not None:
++        offset_minutes = int(zone[-2:]) if len(zone) > 3 else 0
++        offset = dt.timedelta(hours=int(zone[1:3]), minutes=offset_minutes)
++        if zone[0] == '-':
++            offset = -offset
++        tzinfo = dt.timezone(offset)
++    else:
++        tzinfo = None
++    try:
++        return dt.datetime(**{k: int(v) for k, v in parts.items()
++                              if v is not None}, tzinfo=tzinfo)
++    except ValueError:
++        raise fail(NOT_DATETIME)
++
++
++Integer = Annotated[Any, BeforeValidator(_integer)]
++DateTime = Annotated[Any, BeforeValidator(_datetime)]
++
++
++class Schema(BaseModel):
++    """Base for request models: unknown fields are refused."""
++    model_config = ConfigDict(extra='forbid')
++
++
++class QuerySchema(BaseModel):
++    """Base for query string models: unknown arguments are ignored."""
++    model_config = ConfigDict(extra='ignore')
++
++
++# --- translation into the original error format ----------------------------
++
++def translate(error: ValidationError):
++    messages = {}
++    for item in error.errors():
++        field = str(item['loc'][0]) if item['loc'] else '_schema'
++        kind = item['type']
++        if kind == 'rejected':
++            found = item['ctx']['messages']
++        elif kind == 'missing':
++            found = [MISSING]
++        elif kind == 'extra_forbidden':
++            found = [UNKNOWN]
++        elif kind in ('model_type', 'model_attributes_type', 'dict_type'):
++            field, found = '_schema', [INVALID_INPUT]
++        elif kind == 'value_error':
++            found = [str(item['ctx']['error'])]
++        else:
++            found = [item['msg']]
++        messages.setdefault(field, []).extend(found)
++    return messages
++
++
++def validate(model, data, location, context=None):
++    try:
++        return model.model_validate(data, context=context)
++    except ValidationError as error:
++        raise ValidationFailed({location: translate(error)})
++
++
++def is_json(content_type):
++    mimetype = (content_type or '').split(';', 1)[0].strip().lower()
++    return mimetype == 'application/json' or (
++        mimetype.startswith('application/') and mimetype.endswith('+json'))
++
++
++async def read_json(request: Request):
++    """Return the JSON body, or {} when the request carries no JSON."""
++    from api.errors import abort
++    if not is_json(request.headers.get('content-type')):
++        return {}
++    raw = await request.body()
++    try:
++        text = raw.decode('utf-8')
++    except UnicodeDecodeError:
++        abort(400)
++    if text == '':
++        return {}
++    try:
++        return json.loads(text)
++    except json.JSONDecodeError:
++        abort(400)
++
++
++def read_query(request: Request):
++    """Return the query string with the first value of each argument."""
++    data = {}
++    for key, value in request.query_params.multi_items():
++        data.setdefault(key, value)
++    return data
+diff --git a/app.json b/app.json
+index bfbd0ca..d14a3d5 100644
+--- a/app.json
++++ b/app.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "Microblog API",
+-  "description": "A modern Flask API.",
++  "description": "A modern FastAPI API.",
+   "repository": "https://github.com/miguelgrinberg/microblog-api",
+   "env": {
+     "DISABLE_AUTH": {
+@@ -47,6 +47,6 @@
+     }
+   ],
+   "scripts": {
+-    "postdeploy": "flask db upgrade && flask fake users 10 && flask fake posts 100"
++    "postdeploy": "alembic upgrade head && python -m api.fake users 10 && python -m api.fake posts 100"
+   }
+ }
+diff --git a/asgi.py b/asgi.py
+new file mode 100644
+index 0000000..c48f5d5
+--- /dev/null
++++ b/asgi.py
+@@ -0,0 +1,3 @@
++from api.app import create_app
++
++app = create_app()
+diff --git a/boot.sh b/boot.sh
+index 9fe2531..e48db91 100755
+--- a/boot.sh
++++ b/boot.sh
+@@ -1,3 +1,3 @@
+ #!/bin/sh
+ alembic upgrade head
+-exec gunicorn -b :5000 --access-logfile - --error-logfile - microblog:app
++exec python -m uvicorn asgi:app --host 0.0.0.0 --port 5000
+diff --git a/config.py b/config.py
+index 59a92ae..50f97a9 100644
+--- a/config.py
++++ b/config.py
+@@ -13,9 +13,9 @@ def as_bool(value):
+ 
+ class Config:
+     # database options
+-    ALCHEMICAL_DATABASE_URL = os.environ.get('DATABASE_URL') or \
++    DATABASE_URL = os.environ.get('DATABASE_URL') or \
+         'sqlite:///' + os.path.join(basedir, 'db.sqlite')
+-    ALCHEMICAL_ENGINE_OPTIONS = {'echo': as_bool(os.environ.get('SQL_ECHO'))}
++    SQL_ECHO = as_bool(os.environ.get('SQL_ECHO'))
+ 
+     # security options
+     SECRET_KEY = os.environ.get('SECRET_KEY', 'top-secret!')
+@@ -62,10 +62,9 @@ class Config:
+         'http://localhost:3000/oauth2/{provider}/callback'
+ 
+     # API documentation
+-    APIFAIRY_TITLE = 'Microblog API'
+-    APIFAIRY_VERSION = '1.0'
+-    APIFAIRY_UI = os.environ.get('DOCS_UI', 'elements')
+-    APIFAIRY_TAGS = ['tokens', 'users', 'posts']
++    API_TITLE = 'Microblog API'
++    API_VERSION = '1.0'
++    DOCS_UI = os.environ.get('DOCS_UI', 'elements')
+ 
+     # email options
+     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'localhost')
+@@ -73,5 +72,9 @@ class Config:
+     MAIL_USE_TLS = as_bool(os.environ.get('MAIL_USE_TLS'))
+     MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+-    MAIL_DEFAULT_SENDER=os.environ.get('MAIL_DEFAULT_SENDER',
+-                                       'donotreply@microblog.example.com')
++    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER',
++                                         'donotreply@microblog.example.com')
++
++    # runtime flags (Flask's app.debug and app.testing)
++    DEBUG = False
++    TESTING = False
+diff --git a/microblog.py b/microblog.py
+deleted file mode 100644
+index a650caa..0000000
+--- a/microblog.py
++++ /dev/null
+@@ -1,16 +0,0 @@
+-from api import create_app
+-
+-app = create_app()
+-
+-
+-@app.cli.group()
+-def db():
+-    """Database commands."""
+-    pass
+-
+-
+-@db.command()
+-def upgrade():
+-    """Create or upgrade the database."""
+-    from alembic.config import main
+-    main(argv=['upgrade', 'head'])
+diff --git a/migrations/env.py b/migrations/env.py
+index 747ed47..2a7d5e1 100644
+--- a/migrations/env.py
++++ b/migrations/env.py
+@@ -1,28 +1,39 @@
+-from importlib import import_module
++from logging.config import fileConfig
++
+ from alembic import context
+-from alchemical.alembic.env import run_migrations
+-from microblog import app
++
++from config import Config
++from api.database import Model, create_engine
++from api import models  # noqa: F401  (registers the tables)
+ 
+ # this is the Alembic Config object, which provides
+ # access to the values within the .ini file in use.
+ config = context.config
++if config.config_file_name is not None:
++    fileConfig(config.config_file_name)
++
++target_metadata = Model.metadata
++options = {'render_as_batch': True, 'compare_type': True}
++
++
++def run_migrations_offline() -> None:
++    context.configure(url=Config.DATABASE_URL,
++                      target_metadata=target_metadata,
++                      literal_binds=True, **options)
++    with context.begin_transaction():
++        context.run_migrations()
++
++
++def run_migrations_online() -> None:
++    engine = create_engine(Config.DATABASE_URL)
++    with engine.connect() as connection:
++        context.configure(connection=connection,
++                          target_metadata=target_metadata, **options)
++        with context.begin_transaction():
++            context.run_migrations()
++
+ 
+-# import the application's Alchemical instance
+-try:
+-    import_mod, db_name = config.get_main_option('alchemical_db', '').split(
+-        ':')
+-    db = getattr(import_module(import_mod), db_name)
+-except (ModuleNotFoundError, AttributeError):
+-    raise ValueError(
+-        'Could not import the Alchemical database instance. '
+-        'Ensure that the alchemical_db setting in alembic.ini is correct.'
+-    )
+-
+-# run the migration engine
+-# The dictionary provided as second argument includes options to pass to the
+-# Alembic context. For details on what other options are available, see
+-# https://alembic.sqlalchemy.org/en/latest/autogenerate.html
+-run_migrations(db, {
+-    'render_as_batch': True,
+-    'compare_type': True,
+-})
++if context.is_offline_mode():
++    run_migrations_offline()
++else:
++    run_migrations_online()
+diff --git a/migrations/script.py.mako b/migrations/script.py.mako
+index 946ab6a..55df286 100644
+--- a/migrations/script.py.mako
++++ b/migrations/script.py.mako
+@@ -1,7 +1,4 @@
+-<%!
+-import re
+-
+-%>"""${message}
++"""${message}
+ 
+ Revision ID: ${up_revision}
+ Revises: ${down_revision | comma,n}
+@@ -19,27 +16,9 @@ branch_labels = ${repr(branch_labels)}
+ depends_on = ${repr(depends_on)}
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-<%
+-    db_names = config.get_main_option("databases")
+-%>
+-
+-## generate an "upgrade_<xyz>() / downgrade_<xyz>()" function
+-## for each database name in the ini file.
+-
+-% for db_name in re.split(r',\s*', db_names):
+-
+-def upgrade_${db_name}() -> None:
+-    ${context.get("%s_upgrades" % db_name, "pass")}
+-
++def upgrade() -> None:
++    ${upgrades if upgrades else "pass"}
+ 
+-def downgrade_${db_name}() -> None:
+-    ${context.get("%s_downgrades" % db_name, "pass")}
+ 
+-% endfor
++def downgrade() -> None:
++    ${downgrades if downgrades else "pass"}
+diff --git a/migrations/versions/500d744d2668_followers.py b/migrations/versions/500d744d2668_followers.py
+index f88feef..f186c6d 100644
+--- a/migrations/versions/500d744d2668_followers.py
++++ b/migrations/versions/500d744d2668_followers.py
+@@ -16,18 +16,7 @@ branch_labels = None
+ depends_on = None
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-
+-
+-
+-
+-def upgrade_() -> None:
++def upgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.create_table('followers',
+     sa.Column('follower_id', sa.Integer(), nullable=True),
+@@ -38,7 +27,7 @@ def upgrade_() -> None:
+     # ### end Alembic commands ###
+ 
+ 
+-def downgrade_() -> None:
++def downgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.drop_table('followers')
+     # ### end Alembic commands ###
+diff --git a/migrations/versions/5adf634a5e8b_make_password_hash_longer_to_work_with_.py b/migrations/versions/5adf634a5e8b_make_password_hash_longer_to_work_with_.py
+index 1d59465..8b32b63 100644
+--- a/migrations/versions/5adf634a5e8b_make_password_hash_longer_to_work_with_.py
++++ b/migrations/versions/5adf634a5e8b_make_password_hash_longer_to_work_with_.py
+@@ -16,18 +16,7 @@ branch_labels = None
+ depends_on = None
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-
+-
+-
+-
+-def upgrade_() -> None:
++def upgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     with op.batch_alter_table('users', schema=None) as batch_op:
+         batch_op.alter_column('password_hash',
+@@ -38,7 +27,7 @@ def upgrade_() -> None:
+     # ### end Alembic commands ###
+ 
+ 
+-def downgrade_() -> None:
++def downgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     with op.batch_alter_table('users', schema=None) as batch_op:
+         batch_op.alter_column('password_hash',
+diff --git a/migrations/versions/8388415d2247_users_and_posts.py b/migrations/versions/8388415d2247_users_and_posts.py
+index 205c2fa..02eedf8 100644
+--- a/migrations/versions/8388415d2247_users_and_posts.py
++++ b/migrations/versions/8388415d2247_users_and_posts.py
+@@ -16,18 +16,7 @@ branch_labels = None
+ depends_on = None
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-
+-
+-
+-
+-def upgrade_() -> None:
++def upgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.create_table('users',
+     sa.Column('id', sa.Integer(), nullable=False),
+@@ -54,7 +43,7 @@ def upgrade_() -> None:
+     # ### end Alembic commands ###
+ 
+ 
+-def downgrade_() -> None:
++def downgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.drop_index(op.f('ix_posts_user_id'), table_name='posts')
+     op.drop_index(op.f('ix_posts_timestamp'), table_name='posts')
+diff --git a/migrations/versions/bb11e7501d31_tokens_table.py b/migrations/versions/bb11e7501d31_tokens_table.py
+index cd4d82f..a164152 100644
+--- a/migrations/versions/bb11e7501d31_tokens_table.py
++++ b/migrations/versions/bb11e7501d31_tokens_table.py
+@@ -16,18 +16,7 @@ branch_labels = None
+ depends_on = None
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-
+-
+-
+-
+-def upgrade_() -> None:
++def upgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.create_table('tokens',
+     sa.Column('id', sa.Integer(), nullable=False),
+@@ -45,7 +34,7 @@ def upgrade_() -> None:
+     # ### end Alembic commands ###
+ 
+ 
+-def downgrade_() -> None:
++def downgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     op.drop_index(op.f('ix_tokens_user_id'), table_name='tokens')
+     op.drop_index(op.f('ix_tokens_refresh_token'), table_name='tokens')
+diff --git a/migrations/versions/c83a60d7583b_fixer_due_to_sqlalchemy_2_0_migration.py b/migrations/versions/c83a60d7583b_fixer_due_to_sqlalchemy_2_0_migration.py
+index d9de70f..a26533f 100644
+--- a/migrations/versions/c83a60d7583b_fixer_due_to_sqlalchemy_2_0_migration.py
++++ b/migrations/versions/c83a60d7583b_fixer_due_to_sqlalchemy_2_0_migration.py
+@@ -16,18 +16,7 @@ branch_labels = None
+ depends_on = None
+ 
+ 
+-def upgrade(engine_name: str) -> None:
+-    globals()["upgrade_%s" % engine_name]()
+-
+-
+-def downgrade(engine_name: str) -> None:
+-    globals()["downgrade_%s" % engine_name]()
+-
+-
+-
+-
+-
+-def upgrade_() -> None:
++def upgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     with op.batch_alter_table('followers', schema=None) as batch_op:
+         batch_op.alter_column('follower_id',
+@@ -58,7 +47,7 @@ def upgrade_() -> None:
+     # ### end Alembic commands ###
+ 
+ 
+-def downgrade_() -> None:
++def downgrade() -> None:
+     # ### commands auto generated by Alembic - please adjust! ###
+     with op.batch_alter_table('users', schema=None) as batch_op:
+         batch_op.alter_column('last_seen',
+diff --git a/pyproject.toml b/pyproject.toml
+index 9cc1d83..7184053 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,36 +1,29 @@
+ [project]
+ name = "microblog-api"
+ version = "1.0"
+-description = "A modern Flask API back end."
++description = "A modern FastAPI back end."
+ authors = [
+     { name = "Miguel Grinberg", email = "miguel.grinberg@gmail.com" },
+ ]
+ readme = "README.md"
+ license = { file = "LICENSE" }
+ dependencies = [
+-    "alchemical",
+     "alembic",
+-    "apifairy",
+     "faker",
+-    "flask",
+-    "flask-cors",
+-    "flask-httpauth",
+-    "flask-mail",
+-    "flask-marshmallow",
+-    "flask-sqlalchemy",
+-    "gunicorn",
+-    "marshmallow-sqlalchemy",
++    "fastapi",
++    "jinja2",
++    "pydantic",
+     "pyjwt",
+     "python-dotenv",
+     "requests",
++    "sqlalchemy",
++    "uvicorn",
+ ]
+ 
+ [project.optional-dependencies]
+ dev = [
+-    "flake8",
++    "httpx",
+     "pytest",
+-    "pytest-cov",
+-    "tox",
+ ]
+ 
+ [build-system]
+diff --git a/requirements-dev.txt b/requirements-dev.txt
+index 90da7c0..90c7fc4 100644
+--- a/requirements-dev.txt
++++ b/requirements-dev.txt
+@@ -1,152 +1,3 @@
+-#
+-# This file is autogenerated by pip-compile with Python 3.12
+-# by the following command:
+-#
+-#    pip-compile --all-extras --output-file=/home/miguel/Documents/dev/microblog-api/requirements-dev.txt --strip-extras /home/miguel/Documents/dev/microblog-api/pyproject.toml
+-#
+-alchemical==1.0.2
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-alembic==1.13.2
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-apifairy==1.4.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-apispec==6.6.1
+-    # via apifairy
+-blinker==1.8.2
+-    # via
+-    #   flask
+-    #   flask-mail
+-cachetools==5.3.3
+-    # via tox
+-certifi==2024.7.4
+-    # via requests
+-chardet==5.2.0
+-    # via tox
+-charset-normalizer==3.3.2
+-    # via requests
+-click==8.1.7
+-    # via flask
+-colorama==0.4.6
+-    # via tox
+-coverage==7.5.4
+-    # via pytest-cov
+-distlib==0.3.8
+-    # via virtualenv
+-faker==26.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-filelock==3.15.4
+-    # via
+-    #   tox
+-    #   virtualenv
+-flake8==7.1.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask==3.0.3
+-    # via
+-    #   apifairy
+-    #   flask-cors
+-    #   flask-httpauth
+-    #   flask-mail
+-    #   flask-marshmallow
+-    #   flask-sqlalchemy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-cors==4.0.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-httpauth==4.8.0
+-    # via
+-    #   apifairy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-mail==0.10.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-marshmallow==1.2.1
+-    # via
+-    #   apifairy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-sqlalchemy==3.1.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-greenlet==3.0.3
+-    # via sqlalchemy
+-gunicorn==22.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-idna==3.7
+-    # via requests
+-iniconfig==2.0.0
+-    # via pytest
+-itsdangerous==2.2.0
+-    # via flask
+-jinja2==3.1.4
+-    # via flask
+-mako==1.3.5
+-    # via alembic
+-markupsafe==2.1.5
+-    # via
+-    #   jinja2
+-    #   mako
+-    #   werkzeug
+-marshmallow==3.21.3
+-    # via
+-    #   flask-marshmallow
+-    #   marshmallow-sqlalchemy
+-    #   webargs
+-marshmallow-sqlalchemy==1.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-mccabe==0.7.0
+-    # via flake8
+-packaging==24.1
+-    # via
+-    #   apispec
+-    #   gunicorn
+-    #   marshmallow
+-    #   pyproject-api
+-    #   pytest
+-    #   tox
+-    #   webargs
+-platformdirs==4.2.2
+-    # via
+-    #   tox
+-    #   virtualenv
+-pluggy==1.5.0
+-    # via
+-    #   pytest
+-    #   tox
+-pycodestyle==2.12.0
+-    # via flake8
+-pyflakes==3.2.0
+-    # via flake8
+-pyjwt==2.8.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-pyproject-api==1.7.1
+-    # via tox
+-pytest==8.2.2
+-    # via
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-    #   pytest-cov
+-pytest-cov==5.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-python-dateutil==2.9.0.post0
+-    # via faker
+-python-dotenv==1.0.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-requests==2.32.3
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-six==1.16.0
+-    # via python-dateutil
+-sqlalchemy==2.0.31
+-    # via
+-    #   alchemical
+-    #   alembic
+-    #   flask-sqlalchemy
+-    #   marshmallow-sqlalchemy
+-tox==4.16.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-typing-extensions==4.12.2
+-    # via
+-    #   alembic
+-    #   sqlalchemy
+-urllib3==2.2.2
+-    # via requests
+-virtualenv==20.26.3
+-    # via tox
+-webargs==8.4.0
+-    # via apifairy
+-werkzeug==3.0.3
+-    # via flask
++-r requirements.txt
++httpx
++pytest
+diff --git a/requirements.txt b/requirements.txt
+index fdbf850..812d236 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,105 +1,10 @@
+-#
+-# This file is autogenerated by pip-compile with Python 3.12
+-# by the following command:
+-#
+-#    pip-compile --strip-extras /home/miguel/Documents/dev/microblog-api/pyproject.toml
+-#
+-alchemical==1.0.2
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-alembic==1.13.2
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-apifairy==1.4.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-apispec==6.6.1
+-    # via apifairy
+-blinker==1.8.2
+-    # via
+-    #   flask
+-    #   flask-mail
+-certifi==2024.7.4
+-    # via requests
+-charset-normalizer==3.3.2
+-    # via requests
+-click==8.1.7
+-    # via flask
+-faker==26.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask==3.0.3
+-    # via
+-    #   apifairy
+-    #   flask-cors
+-    #   flask-httpauth
+-    #   flask-mail
+-    #   flask-marshmallow
+-    #   flask-sqlalchemy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-cors==4.0.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-httpauth==4.8.0
+-    # via
+-    #   apifairy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-mail==0.10.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-marshmallow==1.2.1
+-    # via
+-    #   apifairy
+-    #   microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-flask-sqlalchemy==3.1.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-greenlet==3.0.3
+-    # via sqlalchemy
+-gunicorn==22.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-idna==3.7
+-    # via requests
+-itsdangerous==2.2.0
+-    # via flask
+-jinja2==3.1.4
+-    # via flask
+-mako==1.3.5
+-    # via alembic
+-markupsafe==2.1.5
+-    # via
+-    #   jinja2
+-    #   mako
+-    #   werkzeug
+-marshmallow==3.21.3
+-    # via
+-    #   flask-marshmallow
+-    #   marshmallow-sqlalchemy
+-    #   webargs
+-marshmallow-sqlalchemy==1.0.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-packaging==24.1
+-    # via
+-    #   apispec
+-    #   gunicorn
+-    #   marshmallow
+-    #   webargs
+-pyjwt==2.8.0
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-python-dateutil==2.9.0.post0
+-    # via faker
+-python-dotenv==1.0.1
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-requests==2.32.3
+-    # via microblog-api (/home/miguel/Documents/dev/microblog-api/pyproject.toml)
+-six==1.16.0
+-    # via python-dateutil
+-sqlalchemy==2.0.31
+-    # via
+-    #   alchemical
+-    #   alembic
+-    #   flask-sqlalchemy
+-    #   marshmallow-sqlalchemy
+-typing-extensions==4.12.2
+-    # via
+-    #   alembic
+-    #   sqlalchemy
+-urllib3==2.2.2
+-    # via requests
+-webargs==8.4.0
+-    # via apifairy
+-werkzeug==3.0.3
+-    # via flask
++alembic
++faker
++fastapi
++jinja2
++pydantic
++pyjwt
++python-dotenv
++requests
++sqlalchemy
++uvicorn
+diff --git a/tests/base_test_case.py b/tests/base_test_case.py
+index 888694e..5f2669d 100644
+--- a/tests/base_test_case.py
++++ b/tests/base_test_case.py
+@@ -1,14 +1,16 @@
+ import unittest
+-from api.app import create_app, db
++
++from fastapi.testclient import TestClient
++
++from api.app import create_app
+ from api.models import User
+ from config import Config
+ 
+ 
+ class TestConfig(Config):
+-    SERVER_NAME = 'localhost:5000'
+     TESTING = True
+     DISABLE_AUTH = True
+-    ALCHEMICAL_DATABASE_URL = 'sqlite://'
++    DATABASE_URL = 'sqlite://'
+ 
+ 
+ class TestConfigWithAuth(TestConfig):
+@@ -30,20 +32,31 @@ class TestConfigWithAuth(TestConfig):
+     OAUTH2_REDIRECT_URI = 'http://localhost/oauth2/{provider}/callback'
+ 
+ 
++class Session:
++    """The database session of the running test, as db.session."""
++    session = None
++
++
++db = Session()
++
++
+ class BaseTestCase(unittest.TestCase):
+     config = TestConfig
+ 
+     def setUp(self):
+         self.app = create_app(self.config)
+-        self.app_context = self.app.app_context()
+-        self.app_context.push()
+-        db.create_all()
++        self.app.state.db.create_all()
++        db.session = self.app.state.db.session()
+         user = User(username='test', email='test@example.com', password='foo')
+         db.session.add(user)
+         db.session.commit()
+-        self.client = self.app.test_client()
++        # https, so that the secure refresh token cookie is sent back
++        self.client = TestClient(self.app, base_url='https://localhost:5000',
++                                 follow_redirects=False)
+ 
+     def tearDown(self):
++        self.client.close()
+         db.session.close()
+-        db.drop_all()
+-        self.app_context.pop()
++        db.session = None
++        self.app.state.db.drop_all()
++        self.app.state.db.engine.dispose()
+diff --git a/tests/test_auth.py b/tests/test_auth.py
+index 1e1353c..5abecde 100644
+--- a/tests/test_auth.py
++++ b/tests/test_auth.py
+@@ -14,13 +14,13 @@ class AuthTests(BaseTestCase):
+     def test_get_token(self):
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token = rv.json['access_token']
+-        refresh_token = rv.json['refresh_token']
++        access_token = rv.json()['access_token']
++        refresh_token = rv.json()['refresh_token']
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token}'})
+         assert rv.status_code == 200
+-        assert rv.json['data'][0]['username'] == 'test'
++        assert rv.json()['data'][0]['username'] == 'test'
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token + "x"}'})
+@@ -31,25 +31,25 @@ class AuthTests(BaseTestCase):
+         assert rv.status_code == 401
+ 
+     def test_get_token_in_cookie_only(self):
+-        self.app.config['REFRESH_TOKEN_IN_COOKIE'] = True
+-        self.app.config['REFRESH_TOKEN_IN_BODY'] = False
++        self.app.state.config.REFRESH_TOKEN_IN_COOKIE = True
++        self.app.state.config.REFRESH_TOKEN_IN_BODY = False
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        assert rv.json['refresh_token'] is None
++        assert rv.json()['refresh_token'] is None
+         assert rv.headers['Set-Cookie'].startswith('refresh_token=')
+ 
+     def test_get_token_in_body_only(self):
+-        self.app.config['REFRESH_TOKEN_IN_COOKIE'] = False
+-        self.app.config['REFRESH_TOKEN_IN_BODY'] = True
++        self.app.state.config.REFRESH_TOKEN_IN_COOKIE = False
++        self.app.state.config.REFRESH_TOKEN_IN_BODY = True
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        assert rv.json['refresh_token'] is not None
++        assert rv.json()['refresh_token'] is not None
+         assert 'Set-Cookie' not in rv.headers
+ 
+     def test_token_expired(self):
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token = rv.json['access_token']
++        access_token = rv.json()['access_token']
+ 
+         with mock.patch('api.models.naive_utcnow') as now:
+             now.return_value = naive_utcnow() + timedelta(days=1)
+@@ -60,21 +60,21 @@ class AuthTests(BaseTestCase):
+     def test_refresh_token(self):
+         rv = self.client.post('/api/tokens', auth=('test@example.com', 'foo'))
+         assert rv.status_code == 200
+-        access_token1 = rv.json['access_token']
+-        refresh_token1 = rv.json['refresh_token']
++        access_token1 = rv.json()['access_token']
++        refresh_token1 = rv.json()['refresh_token']
+ 
+         rv = self.client.put(
+             '/api/tokens', json={'access_token': access_token1},
+             headers={'Cookie': 'refresh_token=' + refresh_token1})
+         assert rv.status_code == 200
+-        assert rv.json['access_token'] != access_token1
+-        assert rv.json['refresh_token'] != refresh_token1
+-        access_token2 = rv.json['access_token']
++        assert rv.json()['access_token'] != access_token1
++        assert rv.json()['refresh_token'] != refresh_token1
++        access_token2 = rv.json()['access_token']
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token2}'})
+         assert rv.status_code == 200
+-        assert rv.json['data'][0]['username'] == 'test'
++        assert rv.json()['data'][0]['username'] == 'test'
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token1}'})
+@@ -83,10 +83,10 @@ class AuthTests(BaseTestCase):
+     def test_refresh_token_failure(self):
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token = rv.json['access_token']
+-        refresh_token = rv.json['refresh_token']
++        access_token = rv.json()['access_token']
++        refresh_token = rv.json()['refresh_token']
+ 
+-        self.client.delete_cookie('refresh_token', path='/api/tokens')
++        self.client.cookies.delete('refresh_token', path='/api/tokens')
+         rv = self.client.put('/api/tokens', json={
+             'access_token': access_token})
+         assert rv.status_code == 401
+@@ -94,6 +94,7 @@ class AuthTests(BaseTestCase):
+             'access_token': access_token,
+             'refresh_token': refresh_token + 'x',
+         })
++        assert rv.status_code == 401
+         rv = self.client.put('/api/tokens', json={
+             'access_token': access_token + 'x',
+             'refresh_token': refresh_token,
+@@ -108,8 +109,8 @@ class AuthTests(BaseTestCase):
+     def test_refresh_revoke_all(self):
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token1 = rv.json['access_token']
+-        refresh_token1 = rv.json['refresh_token']
++        access_token1 = rv.json()['access_token']
++        refresh_token1 = rv.json()['refresh_token']
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token1}'})
+@@ -117,14 +118,14 @@ class AuthTests(BaseTestCase):
+ 
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token2 = rv.json['access_token']
+-        refresh_token2 = rv.json['refresh_token']
++        access_token2 = rv.json()['access_token']
++        refresh_token2 = rv.json()['refresh_token']
+ 
+         rv = self.client.put('/api/tokens', json={
+             'access_token': access_token2})
+         assert rv.status_code == 200
+-        access_token3 = rv.json['access_token']
+-        refresh_token3 = rv.json['refresh_token']
++        access_token3 = rv.json()['access_token']
++        refresh_token3 = rv.json()['refresh_token']
+ 
+         rv = self.client.put('/api/tokens', json={
+             'access_token': access_token2,
+@@ -157,7 +158,7 @@ class AuthTests(BaseTestCase):
+     def test_revoke(self):
+         rv = self.client.post('/api/tokens', auth=('test', 'foo'))
+         assert rv.status_code == 200
+-        access_token = rv.json['access_token']
++        access_token = rv.json()['access_token']
+ 
+         rv = self.client.get('/api/users', headers={
+             'Authorization': f'Bearer {access_token}'})
+@@ -321,13 +322,13 @@ class AuthTests(BaseTestCase):
+                         'Authorization': 'Bearer foo-token',
+                         'Accept': 'application/json',
+                     })
+-                access_token = rv.json['access_token']
++                access_token = rv.json()['access_token']
+ 
+                 # test the access token
+                 rv = self.client.get('/api/me', headers={
+                     'Authorization': f'Bearer {access_token}'})
+                 assert rv.status_code == 200
+-                assert rv.json['username'] == 'foo'
++                assert rv.json()['username'] == 'foo'
+ 
+         # auth with authorization code (success case with existing user)
+         with mock.patch('api.tokens.requests.post') as requests_post:
+@@ -357,10 +358,10 @@ class AuthTests(BaseTestCase):
+                         'Authorization': 'Bearer foo-token',
+                         'Accept': 'application/json',
+                     })
+-                access_token = rv.json['access_token']
++                access_token = rv.json()['access_token']
+ 
+                 # test the access token
+                 rv = self.client.get('/api/me', headers={
+                     'Authorization': f'Bearer {access_token}'})
+                 assert rv.status_code == 200
+-                assert rv.json['username'] == 'test'
++                assert rv.json()['username'] == 'test'
+diff --git a/tests/test_pagination.py b/tests/test_pagination.py
+index 92048c6..90034d0 100644
+--- a/tests/test_pagination.py
++++ b/tests/test_pagination.py
+@@ -1,5 +1,5 @@
+ from datetime import timedelta
+-from api.app import db
++from tests.base_test_case import db
+ from api.dates import naive_utcnow
+ from api.models import User, Post
+ from tests.base_test_case import BaseTestCase
+@@ -18,41 +18,41 @@ class PaginationTests(BaseTestCase):
+             follower = User(username=chr(ord('a') + i),
+                             email=f'{chr(ord("a") + i)}@example.com')
+             db.session.add(follower)
+-            follower.follow(user)
++            follower.follow(db.session, user)
+         db.session.commit()
+ 
+     def test_pagination_default(self):
+         rv = self.client.get('/api/posts')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 0
+-        assert rv.json['pagination']['count'] == 25
+-        assert rv.json['pagination']['limit'] == 25
+-        assert len(rv.json['data']) == 25
+-        assert rv.json['data'][0]['text'] == 'Post 1'
+-        assert rv.json['data'][24]['text'] == 'Post 25'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 0
++        assert rv.json()['pagination']['count'] == 25
++        assert rv.json()['pagination']['limit'] == 25
++        assert len(rv.json()['data']) == 25
++        assert rv.json()['data'][0]['text'] == 'Post 1'
++        assert rv.json()['data'][24]['text'] == 'Post 25'
+ 
+     def test_pagination_page(self):
+         rv = self.client.get('/api/posts?offset=30&limit=10')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 30
+-        assert rv.json['pagination']['count'] == 10
+-        assert rv.json['pagination']['limit'] == 10
+-        assert len(rv.json['data']) == 10
+-        assert rv.json['data'][0]['text'] == 'Post 31'
+-        assert rv.json['data'][9]['text'] == 'Post 40'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 30
++        assert rv.json()['pagination']['count'] == 10
++        assert rv.json()['pagination']['limit'] == 10
++        assert len(rv.json()['data']) == 10
++        assert rv.json()['data'][0]['text'] == 'Post 31'
++        assert rv.json()['data'][9]['text'] == 'Post 40'
+ 
+     def test_pagination_last(self):
+         rv = self.client.get('/api/posts?offset=99')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 99
+-        assert rv.json['pagination']['count'] == 6
+-        assert rv.json['pagination']['limit'] == 25
+-        assert len(rv.json['data']) == 6
+-        assert rv.json['data'][0]['text'] == 'Post 100'
+-        assert rv.json['data'][5]['text'] == 'Post 105'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 99
++        assert rv.json()['pagination']['count'] == 6
++        assert rv.json()['pagination']['limit'] == 25
++        assert len(rv.json()['data']) == 6
++        assert rv.json()['data'][0]['text'] == 'Post 100'
++        assert rv.json()['data'][5]['text'] == 'Post 105'
+ 
+     def test_pagination_invalid(self):
+         rv = self.client.get('/api/posts?offset=-2')
+@@ -67,24 +67,24 @@ class PaginationTests(BaseTestCase):
+     def test_pagination_custom_limit(self):
+         rv = self.client.get('/api/posts?offset=16&limit=5')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 16
+-        assert rv.json['pagination']['count'] == 5
+-        assert rv.json['pagination']['limit'] == 5
+-        assert len(rv.json['data']) == 5
+-        assert rv.json['data'][0]['text'] == 'Post 17'
+-        assert rv.json['data'][4]['text'] == 'Post 21'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 16
++        assert rv.json()['pagination']['count'] == 5
++        assert rv.json()['pagination']['limit'] == 5
++        assert len(rv.json()['data']) == 5
++        assert rv.json()['data'][0]['text'] == 'Post 17'
++        assert rv.json()['data'][4]['text'] == 'Post 21'
+ 
+     def test_pagination_large_per_page(self):
+         rv = self.client.get('/api/posts?offset=37&limit=50')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 37
+-        assert rv.json['pagination']['count'] == 25
+-        assert rv.json['pagination']['limit'] == 25
+-        assert len(rv.json['data']) == 25
+-        assert rv.json['data'][0]['text'] == 'Post 38'
+-        assert rv.json['data'][24]['text'] == 'Post 62'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 37
++        assert rv.json()['pagination']['count'] == 25
++        assert rv.json()['pagination']['limit'] == 25
++        assert len(rv.json()['data']) == 25
++        assert rv.json()['data'][0]['text'] == 'Post 38'
++        assert rv.json()['data'][24]['text'] == 'Post 62'
+ 
+     def test_pagination_offset_and_after(self):
+         rv = self.client.get('/api/posts?offset=37&after=2021-01-01T00:00:00')
+@@ -95,25 +95,25 @@ class PaginationTests(BaseTestCase):
+     def test_pagination_after_desc(self):
+         rv = self.client.get('/api/posts')
+         assert rv.status_code == 200
+-        tm = rv.json['data'][5]['timestamp']
++        tm = rv.json()['data'][5]['timestamp']
+ 
+         rv = self.client.get(f'/api/posts?after={tm}')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 105
+-        assert rv.json['pagination']['offset'] == 6
+-        assert rv.json['pagination']['count'] == 25
+-        assert rv.json['pagination']['limit'] == 25
+-        assert len(rv.json['data']) == 25
+-        assert rv.json['data'][0]['text'] == 'Post 7'
+-        assert rv.json['data'][24]['text'] == 'Post 31'
++        assert rv.json()['pagination']['total'] == 105
++        assert rv.json()['pagination']['offset'] == 6
++        assert rv.json()['pagination']['count'] == 25
++        assert rv.json()['pagination']['limit'] == 25
++        assert len(rv.json()['data']) == 25
++        assert rv.json()['data'][0]['text'] == 'Post 7'
++        assert rv.json()['data'][24]['text'] == 'Post 31'
+ 
+     def test_pagination_after_asc(self):
+         rv = self.client.get('/api/users/1/followers?after=g')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 26
+-        assert rv.json['pagination']['offset'] == 7
+-        assert rv.json['pagination']['count'] == 19
+-        assert rv.json['pagination']['limit'] == 25
+-        assert len(rv.json['data']) == 19
+-        assert rv.json['data'][0]['username'] == 'h'
+-        assert rv.json['data'][-1]['username'] == 'z'
++        assert rv.json()['pagination']['total'] == 26
++        assert rv.json()['pagination']['offset'] == 7
++        assert rv.json()['pagination']['count'] == 19
++        assert rv.json()['pagination']['limit'] == 25
++        assert len(rv.json()['data']) == 19
++        assert rv.json()['data'][0]['username'] == 'h'
++        assert rv.json()['data'][-1]['username'] == 'z'
+diff --git a/tests/test_post_model.py b/tests/test_post_model.py
+index 89334dd..9323f39 100644
+--- a/tests/test_post_model.py
++++ b/tests/test_post_model.py
+@@ -1,4 +1,4 @@
+-from api.app import db
++from tests.base_test_case import db
+ from api.models import User, Post
+ from tests.base_test_case import BaseTestCase
+ 
+@@ -9,4 +9,4 @@ class PostModelTests(BaseTestCase):
+         p = Post(text='test post', author=u)
+         db.session.add_all([u, p])
+         db.session.commit()
+-        assert p.url == 'http://localhost:5000/api/posts/' + str(p.id)
++        assert p.url == '/api/posts/' + str(p.id)
+diff --git a/tests/test_posts.py b/tests/test_posts.py
+index e5b213a..4ba2b0f 100644
+--- a/tests/test_posts.py
++++ b/tests/test_posts.py
+@@ -1,5 +1,5 @@
+ from datetime import timedelta
+-from api.app import db
++from tests.base_test_case import db
+ from api.dates import naive_utcnow
+ from api.models import User, Post
+ from tests.base_test_case import BaseTestCase
+@@ -11,23 +11,23 @@ class PostTests(BaseTestCase):
+             'text': 'This is a test post',
+         })
+         assert rv.status_code == 201
+-        assert rv.json['text'] == 'This is a test post'
+-        assert rv.json['author']['username'] == 'test'
+-        id = rv.json['id']
++        assert rv.json()['text'] == 'This is a test post'
++        assert rv.json()['author']['username'] == 'test'
++        id = rv.json()['id']
+ 
+         rv = self.client.get(f'/api/posts/{id}')
+         assert rv.status_code == 200
+-        assert rv.json['text'] == 'This is a test post'
++        assert rv.json()['text'] == 'This is a test post'
+ 
+         rv = self.client.get('/api/posts')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['text'] == 'This is a test post'
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['text'] == 'This is a test post'
+ 
+         rv = self.client.get('/api/users/1/posts')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['text'] == 'This is a test post'
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['text'] == 'This is a test post'
+ 
+         rv = self.client.get('/api/users/2/posts')
+         assert rv.status_code == 404
+@@ -37,26 +37,26 @@ class PostTests(BaseTestCase):
+             'text': 'This is a test post',
+         })
+         assert rv.status_code == 201
+-        assert rv.json['text'] == 'This is a test post'
+-        id = rv.json['id']
++        assert rv.json()['text'] == 'This is a test post'
++        id = rv.json()['id']
+ 
+         rv = self.client.put(f'/api/posts/{id}', json={
+             'text': 'This is a test post edited',
+         })
+         assert rv.status_code == 200
+-        assert rv.json['text'] == 'This is a test post edited'
++        assert rv.json()['text'] == 'This is a test post edited'
+ 
+         rv = self.client.get(f'/api/posts/{id}')
+         assert rv.status_code == 200
+-        assert rv.json['text'] == 'This is a test post edited'
++        assert rv.json()['text'] == 'This is a test post edited'
+ 
+     def test_delete_post(self):
+         rv = self.client.post('/api/posts', json={
+             'text': 'This is a test post',
+         })
+         assert rv.status_code == 201
+-        assert rv.json['text'] == 'This is a test post'
+-        id = rv.json['id']
++        assert rv.json()['text'] == 'This is a test post'
++        id = rv.json()['id']
+ 
+         rv = self.client.delete(f'/api/posts/{id}')
+         assert rv.status_code == 204
+@@ -70,7 +70,7 @@ class PostTests(BaseTestCase):
+                      password='dog')
+         db.session.add(user2)
+         db.session.commit()
+-        user1.follow(user2)
++        user1.follow(db.session, user2)
+         now = naive_utcnow()
+         post1 = Post(text='Post 1', author=user2,
+                      timestamp=now - timedelta(minutes=2))
+@@ -82,13 +82,13 @@ class PostTests(BaseTestCase):
+ 
+         rv = self.client.get('/api/feed')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 3
+-        assert rv.json['data'][0]['text'] == 'Post 3'
+-        assert rv.json['data'][0]['author']['username'] == 'susan'
+-        assert rv.json['data'][1]['text'] == 'Post 2'
+-        assert rv.json['data'][1]['author']['username'] == 'test'
+-        assert rv.json['data'][2]['text'] == 'Post 1'
+-        assert rv.json['data'][2]['author']['username'] == 'susan'
++        assert rv.json()['pagination']['total'] == 3
++        assert rv.json()['data'][0]['text'] == 'Post 3'
++        assert rv.json()['data'][0]['author']['username'] == 'susan'
++        assert rv.json()['data'][1]['text'] == 'Post 2'
++        assert rv.json()['data'][1]['author']['username'] == 'test'
++        assert rv.json()['data'][2]['text'] == 'Post 1'
++        assert rv.json()['data'][2]['author']['username'] == 'susan'
+ 
+     def test_permissions(self):
+         user = User(username='susan', email='susan@example.com',
+@@ -108,4 +108,4 @@ class PostTests(BaseTestCase):
+ 
+         rv = self.client.get(f'/api/posts/{id}')
+         assert rv.status_code == 200
+-        assert rv.json['text'] == 'This is a test post'
++        assert rv.json()['text'] == 'This is a test post'
+diff --git a/tests/test_token_model.py b/tests/test_token_model.py
+index a800af8..8b9b0ed 100644
+--- a/tests/test_token_model.py
++++ b/tests/test_token_model.py
+@@ -1,5 +1,6 @@
++import sqlalchemy as sa
+ from datetime import timedelta
+-from api.app import db
++from tests.base_test_case import db
+ from api.dates import naive_utcnow
+ from api.models import Token, User
+ from tests.base_test_case import BaseTestCase
+@@ -7,7 +8,7 @@ from tests.base_test_case import BaseTestCase
+ 
+ class TokenModelTests(BaseTestCase):
+     def test_token_clean(self):
+-        user = db.session.scalar(User.select())
++        user = db.session.scalar(sa.select(User))
+         token1 = Token(
+             access_token='a1', refresh_token='r1',
+             access_expiration=naive_utcnow() + timedelta(days=1),
+@@ -21,9 +22,9 @@ class TokenModelTests(BaseTestCase):
+         db.session.add_all([token1, token2])
+         db.session.commit()
+ 
+-        Token.clean()
++        Token.clean(db.session)
+         db.session.commit()
+ 
+-        tokens = db.session.scalars(Token.select()).all()
++        tokens = db.session.scalars(sa.select(Token)).all()
+         assert len(tokens) == 1
+         assert tokens[0].access_token == 'a1'
+diff --git a/tests/test_user_model.py b/tests/test_user_model.py
+index cfbc98a..5fe22dc 100644
+--- a/tests/test_user_model.py
++++ b/tests/test_user_model.py
+@@ -1,7 +1,7 @@
+ from datetime import timedelta
+ import sqlalchemy as sa
+ import pytest
+-from api.app import db
++from tests.base_test_case import db
+ from api.dates import naive_utcnow
+ from api.models import User, Post
+ from tests.base_test_case import BaseTestCase
+@@ -19,7 +19,7 @@ class UserModelTests(BaseTestCase):
+         u = User(username='john', email='john@example.com')
+         db.session.add(u)
+         db.session.commit()
+-        assert u.url == 'http://localhost:5000/api/users/' + str(u.id)
++        assert u.url == '/api/users/' + str(u.id)
+ 
+     def test_avatar(self):
+         u = User(username='john', email='john@example.com')
+@@ -36,11 +36,11 @@ class UserModelTests(BaseTestCase):
+         assert db.session.scalars(u1.followers.select()).all() == []
+ 
+         for _ in range(2):
+-            u1.follow(u2)
++            u1.follow(db.session, u2)
+             db.session.commit()
+-            assert u1.is_following(u2)
+-            assert not u1.is_following(u1)
+-            assert not u2.is_following(u1)
++            assert u1.is_following(db.session, u2)
++            assert not u1.is_following(db.session, u1)
++            assert not u2.is_following(db.session, u1)
+             assert db.session.scalar(sa.select(sa.func.count()).select_from(
+                 u1.following.select().subquery())) == 1
+             assert db.session.scalar(u1.following.select()).username == 'susan'
+@@ -49,9 +49,9 @@ class UserModelTests(BaseTestCase):
+             assert db.session.scalar(u2.followers.select()).username == 'john'
+ 
+         for _ in range(2):
+-            u1.unfollow(u2)
++            u1.unfollow(db.session, u2)
+             db.session.commit()
+-            assert not u1.is_following(u2)
++            assert not u1.is_following(db.session, u2)
+             assert db.session.scalar(sa.select(sa.func.count()).select_from(
+                 u1.following.select().subquery())) == 0
+             assert db.session.scalar(sa.select(sa.func.count()).select_from(
+@@ -66,10 +66,10 @@ class UserModelTests(BaseTestCase):
+ 
+         rv = self.client.get('/api/users')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 2
+-        assert rv.json['data'][1]['username'] == 'john'
+-        assert rv.json['data'][1]['email'] == 'john@example.com'
+-        assert 'password' not in rv.json['data'][1]
++        assert rv.json()['pagination']['total'] == 2
++        assert rv.json()['data'][1]['username'] == 'john'
++        assert rv.json()['data'][1]['email'] == 'john@example.com'
++        assert 'password' not in rv.json()['data'][1]
+ 
+     def test_follow_posts(self):
+         # create four users
+@@ -93,10 +93,10 @@ class UserModelTests(BaseTestCase):
+         db.session.commit()
+ 
+         # setup the followers
+-        u1.follow(u2)  # john follows susan
+-        u1.follow(u4)  # john follows david
+-        u2.follow(u3)  # susan follows mary
+-        u3.follow(u4)  # mary follows david
++        u1.follow(db.session, u2)  # john follows susan
++        u1.follow(db.session, u4)  # john follows david
++        u2.follow(db.session, u3)  # susan follows mary
++        u3.follow(db.session, u4)  # mary follows david
+         db.session.commit()
+ 
+         # check the followed posts of each user
+diff --git a/tests/test_users.py b/tests/test_users.py
+index ad4f332..ad4846e 100644
+--- a/tests/test_users.py
++++ b/tests/test_users.py
+@@ -9,7 +9,7 @@ class UserTests(BaseTestCase):
+             'password': 'dog'
+         })
+         assert rv.status_code == 201
+-        user_id = rv.json['id']
++        user_id = rv.json()['id']
+         rv = self.client.post('/api/users', json={
+             'username': 'user',
+             'email': 'user2@example.com',
+@@ -24,8 +24,8 @@ class UserTests(BaseTestCase):
+         assert rv.status_code == 400
+         rv = self.client.get(f'/api/users/{user_id}')
+         assert rv.status_code == 200
+-        assert rv.json['username'] == 'user'
+-        assert rv.json['email'] == 'user@example.com'
++        assert rv.json()['username'] == 'user'
++        assert rv.json()['email'] == 'user@example.com'
+ 
+     def test_create_invalid_user(self):
+         rv = self.client.post('/api/users', json={
+@@ -44,54 +44,54 @@ class UserTests(BaseTestCase):
+     def test_get_users(self):
+         rv = self.client.get('/api/users')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['username'] == 'test'
+-        assert rv.json['data'][0]['email'] == 'test@example.com'
+-        assert 'password' not in rv.json['data'][0]
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['username'] == 'test'
++        assert rv.json()['data'][0]['email'] == 'test@example.com'
++        assert 'password' not in rv.json()['data'][0]
+ 
+     def test_get_user(self):
+         rv = self.client.get('/api/users/1')
+         assert rv.status_code == 200
+-        assert rv.json['id'] == 1
+-        assert rv.json['username'] == 'test'
+-        assert rv.json['email'] == 'test@example.com'
+-        assert 'password' not in rv.json
++        assert rv.json()['id'] == 1
++        assert rv.json()['username'] == 'test'
++        assert rv.json()['email'] == 'test@example.com'
++        assert 'password' not in rv.json()
+         rv = self.client.get('/api/users/test')
+         assert rv.status_code == 200
+-        assert rv.json['id'] == 1
+-        assert rv.json['username'] == 'test'
+-        assert rv.json['email'] == 'test@example.com'
+-        assert 'password' not in rv.json
++        assert rv.json()['id'] == 1
++        assert rv.json()['username'] == 'test'
++        assert rv.json()['email'] == 'test@example.com'
++        assert 'password' not in rv.json()
+ 
+     def test_get_me(self):
+         rv = self.client.get('/api/me')
+         assert rv.status_code == 200
+-        assert rv.json['username'] == 'test'
+-        assert rv.json['email'] == 'test@example.com'
+-        assert 'password' not in rv.json
++        assert rv.json()['username'] == 'test'
++        assert rv.json()['email'] == 'test@example.com'
++        assert 'password' not in rv.json()
+ 
+     def test_edit_user_no_changes(self):
+         rv = self.client.get('/api/me')
+         assert rv.status_code == 200
+         rv2 = self.client.put('/api/me', json={
+-            'username': rv.json['username'],
+-            'email': rv.json['email'],
+-            'about_me': rv.json['about_me'],
++            'username': rv.json()['username'],
++            'email': rv.json()['email'],
++            'about_me': rv.json()['about_me'],
+         })
+         assert rv2.status_code == 200
+-        assert rv2.json['username'] == rv.json['username']
+-        assert rv2.json['email'] == rv.json['email']
+-        assert rv2.json['about_me'] == rv.json['about_me']
++        assert rv2.json()['username'] == rv.json()['username']
++        assert rv2.json()['email'] == rv.json()['email']
++        assert rv2.json()['about_me'] == rv.json()['about_me']
+ 
+     def test_edit_me(self):
+         rv = self.client.put('/api/me', json={
+             'about_me': 'I am testing',
+         })
+         assert rv.status_code == 200
+-        assert rv.json['username'] == 'test'
+-        assert rv.json['email'] == 'test@example.com'
+-        assert rv.json['about_me'] == 'I am testing'
+-        assert 'password' not in rv.json
++        assert rv.json()['username'] == 'test'
++        assert rv.json()['email'] == 'test@example.com'
++        assert rv.json()['about_me'] == 'I am testing'
++        assert 'password' not in rv.json()
+ 
+     def test_edit_password(self):
+         rv = self.client.put('/api/me', json={
+@@ -108,9 +108,9 @@ class UserTests(BaseTestCase):
+             'password': 'bar',
+         })
+         assert rv.status_code == 200
+-        assert rv.json['username'] == 'test'
+-        assert rv.json['email'] == 'test@example.com'
+-        assert 'password' not in rv.json
++        assert rv.json()['username'] == 'test'
++        assert rv.json()['email'] == 'test@example.com'
++        assert 'password' not in rv.json()
+ 
+         rv = self.client.post('/api/tokens', auth=('test@example.com', 'foo'))
+         assert rv.status_code == 401
+@@ -120,13 +120,13 @@ class UserTests(BaseTestCase):
+     def test_follow_unfollow(self):
+         rv = self.client.get('/api/me/following')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
+-        assert rv.json['data'] == []
++        assert rv.json()['pagination']['total'] == 0
++        assert rv.json()['data'] == []
+ 
+         rv = self.client.get('/api/me/followers')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
+-        assert rv.json['data'] == []
++        assert rv.json()['pagination']['total'] == 0
++        assert rv.json()['data'] == []
+ 
+         rv = self.client.post('/api/users', json={
+             'username': 'susan',
+@@ -134,7 +134,7 @@ class UserTests(BaseTestCase):
+             'password': 'dog',
+         })
+         assert rv.status_code == 201
+-        id = rv.json['id']
++        id = rv.json()['id']
+ 
+         rv = self.client.get(f'/api/me/following/{id}')
+         assert rv.status_code == 404
+@@ -150,30 +150,30 @@ class UserTests(BaseTestCase):
+ 
+         rv = self.client.get('/api/me/following')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['username'] == 'susan'
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['username'] == 'susan'
+ 
+         rv = self.client.get('/api/me/followers')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
++        assert rv.json()['pagination']['total'] == 0
+ 
+         rv = self.client.get('/api/me/following')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['username'] == 'susan'
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['username'] == 'susan'
+ 
+         rv = self.client.get('/api/me/followers')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
++        assert rv.json()['pagination']['total'] == 0
+ 
+         rv = self.client.get('/api/users/2/following')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
++        assert rv.json()['pagination']['total'] == 0
+ 
+         rv = self.client.get('/api/users/2/followers')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 1
+-        assert rv.json['data'][0]['username'] == 'test'
++        assert rv.json()['pagination']['total'] == 1
++        assert rv.json()['data'][0]['username'] == 'test'
+ 
+         rv = self.client.delete(f'/api/me/following/{id}')
+         assert rv.status_code == 204
+@@ -183,5 +183,5 @@ class UserTests(BaseTestCase):
+ 
+         rv = self.client.get('/api/me/following')
+         assert rv.status_code == 200
+-        assert rv.json['pagination']['total'] == 0
+-        assert rv.json['data'] == []
++        assert rv.json()['pagination']['total'] == 0
++        assert rv.json()['data'] == []
+diff --git a/tox.ini b/tox.ini
+index 1a897c0..d75abca 100644
+--- a/tox.ini
++++ b/tox.ini
+@@ -15,7 +15,7 @@ python =
+ 
+ [testenv]
+ commands=
+-    pytest -p no:logging --cov=api --cov-branch --cov-report=term-missing --cov-report=xml
++    pytest -p no:logging
+ deps=
+     -r requirements-dev.txt
+ 

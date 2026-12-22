@@ -25,7 +25,7 @@ def frozen_path(data: Path, stage: str) -> Path:
     """Use one shared set or a complete pair; never fall back across platforms.
 
     A set is the directory of ``part-NNN.json`` records ``parts.load`` merges, because one
-    stage's answers exceed the record byte limit every reader of this bundle holds.
+    stage's answers exceed the record byte limit every reader of this task holds.
     """
     shared = data / stage
     platforms = data / "expect"

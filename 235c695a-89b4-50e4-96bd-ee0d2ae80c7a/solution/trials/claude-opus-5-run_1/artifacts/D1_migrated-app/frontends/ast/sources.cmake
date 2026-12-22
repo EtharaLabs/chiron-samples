@@ -1,0 +1,5 @@
+target_sources(yosys_objs PRIVATE frontends/ast/ast.cc)
+target_sources(yosys_objs PRIVATE frontends/ast/simplify.cc)
+target_sources(yosys_objs PRIVATE frontends/ast/genrtlil.cc)
+target_sources(yosys_objs PRIVATE frontends/ast/dpicall.cc)
+target_sources(yosys_objs PRIVATE frontends/ast/ast_binding.cc)

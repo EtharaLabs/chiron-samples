@@ -1,15 +1,15 @@
 import json
-import math
-import sys
 from importlib import import_module
 from pathlib import Path
 from typing import TypedDict
 
-HERE = Path(__file__).parent
+HERE = Path("/tests")
 LAYOUT = json.loads((HERE / "grader/data/items.json").read_text())
-REWARD_KEY = json.loads((HERE / "grader/data/reward-key.json").read_text())
 WEIGHTS = json.loads((HERE / "grader/data/weights.json").read_text())
 RESULTS = Path("/logs/verifier/results.json")
+# Each of these scores only when S1-build also passes (they hold vacuously on an untouched tree).
+BUILD = "S1-build"
+NEEDS_BUILD = frozenset({"S1-transplant", "S1-shim", "S1-v1-namespace", "S1-installed", "S1-verifier-isolation"})
 
 
 class ResultsError(ValueError):
@@ -46,49 +46,12 @@ def read_results() -> dict[str, dict[str, Row]]:
     return results
 
 
-def write_zero(codes: list[str]) -> None:
-    """Keep the numeric reward and reason carrier separate on every failure."""
-    (RESULTS.parent / "reward.json").write_text('{"reward":0.0,"compiled":0.0}\n')
-    (RESULTS.parent / "zero-codes.json").write_text(json.dumps(codes) + "\n")
-
-
-def finish(status: int, signal_code: str) -> None:
-    """Finalize even when the immutable veto route exits before conversion."""
-    if signal_code:
-        write_zero([signal_code])
-        return
-    try:
-        results = read_results()
-        failed = [identity for section in ("items", "groups")
-                  for identity, row in results[section].items() if row["status"] != "pass"]
-        if failed:
-            write_zero(failed)
-            return
-        if status:
-            raise ResultsError("VERIFIER_ABORTED")
-        reward = json.loads((RESULTS.parent / "reward.json").read_text())
-        if (not isinstance(reward, dict) or not reward
-                or any(type(value) not in (int, float) or not math.isfinite(value)
-                       for value in reward.values()) or reward.get(REWARD_KEY, 0) == 0):
-            raise ResultsError("VERIFIER_REWARD_INVALID")
-        (RESULTS.parent / "zero-codes.json").write_text("[]\n")
-    except ResultsError as error:
-        write_zero([error.code])
-    except (OSError, ValueError):
-        write_zero(["VERIFIER_REWARD_INVALID"])
-
-
 def score(section: str, identity: str) -> float:
-    try:
-        return float(read_results()[section][identity]["status"] == "pass")
-    except ResultsError as error:
-        write_zero([error.code])
-        return 0.0
-
-
-if __name__ == "__main__":
-    finish(int(sys.argv[1]), sys.argv[2])
-    sys.exit(0)
+    results = read_results()
+    passed = results[section][identity]["status"] == "pass"
+    if identity in NEEDS_BUILD:
+        passed = passed and results["items"][BUILD]["status"] == "pass"
+    return float(passed)
 
 
 rk = import_module("rewardkit")

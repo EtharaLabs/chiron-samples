@@ -1,0 +1,19 @@
+[judge]
+judge = "openai/gpt-6.1-sol"
+files = ["/var/lib/grader/view/submission.txt"]
+mode = "individual"
+timeout = 600
+reasoning_effort = "high"
+prompt_template = "judge_prompt.md"
+reference = "/var/lib/grader/view/original-tests.txt"
+
+[[criterion]]
+id = "J10"
+name = "J10"
+description = "Required property: the ported tests exercise the same cases as the original tests through FastAPI's TestClient. It holds when cited tests keep each original case's requests and assertions, an expected value changing only where the original computed it from Flask's application context outside a request (an absolute URL that url_for builds there) and the new value is what the original returns for the same resource over HTTP; it fails when cases are dropped, assertions removed or weakened, or expected values changed otherwise. The reference block is the original application's own test suite; compare the ported tests with it, never with what you recall. Answer yes only when you can quote a line from the files that shows this criterion holds, giving the path, the line number printed beside it and the line itself. Otherwise answer no."
+type = "binary"
+weight = 3
+annotations = { obligation = "D-TESTS", dimension = "process" }
+
+[scoring]
+aggregation = "weighted-mean"

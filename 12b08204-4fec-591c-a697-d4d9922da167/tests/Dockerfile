@@ -66,20 +66,19 @@ for sdist in sorted(fetched.glob("uwsgi-*.tar.gz")):
                 target.write_bytes(archive.extractfile(member).read())
 PY
 
-# tree: /tests as Reward Kit reads it, laid out with fixed modes (directories 0755, test.sh 0755,
+# tree: /tests as Reward Kit reads it, laid out with fixed modes (directories 0755, every *.sh 0755,
 # every other file 0644) and dated SOURCE_DATE_EPOCH, as the base image's own unprivileged user.
+# Every *.sh is shipped, dot-files included, because a trial runner may rename test.sh and add
+# scripts beside it; find, unlike a shell glob, also reaches the dot-named ones.
 FROM --platform=$BUILDPLATFORM public.ecr.aws/d4u1d3p6/chiron@sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24 AS tree
 ARG SOURCE_DATE_EPOCH
-COPY --chown=1000:1000 test.sh test_output.py judge.toml reward.toml cheat-checks.json /tests/
-COPY --chown=1000:1000 .gate/judge.toml .gate/zero.toml /tests/.gate/
-COPY --chown=1000:1000 .veto/veto.toml /tests/.veto/
-COPY --chown=1000:1000 judge/stages.json judge/prompt.md /tests/judge/
+COPY --chown=1000:1000 *.sh test_output.py judge.toml reward.toml statea.sha256 /tests/
 RUN find /tests -type d -exec chmod 0755 {} + \
  && find /tests -type f -exec chmod 0644 {} + \
- && chmod 0755 /tests/test.sh \
+ && find /tests -maxdepth 1 -type f -name '*.sh' -exec chmod 0755 {} + \
  && find /tests -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 
-# runtime: the separate verifier. The stage 1 pipeline and its recorded State A answers live under
+# runtime: the separate verifier. The grading pipeline and its recorded State A answers live under
 # /opt/grader, readable by the grading process alone; /tests holds the sealed declarations. The
 # interpreter, uv, the target wheel set and libfaketime come from the base image unchanged.
 FROM public.ecr.aws/d4u1d3p6/chiron@sha256:66ce9b023732940f8cbe00416022b0cc6a7848b1223a260ffba5434ec613ef24 AS runtime
